@@ -15,6 +15,7 @@ import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
 import { startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
+import { Scenery } from './ui/scenery.js';
 import { hideResult, initResult, showResult } from './ui/result-dialog.js';
 import { library, storage } from './ui/storage.js';
 import { initTheme, themeColors } from './ui/theme.js';
@@ -25,6 +26,7 @@ const CELEBRATION_TIME = 1.1; // segundos que se ve antes de mostrar el resultad
 
 const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const effects = new Effects({ isStill });
+const scenery = new Scenery();
 
 let game;
 let score = null; // se rellena al aparcar, hasta que se muestra el resultado
@@ -174,7 +176,7 @@ function startLoop() {
     }
     renderHud();
     renderControls();
-    drawGame($('c'), game, themeColors(), effects);
+    drawGame($('c'), game, themeColors(), { effects, scenery });
     requestAnimationFrame(frame);
   });
 }

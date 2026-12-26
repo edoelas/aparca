@@ -44,6 +44,17 @@ export function isInside([x, y], polygon) {
   return result;
 }
 
+/** Distancia de un punto al borde de un polígono, esté dentro o fuera. */
+export function distanceToEdge([x, y], polygon) {
+  const distances = polygon.map(([ax, ay], i) => {
+    const [bx, by] = polygon[(i + 1) % polygon.length];
+    const [dx, dy] = [bx - ax, by - ay];
+    const along = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.hypot(x - ax - dx * along, y - ay - dy * along);
+  });
+  return Math.min(...distances);
+}
+
 /** Caja que encierra un polígono, para descartar deprisa lo que está lejos. */
 function boxOf(polygon) {
   const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };

@@ -2,10 +2,10 @@
 import { CAR, carCenter, carOutline, parkedOutline } from '../game/car.js';
 import { bounds, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, isParked } from '../game/simulation.js';
+import { LIGHT, tracePolygon } from './drawing.js';
 import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
 
 const MARGIN = 8;
-const LIGHT = { x: 0.55, y: 0.83 }; // dirección en la que caen las sombras
 const HEIGHT = { wall: 13, car: 10, cone: 18, fallenCone: 5 };
 const SHADOW_OPACITY = 0.22;
 const DARK = '#171a20';
@@ -16,12 +16,6 @@ const CONE_COLOR = '#ff7a1a';
 // Las sombras se pintan opacas en una capa aparte, así los solapes no se oscurecen
 const shadowLayer = document.createElement('canvas');
 const shadows = shadowLayer.getContext('2d');
-
-export function tracePolygon(ctx, polygon) {
-  ctx.beginPath();
-  polygon.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-  ctx.closePath();
-}
 
 function fillPolygon(ctx, polygon) {
   tracePolygon(ctx, polygon);
@@ -232,10 +226,11 @@ function fitView(canvas, level) {
 
 /**
  * Dibuja la partida y devuelve la transformación usada (nivel → píxeles del lienzo).
- * @param colors { background, floor }
+ * @param colors uno de los THEMES
  * @param effects animaciones de la partida; no hacen falta para un dibujo fijo
+ * @param scenery entorno del nivel; sin él, el fondo queda liso
  */
-export function drawGame(canvas, game, colors, effects = null) {
+export function drawGame(canvas, game, colors, { effects = null, scenery = null } = {}) {
   const ctx = canvas.getContext('2d');
   const { level, car, fallenCones, flash } = game;
   const view = fitView(canvas, level);
@@ -243,6 +238,7 @@ export function drawGame(canvas, game, colors, effects = null) {
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (scenery) ctx.drawImage(scenery.paint(level, canvas.width, canvas.height, view, colors), 0, 0);
   ctx.setTransform(...view);
   ctx.fillStyle = colors.floor;
   fillPolygon(ctx, level.limites);

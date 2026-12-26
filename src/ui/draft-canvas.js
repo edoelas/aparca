@@ -6,7 +6,8 @@ import { bounds, corners, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
-import { drawGame, tracePolygon } from './renderer.js';
+import { tracePolygon } from './drawing.js';
+import { drawGame } from './renderer.js';
 import { themeColors } from './theme.js';
 
 const ROTATION = 15;
