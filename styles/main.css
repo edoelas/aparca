@@ -306,8 +306,29 @@ button[aria-pressed='true'] {
 [hidden] {
   display: none !important;
 }
-.tools button::before {
+.tools span::before {
   content: '+ ';
+}
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: middle;
+}
+#creator button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+}
+summary .icon {
+  margin: 0 6px 0 2px;
 }
 #hint.warn {
   color: #ffb703;

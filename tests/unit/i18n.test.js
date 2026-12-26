@@ -17,6 +17,14 @@ for (const [code, texts] of Object.entries({ ca, en, es })) {
   });
 }
 
+test('existen todos los iconos que usa el HTML', async () => {
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  const sprite = await readFile(new URL('styles/icons.svg', root), 'utf8');
+  const used = [...html.matchAll(/icons\.svg#(\w+)"/g)].map((m) => m[1]);
+  assert.ok(used.length > 10);
+  assert.deepEqual(used.filter((id) => !sprite.includes(`id="${id}"`)), []);
+});
+
 test('existen todos los textos que piden el HTML y el código', async () => {
   const html = await readFile(new URL('index.html', root), 'utf8');
   const keys = [...html.matchAll(/data-(?:t|aria)="(\w+)"/g)].map((m) => m[1]);

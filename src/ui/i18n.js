@@ -24,6 +24,7 @@ function setLanguage(code) {
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.dataset.t);
   for (const e of document.querySelectorAll('[data-aria]')) {
     e.setAttribute('aria-label', t(e.dataset.aria));
+    if (e.matches('button')) e.title = t(e.dataset.aria); // los botones con solo un icono
   }
   for (const e of document.querySelectorAll('[data-medal]')) {
     e.textContent = `${t('medals')[e.dataset.medal][0]} (s)`;

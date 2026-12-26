@@ -48,30 +48,30 @@
       <div class="bar">
         <h2 data-t="createLevel"></h2>
         <div class="actions">
-          <button id="undo" data-aria="undo">↶</button>
-          <button id="redo" data-aria="redo">↷</button>
-          <button id="close" data-aria="close">✕</button>
+          <button id="undo" data-aria="undo"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#undo" /></svg></button>
+          <button id="redo" data-aria="redo"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#redo" /></svg></button>
+          <button id="close" data-aria="close"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#close" /></svg></button>
         </div>
       </div>
       <div class="tabs">
-        <button id="tabGraphic" data-t="graphic"></button>
-        <button id="tabJson">JSON</button>
+        <button id="tabGraphic"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#draw" /></svg><span data-t="graphic"></span></button>
+        <button id="tabJson"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#code" /></svg><span>JSON</span></button>
       </div>
       <div class="pane" id="paneGraphic">
         <div class="tools" id="tools">
-          <button data-add="coches"><span data-t="car"></span></button>
-          <button data-add="conos"><span data-t="cone"></span></button>
-          <button data-add="paredes"><span data-t="wall"></span></button>
+          <button data-add="coches"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#car" /></svg><span data-t="car"></span></button>
+          <button data-add="conos"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#cone" /></svg><span data-t="cone"></span></button>
+          <button data-add="paredes"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#wall" /></svg><span data-t="wall"></span></button>
         </div>
         <div id="stage"><canvas id="draft"></canvas></div>
         <div class="context">
           <span id="hint"></span>
-          <button id="oneWay" data-t="oneWay"></button>
-          <button id="duplicate" data-t="duplicate"></button>
-          <button id="remove" data-t="erase"></button>
+          <button id="oneWay"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#oneway" /></svg><span data-t="oneWay"></span></button>
+          <button id="duplicate" data-aria="duplicate"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#duplicate" /></svg></button>
+          <button id="remove" data-aria="erase"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#trash" /></svg></button>
         </div>
         <details id="settings">
-          <summary data-t="settings"></summary>
+          <summary><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#settings" /></svg><span data-t="settings"></span></summary>
           <div class="fields">
             <label>
               <span data-t="name"></span>
@@ -103,13 +103,13 @@
       </div>
       <div class="pane" id="paneJson" hidden>
         <textarea id="json" spellcheck="false" data-aria="json"></textarea>
-        <button id="download" data-t="download"></button>
+        <button id="download"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#download" /></svg><span data-t="download"></span></button>
       </div>
       <div id="err" role="status"></div>
       <div class="row">
-        <button id="apply" class="primary" data-t="test"></button>
-        <button id="link" data-t="copyLink"></button>
-        <button id="newDraft" data-t="newDraft"></button>
+        <button id="apply" class="primary"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#play" /></svg><span data-t="test"></span></button>
+        <button id="link"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#link" /></svg><span data-t="copyLink"></span></button>
+        <button id="newDraft"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#new" /></svg><span data-t="newDraft"></span></button>
       </div>
     </div>
     <footer>
