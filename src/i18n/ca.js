@@ -107,4 +107,6 @@ export default {
   editLevel: 'Edita',
   confirmDelete: 'Esborrar?',
   newDone: 'Nivell nou. L\'anterior és a \"Els meus nivells\".',
+  space: 'Espai',
+  outOfTime: 'Sense medalla',
 };

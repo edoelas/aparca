@@ -14,7 +14,10 @@
   </head>
   <body>
     <header>
-      <span id="hud"></span>
+      <div id="status">
+        <span id="hud"></span>
+        <span id="medal"><i class="disc"></i><span></span></span>
+      </div>
       <select id="lang" data-aria="language">
         <option value="es">ES</option>
         <option value="en">EN</option>
@@ -31,8 +34,8 @@
       <div class="card">
         <div id="msg"></div>
         <div class="row">
-          <button id="again" data-t="again"></button>
-          <button id="next"></button>
+          <button id="again"><span data-t="again"></span><kbd>R</kbd></button>
+          <button id="next"><span></span><kbd data-t="space"></kbd></button>
         </div>
       </div>
     </div>

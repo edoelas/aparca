@@ -6,7 +6,7 @@ const isSame = (a, b) => JSON.stringify(normalizeLevel(a)) === JSON.stringify(no
 
 function parseEntry({ id, nivel, mejor }) {
   try {
-    return { id, level: normalizeLevel(nivel), best: Number(mejor) || null };
+    return { id, level: normalizeLevel(nivel), best: Number.isFinite(mejor) ? mejor : null };
   } catch {
     return null; // un nivel dañado no debe impedir abrir los demás
   }
@@ -63,7 +63,7 @@ export class LevelLibrary {
   recordTime(id, seconds) {
     const entries = this.list();
     const entry = entries.find((e) => e.id === id);
-    if (!entry || (entry.best && entry.best <= seconds)) return;
+    if (!entry || (entry.best !== null && entry.best <= seconds)) return;
     entry.best = seconds;
     this.#store(entries);
   }

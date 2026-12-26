@@ -32,10 +32,11 @@ export function showResult(score, times, nextLabel) {
   <tr><td>${t('crashes')} × ${score.crashes}</td><td>+${score.crashPenalty} s</td></tr>
 </table>
 <div class="goals">${MEDALS.map((m) => goal(m, times[m], m === score.medal)).join('')}</div>`;
-  $('next').textContent = nextLabel;
+  $('next').firstElementChild.textContent = nextLabel;
   $('win').hidden = false;
 }
 
+export const isResultOpen = () => !$('win').hidden;
 export const hideResult = () => ($('win').hidden = true);
 
 export function initResult({ onAgain, onNext }) {

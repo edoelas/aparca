@@ -6,6 +6,8 @@ const KEYS = {
   ArrowUp: 'forward', ArrowDown: 'reverse', ArrowLeft: 'left', ArrowRight: 'right',
   w: 'forward', s: 'reverse', a: 'left', d: 'right',
 };
+/** También con las mayúsculas activadas. */
+const actionOf = ({ key }) => KEYS[key] ?? KEYS[key.toLowerCase()];
 const STEER_KEY_RATE = 2; // recorrido por segundo con una tecla pulsada
 const SPEED_KEY_RATE = 1.5;
 const THUMB = 60; // píxeles que ocupa el tirador, con sus márgenes
@@ -83,15 +85,16 @@ export function initControls({ isActive, onRestart }) {
   });
   addEventListener('keydown', (e) => {
     if (!isActive()) return;
-    const action = KEYS[e.key];
+    if (e.ctrlKey || e.metaKey || e.altKey) return; // atajos del navegador, como Ctrl+R
+    const action = actionOf(e);
     if (action) {
       e.preventDefault();
       pressed[action] = 1;
     }
-    if (e.key === 'r') onRestart();
+    if (e.key.toLowerCase() === 'r') onRestart();
   });
   addEventListener('keyup', (e) => {
-    const action = KEYS[e.key];
+    const action = actionOf(e);
     if (action) pressed[action] = 0;
   });
   addEventListener('blur', () => {

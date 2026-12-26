@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { medalFor, nextGoal, scoreGame } from '../../src/game/score.js';
+import { medalFor, medalInReach, nextGoal, scoreGame } from '../../src/game/score.js';
 import { PENALTY, createGame } from '../../src/game/simulation.js';
 import { makeLevel } from './helpers.js';
 
@@ -29,4 +29,20 @@ test('scoreGame suma conos y choques, y redondea a décimas', () => {
   assert.equal(score.crashPenalty, PENALTY.crash * 2);
   assert.equal(score.total, 20.4);
   assert.equal(score.medal, 'bronce');
+});
+
+test('medalInReach descuenta también las penalizaciones', () => {
+  const game = createGame(makeLevel({ tiempos: times }));
+  assert.deepEqual(medalInReach(game), { medal: 'oro', left: 10 });
+  game.time = 8;
+  game.crashes = 1; // 8 + 5 = 13
+  assert.deepEqual(medalInReach(game), { medal: 'plata', left: 7 });
+  game.time = 40;
+  assert.deepEqual(medalInReach(game), { medal: null, left: 0 });
+});
+
+test('un nivel que empieza aparcado da cero, no un tiempo negativo', () => {
+  const game = createGame(makeLevel({ tiempos: times }));
+  game.parkedTime = 0.6;
+  assert.equal(scoreGame(game).total, 0);
 });

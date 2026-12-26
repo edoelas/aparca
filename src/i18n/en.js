@@ -107,4 +107,6 @@ export default {
   editLevel: 'Edit',
   confirmDelete: 'Delete?',
   newDone: 'New level. The previous one is in \"My levels\".',
+  space: 'Space',
+  outOfTime: 'No medal',
 };

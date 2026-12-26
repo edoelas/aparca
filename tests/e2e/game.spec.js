@@ -200,7 +200,7 @@ test('tras probar un borrador se vuelve al editor', async ({ page }) => {
   await openCreator(page);
   await page.locator('#apply').click();
   await expect(page.locator('#edit')).toHaveText('Volver al editor');
-  await expect(page.locator('#next')).toHaveText('Volver al editor');
+  await expect(page.locator('#next')).toContainText('Volver al editor');
   await page.locator('#next').click();
   await expect(page.locator('#creator')).toBeVisible();
   await expect(page.locator('#win')).toBeHidden();
@@ -310,4 +310,27 @@ test('al cambiar de nivel durante la celebración, no aparece el resultado', asy
   await page.waitForTimeout(1500);
   await expect(page.locator('#win')).toBeHidden();
   await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+});
+
+test('tras ganar, R repite y espacio sigue, aunque otro botón tenga el foco', async ({ page }) => {
+  await page.goto('');
+  await page.evaluate((text) => localStorage.setItem('borrador', text), formatLevel(solved));
+  await page.reload();
+  await openCreator(page);
+  await page.locator('#apply').click();
+  await expect(page.locator('#win')).toBeVisible();
+  await page.keyboard.press('R');
+  await expect(page.locator('#win')).toBeHidden();
+  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#win')).toBeVisible();
+  await page.locator('#edit').focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#creator')).toBeVisible(); // un borrador vuelve al editor
+});
+
+test('muestra la medalla que se puede conseguir y el tiempo que queda', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('#medal')).toHaveText('Oro · 9.0 s');
+  await page.keyboard.down('ArrowUp');
+  await expect(page.locator('#medal')).toHaveText(/^Oro · [78]\.\d s$/);
 });

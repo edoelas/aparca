@@ -7,11 +7,12 @@ export const medalFor = (total, times) => MEDALS.find((medal) => total <= times[
 
 /** La medalla más fácil que aún no se ha conseguido; null si ya se tiene el oro. */
 export const nextGoal = (best, times) =>
-  MEDALS.findLast((medal) => !best || best > times[medal]) ?? null;
+  MEDALS.findLast((medal) => best === null || best > times[medal]) ?? null;
 
 export function scoreGame(game) {
   const { level } = game;
-  const driving = game.time - game.parkedTime; // no cuenta la espera de confirmación
+  // No cuenta la espera de confirmación. Si el coche ya empieza aparcado, el reloj ni ha arrancado
+  const driving = Math.max(0, game.time - game.parkedTime);
   const cones = game.fallenCones.size;
   const conePenalty = cones * PENALTY.cone;
   const crashPenalty = game.crashes * PENALTY.crash;
@@ -25,4 +26,10 @@ export function scoreGame(game) {
     total,
     medal: medalFor(total, level.tiempos),
   };
+}
+
+/** Medalla que se conseguiría aparcando ahora, y los segundos que quedan antes de perderla. */
+export function medalInReach(game) {
+  const { total, medal } = scoreGame(game);
+  return { medal, left: medal ? game.level.tiempos[medal] - total : 0 };
 }

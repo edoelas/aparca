@@ -50,8 +50,18 @@ header {
   align-items: center;
   padding: 8px 12px;
 }
-#hud {
+#status {
   flex: 1;
+  display: flex;
+  flex-wrap: wrap; /* en móviles, la medalla pasa debajo del tiempo */
+  gap: 2px 14px;
+  font-variant-numeric: tabular-nums;
+}
+#medal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dim);
 }
 select {
   font: inherit;
@@ -601,6 +611,15 @@ button:disabled {
 }
 
 /* ---------- Con ratón y teclado ---------- */
+.card kbd {
+  display: none;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  font: 600 11px system-ui, sans-serif;
+  color: var(--dim);
+}
 #keys {
   display: none;
   padding: 8px 16px 12px;
@@ -613,6 +632,9 @@ button:disabled {
 @media (hover: hover) and (pointer: fine) {
   :root:not(.touch) footer {
     display: none;
+  }
+  :root:not(.touch) .card kbd {
+    display: inline;
   }
   :root:not(.touch) #keys {
     display: block;

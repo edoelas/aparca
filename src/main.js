@@ -2,7 +2,7 @@
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
 import { decodeLevel, isLevelCode } from './game/level-link.js';
 import { LEVELS } from './game/levels.js';
-import { scoreGame } from './game/score.js';
+import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import {
   centerControls, initControls, input, releaseControls, renderControls, updateControls,
@@ -16,7 +16,7 @@ import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
 import { startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
 import { Scenery } from './ui/scenery.js';
-import { hideResult, initResult, showResult } from './ui/result-dialog.js';
+import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
 import { library, storage } from './ui/storage.js';
 import { initTheme, themeColors } from './ui/theme.js';
 
@@ -131,6 +131,9 @@ function showCreator(error) {
 /** Vuelve al lugar desde el que se eligió el nivel. */
 const goBack = () => (isDraft ? showCreator() : showLevels());
 
+const playNext = () =>
+  isCustom ? goBack() : playBuiltin((levelIndex + 1) % LEVELS.length);
+
 /** Carga el nivel que venga en la dirección de la página, si lo hay. */
 async function playFromHash() {
   const code = location.hash.slice(1);
@@ -158,6 +161,11 @@ function renderHud() {
   const name = isCustom ? game.level.nombre || t('custom') : `${t('level')} ${levelIndex + 1}`;
   const penalty = game.penalty ? ` +${game.penalty} s` : '';
   $('hud').textContent = `${name} · ${game.time.toFixed(1)} s${penalty}`;
+
+  const { medal, left } = medalInReach(game);
+  const [disc, text] = $('medal').children;
+  disc.style.background = MEDAL_COLORS[medal] ?? NO_MEDAL_COLOR;
+  text.textContent = medal ? `${t('medals')[medal][0]} · ${left.toFixed(1)} s` : t('outOfTime');
 }
 
 function startLoop() {
@@ -189,7 +197,7 @@ function init() {
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });
   initResult({
     onAgain: restart,
-    onNext: () => (isCustom ? goBack() : playBuiltin((levelIndex + 1) % LEVELS.length)),
+    onNext: playNext,
   });
   $('edit').onclick = goBack;
   $('reset').onclick = () => {
@@ -198,6 +206,11 @@ function init() {
   };
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') closePanels();
+    // Con un botón del resultado enfocado, espacio lo pulsa, como en cualquier página
+    if (e.key === ' ' && isResultOpen() && !e.target.closest('#win button')) {
+      e.preventDefault();
+      if (!e.repeat) playNext();
+    }
   });
   addEventListener('contextmenu', (e) => {
     if (e.target !== $('json')) e.preventDefault();
