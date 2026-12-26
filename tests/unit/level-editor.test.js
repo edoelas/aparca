@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
-import { LevelEditor, blankLevel, pickElement } from '../../src/editor/level-editor.js';
-import { rect } from '../../src/game/geometry.js';
+import { pickElement } from '../../src/editor/elements.js';
+import { LevelEditor, blankLevel } from '../../src/editor/level-editor.js';
+import { bounds, isInside, rect } from '../../src/game/geometry.js';
+import { obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
+import { placeCar } from '../../src/game/car.js';
 
 let editor;
 let changes;
@@ -10,60 +13,104 @@ beforeEach(() => {
   editor = new LevelEditor(blankLevel(), () => changes++);
 });
 
-function gesture(tool, from, to = from) {
-  editor.setTool(tool);
+function dragFrom(from, to) {
   editor.press(from);
-  if (to !== from) editor.drag(to);
+  editor.drag(to);
   editor.release();
 }
 
-test('coloca coches y conos ajustados a la cuadrícula', () => {
-  gesture('car', [101, 203]);
-  gesture('cone', [52, 48]);
-  assert.deepEqual(editor.level.coches, [{ x: 100, y: 205, dir: 0 }]);
-  assert.deepEqual(editor.level.conos, [[50, 50]]);
-  assert.equal(changes, 2);
+test('lo que se añade queda seleccionado y no pisa nada', () => {
+  for (const type of ['coches', 'coches', 'conos', 'paredes', 'coches', 'conos']) editor.add(type);
+  assert.deepEqual(editor.selection, { type: 'conos', index: 1 });
+  assert.equal(changes, 6);
+  assert.ok(!startIsBlocked(editor.level));
+  editor.level.coches.forEach((car, i) => {
+    const others = { ...editor.level, coches: editor.level.coches.toSpliced(i, 1) };
+    assert.deepEqual(obstaclesHit(others, placeCar(car)), []);
+  });
 });
 
-test('no deja salir los elementos del nivel', () => {
-  gesture('cone', [-50, 9999]);
-  assert.deepEqual(editor.level.conos, [[0, 480]]);
+test('se puede seguir añadiendo aunque no quede sitio', () => {
+  editor.resize(120, 120);
+  editor.add('coches');
+  assert.equal(editor.level.coches.length, 1);
+  assert.ok(isInside([editor.level.coches[0].x, editor.level.coches[0].y], editor.level.limites));
 });
 
-test('dibuja paredes en cualquier dirección e ignora las diminutas', () => {
-  gesture('wall', [100, 200], [40, 150]);
-  gesture('wall', [100, 100], [105, 200]);
-  assert.deepEqual(editor.level.paredes, [rect(40, 150, 60, 50)]);
-  assert.equal(editor.pendingWall, null);
+test('duplicar pone la copia al lado, con la misma orientación', () => {
+  editor.add('coches');
+  const [first] = editor.level.coches;
+  editor.duplicate();
+  assert.deepEqual(editor.level.coches[1], { ...first, x: first.x + 60 });
+  assert.equal(editor.selection.index, 1);
 });
 
-test('mueve cada tipo de elemento', () => {
-  gesture('wall', [20, 200], [60, 240]);
-  gesture('cone', [250, 250]);
-  gesture('move', [40, 220], [50, 240]);
-  gesture('move', [250, 250], [260, 255]);
-  gesture('move', [160, 400], [150, 390]);
-  gesture('move', [160, 80], [170, 90]);
-  assert.deepEqual(editor.level.paredes, [rect(30, 220, 40, 40)]);
-  assert.deepEqual(editor.level.conos, [[260, 255]]);
-  assert.equal(editor.level.inicio.x, 150);
-  assert.equal(editor.level.meta.y, 90);
-});
-
-test('borra elementos, pero no la salida ni la meta', () => {
-  gesture('cone', [50, 50]);
-  gesture('erase', [50, 50]);
-  gesture('erase', [160, 400]);
-  gesture('erase', [160, 80]);
-  assert.deepEqual(editor.level.conos, []);
+test('la salida y la meta no se duplican ni se borran', () => {
+  for (const point of [[160, 400], [160, 80]]) {
+    editor.press(point);
+    editor.release();
+    editor.remove();
+    editor.duplicate();
+  }
+  assert.equal(changes, 0);
   assert.ok(editor.level.inicio && editor.level.meta);
 });
 
+test('arrastrar mueve ajustando a la cuadrícula, y es un solo paso de deshacer', () => {
+  editor.press([160, 400]);
+  for (let x = 160; x <= 203; x++) editor.drag([x, 391]);
+  editor.release();
+  assert.deepEqual([editor.level.inicio.x, editor.level.inicio.y], [205, 390]);
+  editor.undo();
+  assert.equal(editor.level.inicio.x, 160);
+  assert.ok(!editor.canUndo);
+});
+
+test('un toque con algo de temblor selecciona sin mover', () => {
+  dragFrom([160, 400], [163, 401]);
+  assert.equal(editor.selection.type, 'inicio');
+  assert.equal(changes, 0);
+});
+
+test('tocar el suelo quita la selección', () => {
+  editor.press([160, 400]);
+  editor.release();
+  editor.press([10, 10]);
+  assert.equal(editor.selection, null);
+});
+
+test('nada se puede sacar del nivel', () => {
+  dragFrom([160, 400], [9999, -9999]);
+  assert.deepEqual([editor.level.inicio.x, editor.level.inicio.y], [320, 0]);
+  editor.add('paredes');
+  const { x, y, w, h } = bounds(editor.level.paredes[0]);
+  dragFrom([x + w / 2, y + h / 2], [-9999, 9999]);
+  assert.deepEqual(bounds(editor.level.paredes[0]), { x: 0, y: 480 - h, w, h });
+});
+
+test('las flechas mueven un paso y se deshacen juntas', () => {
+  editor.press([160, 400]);
+  editor.release();
+  editor.nudge(1, 0);
+  editor.nudge(1, 0);
+  assert.equal(editor.level.inicio.x, 170);
+  editor.undo();
+  assert.equal(editor.level.inicio.x, 160);
+});
+
+test('borra y se puede recuperar', () => {
+  editor.add('conos');
+  editor.remove();
+  assert.deepEqual(editor.level.conos, []);
+  editor.undo();
+  assert.equal(editor.level.conos.length, 1);
+});
+
 test('gira solo lo que tiene orientación', () => {
-  gesture('car', [100, 200]);
+  editor.add('coches');
   editor.rotate(-15);
   assert.equal(editor.level.coches[0].dir, 345);
-  gesture('cone', [250, 250]);
+  editor.add('conos');
   assert.equal(editor.selectedPose, null);
   editor.rotate(15); // no hace nada
 });
@@ -83,6 +130,13 @@ test('limita las medidas y conserva la actual si el valor no vale', () => {
   assert.deepEqual(editor.level.limites, rect(0, 0, 1000, 480));
   editor.resize('10', '200');
   assert.deepEqual(editor.level.limites, rect(0, 0, 120, 200));
+});
+
+test('al encoger el nivel, los elementos se quedan dentro', () => {
+  editor.add('conos');
+  editor.resize(120, 200);
+  assert.deepEqual([editor.level.inicio.x, editor.level.inicio.y], [120, 200]);
+  assert.deepEqual(editor.level.conos, [[120, 200]]);
 });
 
 test('ordena los tiempos de las medallas', () => {

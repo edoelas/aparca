@@ -55,7 +55,7 @@ export function initCreator({ onPlay, onClose }) {
     if (name === 'json') {
       $('json').value = formatLevel(editor.level);
     } else {
-      editor.selection = null;
+      editor.deselect();
       graphic.refresh();
     }
   }

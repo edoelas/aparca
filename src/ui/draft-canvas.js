@@ -8,10 +8,11 @@ import { drawGame, tracePolygon } from './renderer.js';
 import { themeColors } from './theme.js';
 
 const ROTATION = 15;
-const toolButtons = () => [...$('tools').children];
+const HINTS = { inicio: 'hintStart', meta: 'hintGoal', coches: 'hintDrag', conos: 'hintDrag', paredes: 'hintDrag' };
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 function strokeSelection(ctx, editor) {
-  const { selection, selectedPose: pose, level, pendingWall } = editor;
+  const { selection, selectedPose: pose, level } = editor;
   if (pose) {
     const { largo, ancho } =
       selection.type === 'meta' ? pose : { largo: CAR.length, ancho: CAR.width };
@@ -25,19 +26,19 @@ function strokeSelection(ctx, editor) {
     ctx.arc(...level.conos[selection.index], CONE_RADIUS + 5, 0, 7);
     ctx.stroke();
   }
-  if (pendingWall) {
-    tracePolygon(ctx, pendingWall);
-    ctx.stroke();
-  }
 }
 
 export function initDraftCanvas(editor) {
   const canvas = $('draft');
   let view = null;
 
+  /** Píxeles del lienzo por cada píxel de pantalla. */
+  const devicePixels = () => canvas.width / canvas.getBoundingClientRect().width;
+
   function render() {
     if (!canvas.offsetParent) return; // la pestaña no está a la vista
     view = drawGame(canvas, createGame(editor.level), themeColors());
+    editor.unit = devicePixels() / view[0];
     const ctx = canvas.getContext('2d');
     ctx.setTransform(...view);
     ctx.strokeStyle = '#ffd400';
@@ -46,12 +47,12 @@ export function initDraftCanvas(editor) {
     strokeSelection(ctx, editor);
     ctx.setLineDash([]);
 
-    const { tool, selectedPose, selection, level } = editor;
+    const { selectedPose, selection, level, canRemove } = editor;
     $('rotL').hidden = $('rotR').hidden = !selectedPose;
     $('oneWay').hidden = selection?.type !== 'meta';
     $('oneWay').setAttribute('aria-pressed', Boolean(level.meta.unSentido));
-    $('hint').textContent = t(`hint${tool[0].toUpperCase()}${tool.slice(1)}`);
-    for (const b of toolButtons()) b.setAttribute('aria-pressed', b.dataset.tool === tool);
+    $('duplicate').hidden = $('remove').hidden = !canRemove;
+    $('hint').textContent = t(HINTS[selection?.type] ?? 'hintNone');
   }
 
   function fillFields() {
@@ -91,7 +92,17 @@ export function initDraftCanvas(editor) {
   for (const type of ['pointerup', 'pointercancel']) {
     canvas.addEventListener(type, act(() => editor.release()));
   }
-  for (const b of toolButtons()) b.onclick = act(() => editor.setTool(b.dataset.tool));
+  for (const b of $('tools').children) b.onclick = act(() => editor.add(b.dataset.add));
+  $('duplicate').onclick = act(() => editor.duplicate());
+  $('remove').onclick = act(() => editor.remove());
+  addEventListener('keydown', (e) => {
+    if (!canvas.offsetParent || e.target.matches('input, textarea, select')) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') editor.remove();
+    else if (ARROWS[e.key] && editor.selection) editor.nudge(...ARROWS[e.key]);
+    else return;
+    e.preventDefault();
+    render();
+  });
   $('rotL').onclick = act(() => editor.rotate(-ROTATION));
   $('rotR').onclick = act(() => editor.rotate(ROTATION));
   $('oneWay').onclick = act(() => editor.toggleOneWay());

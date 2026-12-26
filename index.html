@@ -59,11 +59,9 @@
       </div>
       <div class="pane" id="paneGraphic">
         <div class="tools" id="tools">
-          <button data-tool="move" data-t="move"></button>
-          <button data-tool="car" data-t="car"></button>
-          <button data-tool="cone" data-t="cone"></button>
-          <button data-tool="wall" data-t="wall"></button>
-          <button data-tool="erase" data-t="erase"></button>
+          <button data-add="coches"><span data-t="car"></span></button>
+          <button data-add="conos"><span data-t="cone"></span></button>
+          <button data-add="paredes"><span data-t="wall"></span></button>
         </div>
         <div id="stage"><canvas id="draft"></canvas></div>
         <div class="context">
@@ -71,6 +69,8 @@
           <button id="rotL" data-aria="rotateLeft">⟲</button>
           <button id="rotR" data-aria="rotateRight">⟳</button>
           <button id="oneWay" data-t="oneWay"></button>
+          <button id="duplicate" data-t="duplicate"></button>
+          <button id="remove" data-t="erase"></button>
         </div>
         <details id="settings">
           <summary data-t="settings"></summary>

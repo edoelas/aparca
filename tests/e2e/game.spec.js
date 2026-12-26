@@ -82,8 +82,7 @@ test('un enlace dañado abre el creador con el error', async ({ page }) => {
 
 test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async ({ page }) => {
   await openCreator(page);
-  await page.locator('[data-tool=car]').click();
-  await page.locator('#draft').click({ position: { x: 150, y: 250 } });
+  await page.locator('[data-add=coches]').click();
   await page.locator('#rotR').click();
   await page.locator('#settings summary').click();
   await page.locator('#fName').fill('Mi nivel');
@@ -144,4 +143,29 @@ test('deshace y rehace, también crear un nivel nuevo', async ({ page }) => {
   await expect(page.locator('#fName')).toHaveValue('');
   await page.keyboard.press('Control+y');
   await expect(page.locator('#fName')).toHaveValue('Original');
+});
+
+/** Lee el borrador guardado, que se actualiza con cada cambio. */
+const readDraft = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('borrador')));
+
+test('añade, arrastra, duplica y borra sin elegir modos', async ({ page }) => {
+  await openCreator(page);
+  await page.locator('[data-add=conos]').click();
+  await expect(page.locator('#duplicate')).toBeVisible();
+  const box = await page.locator('#draft').boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  const [before] = (await readDraft(page)).conos;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 30, { steps: 4 });
+  await page.mouse.up();
+  const [after] = (await readDraft(page)).conos;
+  expect(after[0]).toBeGreaterThan(before[0]);
+  expect(after[1]).toBeGreaterThan(before[1]);
+
+  await page.locator('#duplicate').click();
+  expect((await readDraft(page)).conos).toHaveLength(2);
+  await page.keyboard.press('Delete');
+  expect((await readDraft(page)).conos).toHaveLength(1);
+  await expect(page.locator('#remove')).toBeHidden();
 });

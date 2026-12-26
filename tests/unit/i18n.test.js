@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
-import { TOOLS } from '../../src/editor/level-editor.js';
 import { LEVELS } from '../../src/game/levels.js';
 import { MEDALS } from '../../src/game/score.js';
 import ca from '../../src/i18n/ca.js';
@@ -24,9 +23,8 @@ test('existen todos los textos que piden el HTML y el código', async () => {
   const files = (await readdir(new URL('src/', root), { recursive: true })).filter((f) => f.endsWith('.js'));
   for (const file of files) {
     const code = await readFile(new URL(`src/${file.replaceAll('\\', '/')}`, root), 'utf8');
-    keys.push(...[...code.matchAll(/\bt\('(\w+)'\)|'(err[A-Z]\w+)'/g)].map((m) => m[1] ?? m[2]));
+    keys.push(...[...code.matchAll(/\bt\('(\w+)'\)|'((?:err|hint|warn)[A-Z]\w+)'/g)].map((m) => m[1] ?? m[2]));
   }
-  keys.push(...TOOLS.map((tool) => `hint${tool[0].toUpperCase()}${tool.slice(1)}`));
   assert.ok(keys.length > 40);
   assert.deepEqual(keys.filter((key) => !(key in es)), []);
 });

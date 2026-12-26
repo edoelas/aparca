@@ -306,6 +306,9 @@ button[aria-pressed='true'] {
 [hidden] {
   display: none !important;
 }
+.tools button::before {
+  content: '+ ';
+}
 #stage {
   flex: 1;
   min-height: 120px;
