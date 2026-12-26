@@ -426,6 +426,24 @@ test('el fondo se puede dejar liso, y se recuerda', async ({ page }) => {
   await expect.poll(isDecorated).toBe(true);
 });
 
+test('las paredes forman parte de la ciudad, y con el fondo liso son lisas', async ({ page }) => {
+  /** Cuántos colores hay en el centro del circuito, que en este nivel es una pared. */
+  const wallColors = () =>
+    page.locator('#c').evaluate((canvas) => {
+      const main = canvas.parentElement.getBoundingClientRect();
+      const [x, y] = [main.x + main.width / 2, main.y + main.height / 2].map((at) => Math.round(at * devicePixelRatio));
+      const { data } = canvas.getContext('2d').getImageData(x - 30, y - 30, 60, 60);
+      return new Set(new Uint32Array(data.buffer)).size;
+    });
+  const level = { ...solved, inicio: { x: 40, y: 420, dir: 0 }, paredes: [rect(100, 180, 120, 120)] };
+  await page.goto(`#${await encodeLevel(formatLevel({ ...level, meta: { ...level.meta, x: 60, y: 60 } }))}`);
+  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect.poll(wallColors).toBeGreaterThan(1);
+  await page.locator('#openOptions').click();
+  await page.getByRole('button', { name: 'Liso' }).click();
+  await expect.poll(wallColors).toBe(1);
+});
+
 test.describe('si el sistema pide menos movimiento', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 

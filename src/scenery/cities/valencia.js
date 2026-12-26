@@ -130,6 +130,7 @@ export const valencia = {
   street: { cell: 400, gap: 70, width: 24, access: 15, chance: 0.6 },
   colors,
   levelGround: 'lawn',
+  walls: ['hedge', 'lawn'],
   landmarks: [addHemisferic, addChurch],
   fillLot(lot, kit) {
     const value = kit.random();

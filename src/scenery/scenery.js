@@ -7,6 +7,7 @@ import { LAMP_RADIUS, layoutScenery, seedFrom } from './layout.js';
 import { PIECES } from './pieces/index.js';
 import { boxOutline, fillCircle } from './shapes.js';
 import { drawStreets } from './streets.js';
+import { drawWalls } from './walls.js';
 
 const PAVEMENT = 9;
 
@@ -94,6 +95,9 @@ export class Scenery {
     ctx.lineWidth = PAVEMENT * 2;
     ctx.strokeStyle = colors.pavement;
     ctx.stroke();
+
+    // Antes que la luz, para que las farolas cercanas también las iluminen
+    drawWalls(ctx, view, level.paredes, city.walls, colors);
 
     if (colors.night) {
       const blockers = (light) => pieces.filter(({ kind }) => PIECES[kind].light === light);

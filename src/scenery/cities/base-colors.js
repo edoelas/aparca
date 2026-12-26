@@ -4,6 +4,7 @@ export const BASE_COLORS = {
   dark: {
     shadow: '#505048',
     pavement: '#a19e8d',
+    curbShine: '#d6d2c0',
     chimney: '#67645a',
     soil: '#7a674e',
     wood: ['#94785f', '#78614c'],
@@ -18,6 +19,7 @@ export const BASE_COLORS = {
   light: {
     shadow: '#dddacd',
     pavement: '#dcd8ce',
+    curbShine: '#f5f2ea',
     chimney: '#cfc8ba',
     soil: '#dcd2c2',
     wood: ['#dcc3ab', '#cbae94'],

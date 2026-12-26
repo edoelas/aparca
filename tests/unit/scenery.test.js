@@ -36,7 +36,8 @@ test('el entorno está separado del juego: solo lo importa main.js', async () =>
 
 test('todas las ciudades tienen aspecto, con los mismos colores en los dos temas', () => {
   assert.deepEqual(Object.keys(CITY_LOOKS).sort(), [...CITIES].sort());
-  for (const { colors } of Object.values(CITY_LOOKS)) {
+  for (const { colors, walls } of Object.values(CITY_LOOKS)) {
+    assert.equal(walls.length, 2);
     const { night, ...dark } = colors.dark;
     assert.ok(night);
     assert.deepEqual(Object.keys(dark).sort(), Object.keys(colors.light).sort());

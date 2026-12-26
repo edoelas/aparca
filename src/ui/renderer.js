@@ -174,6 +174,35 @@ function drawCelebration(ctx, meta, { celebration, confetti }) {
   }
 }
 
+/** Traza varios polígonos a la vez, sin rendijas donde se tocan ni huecos donde se solapan. */
+function tracePolygons(ctx, polygons) {
+  ctx.beginPath();
+  for (const polygon of polygons) {
+    const area = polygon.reduce((sum, [x, y], i) => {
+      const [nextX, nextY] = polygon[(i + 1) % polygon.length];
+      return sum + x * nextY - nextX * y;
+    }, 0);
+    const points = area < 0 ? polygon.toReversed() : polygon; // todos en el mismo sentido
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+  }
+}
+
+/** Las paredes dejan ver el fondo: el entorno, que las dibuja a su manera, o el color liso. */
+function drawWalls(ctx, walls, view, color, drawBackground) {
+  tracePolygons(ctx, walls);
+  if (!drawBackground) {
+    ctx.fillStyle = color;
+    ctx.fill();
+    return;
+  }
+  ctx.save();
+  ctx.clip();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  drawBackground(ctx, view);
+  ctx.restore();
+}
+
 /** Ajusta los lienzos a su tamaño en pantalla y devuelve la transformación que encaja el nivel. */
 function fitView(canvas, level, frame) {
   const box = canvas.getBoundingClientRect();
@@ -234,9 +263,7 @@ export function drawGame(
   ctx.drawImage(shadowLayer, 0, 0);
   ctx.restore();
 
-  // Las paredes tienen el color del fondo
-  ctx.fillStyle = colors.background;
-  level.paredes.forEach((wall) => fillPolygon(ctx, wall));
+  if (level.paredes.length) drawWalls(ctx, level.paredes, view, colors.background, drawBackground);
   level.conos.forEach((cone, i) => {
     if (fallenCones.has(i)) drawFallenCone(ctx, fallenCone(cone, i, effects));
     else drawCone(ctx, cone);

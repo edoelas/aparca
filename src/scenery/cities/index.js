@@ -3,6 +3,7 @@
      street      trazado: { cell, gap, width, access, chance, isRing, isRoad }
      colors      { dark, light }, a partir de BASE_COLORS
      levelGround suelo de la parcela del circuito
+     walls       relleno de las paredes: junto al bordillo y en el centro (véase walls.js)
      landmarks   dos monumentos: uno a un lado del circuito y otro encima o debajo
      fillLot     qué hay en las demás parcelas
      scatter     árboles sueltos, si los hay: { cell, chance, make }

@@ -107,6 +107,7 @@ export const barcelona = {
   street: { cell: 520, gap: 92, width: STREET, access: 50, chance: 1, isRing: true, isRoad: true },
   colors,
   levelGround: 'paving',
+  walls: ['tiles', 'lawn'],
   landmarks: [addSagradaFamilia, addParkGuell],
   fillLot(lot, kit) {
     if (kit.random() < 0.85) addBlock(lot, kit);
