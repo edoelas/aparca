@@ -1,0 +1,32 @@
+{
+  "nombre": "Furgonetas en espiga",
+  "limites": [
+    [0,0],
+    [460,0],
+    [460,640],
+    [0,640]
+  ],
+  "paredes": [],
+  "coches": [
+    {"x":66,"y":110,"dir":315,"tipo":"furgoneta"},
+    {"x":66,"y":200,"dir":315,"tipo":"furgoneta"},
+    {"x":66,"y":290,"dir":315,"tipo":"furgoneta"},
+    {"x":66,"y":380,"dir":315,"tipo":"furgoneta"},
+    {"x":394,"y":110,"dir":45,"tipo":"furgoneta"},
+    {"x":394,"y":200,"dir":45,"tipo":"furgoneta"},
+    {"x":394,"y":380,"dir":45,"tipo":"furgoneta"},
+    {"x":394,"y":470,"dir":45,"tipo":"furgoneta"}
+  ],
+  "conos": [
+    [60,480]
+  ],
+  "tiempos": {"oro":18,"plata":27,"bronce":42},
+  "inicio": {"x":230,"y":570,"dir":0},
+  "meta": {"x":398,"y":286,"dir":225,"ancho":58,"largo":104,"unSentido":true},
+  "lineas": [
+    [340,165,450,55],
+    [340,255,450,145],
+    [340,345,450,235],
+    [340,435,450,325]
+  ]
+}

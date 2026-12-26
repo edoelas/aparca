@@ -59,13 +59,6 @@ function createDeleteButton(onDelete) {
   return button;
 }
 
-/** Los lienzos toman su tamaño en pantalla, así que solo se dibujan ya colocados. */
-function drawCards(cards, levels) {
-  cards.forEach((card, i) => {
-    drawGame(card.querySelector('canvas'), createGame(levels[i]), themeColors());
-  });
-}
-
 export const isPickerOpen = () => !$('levels').hidden;
 export const closePicker = () => ($('levels').hidden = true);
 
@@ -77,10 +70,33 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
   $('shut').onclick = onClose;
   $('openCreator').onclick = onCreate;
 
-  // Cada ciudad se dibuja al colocarla y cuando cambia de tamaño
-  const drawings = new WeakMap();
-  const observer = new ResizeObserver((changes) => {
-    for (const { target } of changes) if (target.clientWidth) drawings.get(target)();
+  // Los dibujos toman su tamaño en pantalla. Cada uno se hace cuando su elemento está a punto de verse
+  const drawings = new Map();
+  const observer = new IntersectionObserver(
+    (changes) => {
+      for (const { target, isIntersecting } of changes) {
+        if (!isIntersecting) continue;
+        drawings.get(target)?.();
+        observer.unobserve(target);
+      }
+    },
+    { root: $('lists'), rootMargin: '300px 0px' },
+  );
+  function drawWhenSeen(element, draw) {
+    drawings.set(element, draw);
+    observer.observe(element);
+  }
+  const drawCard = (card, level) =>
+    drawWhenSeen(card, () => drawGame(card.querySelector('canvas'), createGame(level), themeColors()));
+  function forgetDrawings(container) {
+    for (const element of drawings.keys()) {
+      if (!container.contains(element)) continue;
+      observer.unobserve(element);
+      drawings.delete(element);
+    }
+  }
+  addEventListener('resize', () => {
+    if (isPickerOpen()) for (const element of drawings.keys()) observer.observe(element);
   });
 
   function showOwn(currentId) {
@@ -97,8 +113,9 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
       const actions = createElement('div', 'actions', edit, remove);
       return createElement('div', id === currentId ? 'lvl current' : 'lvl', open, actions);
     });
+    forgetDrawings($('ownGrid'));
     $('ownGrid').replaceChildren(...cards);
-    drawCards(cards, entries.map(({ level }) => level));
+    cards.forEach((card, i) => drawCard(card, entries[i].level));
   }
 
   /** Caja con los niveles de una ciudad, sobre su fondo. */
@@ -108,13 +125,13 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     const backdrop = createElement('canvas', 'backdrop');
     const banner = createElement('div', 'banner', label);
     const box = createElement('section', 'city', backdrop, banner, createElement('div', 'grid', ...cards));
-    drawings.set(box, () => {
+    drawWhenSeen(box, () => {
       // Va tan suave que no hace falta más resolución
       backdrop.width = box.clientWidth;
       backdrop.height = box.clientHeight;
       drawCity(backdrop, city);
-      drawCards(cards, levels);
     });
+    cards.forEach((card, i) => drawCard(card, levels[i]));
     return box;
   }
 
@@ -134,6 +151,7 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
   return function openPicker({ index, id }) {
     $('levels').hidden = false;
     showOwn(id);
+    forgetDrawings($('cities'));
     let next = 0;
     const boxes = LEVELS_BY_CITY.map(({ city, levels }) => {
       const cards = levels.map((level) => {
@@ -146,10 +164,8 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
       });
       return createCity(city, levels, cards);
     });
-    observer.disconnect();
     $('cities').replaceChildren(...boxes);
     $('cityNav').replaceChildren(...LEVELS_BY_CITY.map(({ city }, i) => createCityLink(city, boxes[i])));
-    for (const box of boxes) observer.observe(box);
     $('lists').scrollTop = 0;
     $('lists').querySelector('.current')?.scrollIntoView({ block: 'center' });
   };

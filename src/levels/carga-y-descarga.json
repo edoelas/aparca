@@ -1,0 +1,30 @@
+{
+  "nombre": "Carga y descarga",
+  "limites": [
+    [0,0],
+    [310,0],
+    [310,780],
+    [0,780]
+  ],
+  "paredes": [],
+  "coches": [
+    {"x":280,"y":110,"dir":0,"tipo":"camion"},
+    {"x":281,"y":420,"dir":0,"tipo":"furgoneta"},
+    {"x":280,"y":580,"dir":0,"tipo":"camion"},
+    {"x":28,"y":90,"dir":180},
+    {"x":28,"y":260,"dir":180,"tipo":"furgoneta"},
+    {"x":30,"y":480,"dir":180,"tipo":"camion"},
+    {"x":86,"y":600,"dir":180}
+  ],
+  "conos": [
+    [215,40]
+  ],
+  "tiempos": {"oro":19,"plata":29,"bronce":44},
+  "inicio": {"x":160,"y":710,"dir":0},
+  "meta": {"x":280,"y":282,"dir":0,"ancho":54,"largo":134},
+  "lineas": [
+    [250,212,250,352],
+    [250,212,302,212],
+    [250,352,302,352]
+  ]
+}

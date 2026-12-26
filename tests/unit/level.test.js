@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
-import { rect } from '../../src/game/geometry.js';
+import { isInside, polygonsTouch, rect } from '../../src/game/geometry.js';
 import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
-import { LEVELS, cityOf } from '../../src/game/levels.js';
+import { LEVELS, LEVELS_BY_CITY, cityOf } from '../../src/game/levels.js';
 import { createGame, isParked, obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
-import { placeCar } from '../../src/game/car.js';
+import { parkedOutline, placeCar } from '../../src/game/car.js';
 import { makeLevel } from './helpers.js';
 
 const minimal = {
@@ -76,6 +76,20 @@ for (const level of LEVELS) {
     assert.ok(isParked({ ...createGame(level), car }));
   });
 }
+
+test('los vehículos aparcados caben en su nivel, sin pisarse', () => {
+  for (const { nombre, limites, coches } of LEVELS) {
+    const outlines = coches.map((car) => parkedOutline(car, -1)); // rozarse sí se permite
+    outlines.forEach((outline, i) => {
+      assert.ok(outline.every((point) => isInside(point, limites)), `coche ${i} de ${nombre}`);
+      for (const other of outlines.slice(i + 1)) assert.ok(!polygonsTouch(outline, other), `coche ${i} de ${nombre}`);
+    });
+  }
+});
+
+test('cada ciudad tiene 20 niveles', () => {
+  for (const { city, levels } of LEVELS_BY_CITY) assert.equal(levels.length, 20, city);
+});
 
 test('startIsBlocked detecta una salida sobre un obstáculo', () => {
   assert.ok(startIsBlocked(makeLevel({ coches: [{ x: 310, y: 400, dir: 0 }] })));

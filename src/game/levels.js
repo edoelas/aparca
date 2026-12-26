@@ -14,6 +14,14 @@ import columnas from '../levels/columnas.json' with { type: 'json' };
 import garaje from '../levels/garaje.json' with { type: 'json' };
 import espigaInvertida from '../levels/espiga-invertida.json' with { type: 'json' };
 import rotonda from '../levels/rotonda.json' with { type: 'json' };
+import patioDeNaranjos from '../levels/patio-de-naranjos.json' with { type: 'json' };
+import dobleFila from '../levels/doble-fila.json' with { type: 'json' };
+import laAcequia from '../levels/la-acequia.json' with { type: 'json' };
+import eslalonMarchaAtras from '../levels/eslalon-marcha-atras.json' with { type: 'json' };
+import laHerradura from '../levels/la-herradura.json' with { type: 'json' };
+import tresEnRaya from '../levels/tres-en-raya.json' with { type: 'json' };
+import elEmbudo from '../levels/el-embudo.json' with { type: 'json' };
+import dosManzanas from '../levels/dos-manzanas.json' with { type: 'json' };
 import entreCamiones from '../levels/entre-camiones.json' with { type: 'json' };
 import enLinea from '../levels/en-linea.json' with { type: 'json' };
 import laEse from '../levels/la-ese.json' with { type: 'json' };
@@ -27,6 +35,13 @@ import paraleloJusto from '../levels/paralelo-justo.json' with { type: 'json' };
 import maniobras from '../levels/maniobras.json' with { type: 'json' };
 import mediaVuelta from '../levels/media-vuelta.json' with { type: 'json' };
 import cajaDeCerillas from '../levels/caja-de-cerillas.json' with { type: 'json' };
+import cargaYDescarga from '../levels/carga-y-descarga.json' with { type: 'json' };
+import elChaflan from '../levels/el-chaflan.json' with { type: 'json' };
+import flotaDeReparto from '../levels/flota-de-reparto.json' with { type: 'json' };
+import supermanzana from '../levels/supermanzana.json' with { type: 'json' };
+import furgonetasEnEspiga from '../levels/furgonetas-en-espiga.json' with { type: 'json' };
+import callejonDeServicio from '../levels/callejon-de-servicio.json' with { type: 'json' };
+import horaPunta from '../levels/hora-punta.json' with { type: 'json' };
 
 const BY_CITY = {
   valencia: [
@@ -42,6 +57,14 @@ const BY_CITY = {
     garaje,
     espigaInvertida,
     rotonda,
+    tresEnRaya,
+    patioDeNaranjos,
+    laAcequia,
+    dobleFila,
+    eslalonMarchaAtras,
+    elEmbudo,
+    dosManzanas,
+    laHerradura,
   ],
   // Aquí aparecen las furgonetas y los camiones
   barcelona: [
@@ -58,6 +81,13 @@ const BY_CITY = {
     maniobras,
     mediaVuelta,
     cajaDeCerillas,
+    flotaDeReparto,
+    furgonetasEnEspiga,
+    cargaYDescarga,
+    elChaflan,
+    supermanzana,
+    callejonDeServicio,
+    horaPunta,
   ],
 };
 

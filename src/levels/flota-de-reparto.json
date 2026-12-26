@@ -1,0 +1,37 @@
+{
+  "nombre": "Flota de reparto",
+  "limites": [
+    [0,0],
+    [480,0],
+    [480,440],
+    [0,440]
+  ],
+  "paredes": [],
+  "coches": [
+    {"x":50,"y":66,"dir":180,"tipo":"furgoneta"},
+    {"x":112,"y":66,"dir":0,"tipo":"furgoneta"},
+    {"x":174,"y":66,"dir":180,"tipo":"furgoneta"},
+    {"x":298,"y":66,"dir":180,"tipo":"furgoneta"},
+    {"x":360,"y":66,"dir":180,"tipo":"furgoneta"},
+    {"x":80,"y":372,"dir":0,"tipo":"furgoneta"},
+    {"x":142,"y":372,"dir":0,"tipo":"furgoneta"},
+    {"x":204,"y":372,"dir":180,"tipo":"furgoneta"},
+    {"x":266,"y":372,"dir":0,"tipo":"furgoneta"},
+    {"x":328,"y":372,"dir":0,"tipo":"furgoneta"}
+  ],
+  "conos": [
+    [425,40],
+    [455,410]
+  ],
+  "tiempos": {"oro":16,"plata":24,"bronce":37},
+  "inicio": {"x":55,"y":215,"dir":90},
+  "meta": {"x":236,"y":60,"dir":180,"ancho":56,"largo":104,"unSentido":true},
+  "lineas": [
+    [81,10,81,124],
+    [143,10,143,124],
+    [205,10,205,124],
+    [267,10,267,124],
+    [329,10,329,124],
+    [391,10,391,124]
+  ]
+}

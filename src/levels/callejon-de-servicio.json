@@ -1,0 +1,25 @@
+{
+  "nombre": "Callejón de servicio",
+  "limites": [
+    [0,0],
+    [600,0],
+    [600,150],
+    [150,150],
+    [150,660],
+    [0,660]
+  ],
+  "paredes": [],
+  "coches": [
+    {"x":28,"y":330,"dir":0,"tipo":"camion"},
+    {"x":290,"y":28,"dir":90,"tipo":"camion"},
+    {"x":125,"y":190,"dir":0}
+  ],
+  "conos": [
+    [20,20],
+    [430,130]
+  ],
+  "tiempos": {"oro":27,"plata":41,"bronce":63},
+  "inicio": {"x":100,"y":600,"dir":180},
+  "meta": {"x":525,"y":45,"dir":90,"ancho":60,"largo":108},
+  "lineas": []
+}

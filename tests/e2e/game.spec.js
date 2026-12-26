@@ -109,7 +109,7 @@ test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento
   await page.goto('');
   await page.locator('#edit').click();
   for (const city of await page.locator('.city').all()) {
-    await expect(city.locator('.lvl').first()).toBeVisible();
+    await city.locator('.lvl').first().scrollIntoViewIfNeeded(); // se dibuja cuando se va a ver
     await expect.poll(() => isPainted(city)).toBe(true);
   }
   expect(await page.locator('#lists').evaluate((list) => list.offsetWidth - list.clientWidth)).toBe(0);
@@ -140,10 +140,10 @@ test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async 
   await page.goto('');
   await page.locator('#edit').click();
   await expect(page.locator('.city .label')).toHaveText([/^Valencia/, /^Barcelona/]);
-  await page.locator('#cities .lvl').nth(11).click();
+  await page.locator('#cities .lvl').nth(19).click();
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
-  await page.locator('#cities .lvl').nth(12).click();
+  await page.locator('#cities .lvl').nth(20).click();
   await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y camiones');
 });
 
