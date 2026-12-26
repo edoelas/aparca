@@ -6,9 +6,10 @@ import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
 
 const MARGIN = 8;
 const LIGHT = { x: 0.55, y: 0.83 }; // dirección en la que caen las sombras
-const HEIGHT = { wall: 13, car: 10, cone: 18, fallenCone: 4 };
+const HEIGHT = { wall: 13, car: 10, cone: 18, fallenCone: 5 };
 const SHADOW_OPACITY = 0.22;
 const DARK = '#171a20';
+const CONE_COLOR = '#ff7a1a';
 
 // Las sombras se pintan opacas en una capa aparte, así los solapes no se oscurecen
 const shadowLayer = document.createElement('canvas');
@@ -53,11 +54,17 @@ function castShadow(polygon, height, solid = true) {
   });
 }
 
-function castConeShadow([x, y], fallen) {
+/** Silueta de un cono tumbado. */
+function fallenOutline({ x, y, angle }) {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  const points = [[-8, -8], [13, -2], [13, 2], [-8, 8]];
+  return points.map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+}
+
+function castConeShadow([x, y]) {
   shadows.beginPath();
   shadows.arc(x, y, CONE_RADIUS, 0, 7);
   shadows.fill();
-  if (fallen) return;
   // Base redonda que termina en punta
   const height = HEIGHT.cone;
   const angle = Math.atan2(LIGHT.y, LIGHT.x);
@@ -70,7 +77,7 @@ function castConeShadow([x, y], fallen) {
   ]);
 }
 
-function drawShadows(game, view) {
+function drawShadows(game, view, effects) {
   const { level, car, fallenCones } = game;
   const { x, y, angle } = carCenter(car);
   shadows.setTransform(1, 0, 0, 1, 0, 0);
@@ -81,7 +88,10 @@ function drawShadows(game, view) {
   level.paredes.forEach((wall) => castShadow(wall, HEIGHT.wall));
   level.coches.forEach((other) => castShadow(parkedOutline(other), HEIGHT.car));
   castShadow(carOutline(x, y, angle), HEIGHT.car);
-  level.conos.forEach((cone, i) => castConeShadow(cone, fallenCones.has(i)));
+  level.conos.forEach((cone, i) => {
+    if (fallenCones.has(i)) castShadow(fallenOutline(fallenCone(cone, i, effects)), HEIGHT.fallenCone);
+    else castConeShadow(cone);
+  });
 }
 
 /** "steer" solo se indica en el coche del jugador, el único con ruedas visibles. */
@@ -104,11 +114,27 @@ function drawCar(ctx, { x, y, angle }, color, steer) {
   ctx.restore();
 }
 
-function drawCone(ctx, [x, y], fallen) {
-  ctx.save();
-  ctx.globalAlpha = fallen ? 0.45 : 1;
-  fillCircle(ctx, x, y, CONE_RADIUS, '#ff7a1a');
+function drawCone(ctx, [x, y]) {
+  fillCircle(ctx, x, y, CONE_RADIUS, CONE_COLOR);
   fillCircle(ctx, x, y, 3, '#fff');
+}
+
+/** Dónde ha ido a parar un cono caído. Sin efectos, se queda en su sitio. */
+const fallenCone = ([x, y], index, effects) => effects?.cones.get(index) ?? { x, y, angle: 0 };
+
+function drawFallenCone(ctx, cone) {
+  ctx.save();
+  ctx.fillStyle = CONE_COLOR;
+  ctx.strokeStyle = CONE_COLOR;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  tracePolygon(ctx, fallenOutline(cone));
+  ctx.fill();
+  ctx.stroke();
+  ctx.translate(cone.x, cone.y);
+  ctx.rotate(cone.angle);
+  ctx.fillStyle = '#fff'; // la franja
+  fillPolygon(ctx, [[0, -6], [5, -4.5], [5, 4.5], [0, 6]]);
   ctx.restore();
 }
 
@@ -175,12 +201,13 @@ function fitView(canvas, level) {
 /**
  * Dibuja la partida y devuelve la transformación usada (nivel → píxeles del lienzo).
  * @param colors { background, floor }
+ * @param effects animaciones de la partida; no hacen falta para un dibujo fijo
  */
-export function drawGame(canvas, game, colors) {
+export function drawGame(canvas, game, colors, effects = null) {
   const ctx = canvas.getContext('2d');
   const { level, car, fallenCones, flash } = game;
   const view = fitView(canvas, level);
-  drawShadows(game, view);
+  drawShadows(game, view, effects);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -202,7 +229,10 @@ export function drawGame(canvas, game, colors) {
   // Las paredes tienen el color del fondo
   ctx.fillStyle = colors.background;
   level.paredes.forEach((wall) => fillPolygon(ctx, wall));
-  level.conos.forEach((cone, i) => drawCone(ctx, cone, fallenCones.has(i)));
+  level.conos.forEach((cone, i) => {
+    if (fallenCones.has(i)) drawFallenCone(ctx, fallenCone(cone, i, effects));
+    else drawCone(ctx, cone);
+  });
   level.coches.forEach((other, i) => {
     const color = other.color ?? CAR_COLORS[i % CAR_COLORS.length];
     drawCar(ctx, { x: other.x, y: other.y, angle: toRadians(other.dir) }, color);

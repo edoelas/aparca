@@ -9,6 +9,7 @@ import {
 } from './ui/controls.js';
 import { initCreator } from './ui/creator.js';
 import { $ } from './ui/dom.js';
+import { Effects } from './ui/effects.js';
 import { initLanguage, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { startApp } from './ui/platform.js';
@@ -20,6 +21,9 @@ import { initTheme, themeColors } from './ui/theme.js';
 const STEP = 1 / 120; // la física avanza a pasos fijos, sea cual sea la pantalla
 const MAX_FRAME = 0.05;
 
+const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const effects = new Effects({ isStill });
+
 let game;
 let levelIndex = 0;
 let isCustom = false;
@@ -30,6 +34,7 @@ let isDraft = false; // nivel propio que se está probando desde el editor
 
 function play(level) {
   game = createGame(level);
+  effects.reset();
   centerControls();
   hideResult();
 }
@@ -148,14 +153,16 @@ function startLoop() {
   let last = performance.now();
   let pending = 0;
   requestAnimationFrame(function frame(now) {
-    pending += Math.min(MAX_FRAME, Math.max(0, now - last) / 1000);
+    const elapsed = Math.min(MAX_FRAME, Math.max(0, now - last) / 1000);
+    pending += elapsed;
     last = now;
     for (; pending >= STEP; pending -= STEP) {
       if (!game.won && !isPanelOpen()) update(STEP);
     }
+    if (!isPanelOpen()) effects.update(game, elapsed);
     renderHud();
     renderControls();
-    drawGame($('c'), game, themeColors());
+    drawGame($('c'), game, themeColors(), effects);
     requestAnimationFrame(frame);
   });
 }
