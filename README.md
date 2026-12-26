@@ -24,6 +24,7 @@ Abrir `index.html` con doble clic no funciona, porque el navegador no carga mód
 | --- | --- |
 | `src/main.js` | Une la partida, los paneles y el bucle de dibujo |
 | `src/game/` | Reglas, física, puntuación y formato de los niveles. Sin DOM |
+| `src/levels/` | Un archivo JSON por cada nivel incluido |
 | `src/editor/` | Lógica del editor de niveles. Sin DOM |
 | `src/ui/` | Dibujo, mandos, paneles, idioma, tema y almacenamiento |
 | `src/i18n/` | Textos de cada idioma |
@@ -33,6 +34,14 @@ Abrir `index.html` con doble clic no funciona, porque el navegador no carga mód
 
 Las claves de los niveles (`limites`, `coches`…) y las de `localStorage` no se deben cambiar: están en
 los enlaces ya compartidos y en los récords de los jugadores.
+
+## Añadir un nivel al juego
+
+1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).
+2. Guarda el archivo en `src/levels/`.
+3. Impórtalo en `src/game/levels.js` y ponlo en la lista, en el orden en que se debe jugar.
+4. Añade su nombre a `levelNames`, en la misma posición, en los tres idiomas de `src/i18n/`.
+5. Pasa `npm test`: comprueba que el nivel es válido, que se puede empezar y que la plaza está libre.
 
 ## Despliegue
 

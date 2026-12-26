@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { rect } from '../../src/game/geometry.js';
 import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
@@ -60,4 +61,10 @@ for (const level of LEVELS) {
 test('startIsBlocked detecta una salida sobre un obstáculo', () => {
   assert.ok(startIsBlocked(makeLevel({ coches: [{ x: 310, y: 400, dir: 0 }] })));
   assert.ok(startIsBlocked(makeLevel({ inicio: { x: 5, y: 300, dir: 0 } })));
+});
+
+test('todos los archivos de niveles están en el juego', async () => {
+  const files = await readdir(new URL('../../src/levels/', import.meta.url));
+  assert.equal(files.filter((file) => file.endsWith('.json')).length, LEVELS.length);
+  assert.equal(new Set(LEVELS.map((level) => level.nombre)).size, LEVELS.length); // guardan el récord
 });
