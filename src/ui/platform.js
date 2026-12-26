@@ -18,6 +18,15 @@ export async function downloadFile(filename, data) {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
+/** Quita de la dirección el código del nivel, sin recargar ni añadir un paso al botón Atrás. */
+export function clearHash() {
+  try {
+    history.replaceState(null, '', location.pathname + location.search);
+  } catch {
+    // Dentro de claude.ai puede no estar permitido
+  }
+}
+
 /** Arranca la aplicación con el estado anterior si claude.ai la ha recargado en caliente. */
 export function startApp(getState, start) {
   claude?.hot?.snapshot(getState);

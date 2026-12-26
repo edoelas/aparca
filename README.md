@@ -40,6 +40,9 @@ Los niveles que se crean o se abren desde un enlace se guardan solos en **Mis ni
 no se ven en otros dispositivos y se pierden si se borran los datos del sitio. Para conservarlos, copia su
 enlace o descarga el JSON.
 
+El botón de enlace de la barra superior copia el nivel que se está jugando. Al abrir un enlace, su código se quita de
+la dirección en cuanto el nivel ha cargado.
+
 ## Añadir un nivel al juego
 
 1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).

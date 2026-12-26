@@ -122,4 +122,5 @@ export default {
   background: 'Background',
   decorated: 'Gardens',
   plain: 'Plain',
+  shared: 'Level link copied',
 };

@@ -122,4 +122,5 @@ export default {
   background: 'Fons',
   decorated: 'Amb jardins',
   plain: 'Llis',
+  shared: 'Enllaç del nivell copiat',
 };

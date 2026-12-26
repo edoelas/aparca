@@ -522,8 +522,22 @@ button:disabled {
   flex: none;
 }
 
+#toast {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  z-index: 8;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 3px 10px #0006;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
 /* ---------- Opciones ---------- */
-#openOptions {
+.square {
   padding: 5px 9px;
 }
 #options .card {

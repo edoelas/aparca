@@ -1,15 +1,13 @@
 /* Panel "Crear nivel": el dibujo, el texto JSON (secundario) y las acciones sobre el borrador. */
 import { LevelEditor, blankLevel } from '../editor/level-editor.js';
 import { LevelError, formatLevel, parseLevel } from '../game/level.js';
-import { encodeLevel } from '../game/level-link.js';
 import { startIsBlocked } from '../game/simulation.js';
 import { $ } from './dom.js';
 import { initDraftCanvas } from './draft-canvas.js';
 import { errorText, t } from './i18n.js';
 import { downloadFile } from './platform.js';
+import { linkTo } from './share.js';
 import { library, storage } from './storage.js';
-
-const SHARE_URL = 'https://edoelas.github.io/aparca/'; // dónde se sirve el juego
 
 function loadDraft() {
   try {
@@ -46,8 +44,8 @@ export function initCreator({ onPlay, onClose }) {
     storage.setDraft(text);
     // Un nivel vacío no se guarda en "Mis niveles" hasta que tenga algo
     if (draftId || !isBlank(editor.level)) setDraftId(library.save(draftId, editor.level));
-    const code = await encodeLevel(text);
-    if (text === formatLevel(editor.level)) link = `${SHARE_URL}#${code}`;
+    const ready = await linkTo(editor.level);
+    if (text === formatLevel(editor.level)) link = ready;
   }
 
   function setDraftId(id) {

@@ -122,4 +122,5 @@ export default {
   background: 'Fondo',
   decorated: 'Con jardines',
   plain: 'Liso',
+  shared: 'Enlace del nivel copiado',
 };

@@ -18,13 +18,15 @@
         <span id="hud"></span>
         <span id="medal"><i class="disc"></i><span></span></span>
       </div>
-      <button id="openOptions" data-aria="options"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#settings" /></svg></button>
+      <button id="share" class="square" data-aria="copyLink"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#link" /></svg></button>
+      <button id="openOptions" class="square" data-aria="options"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#settings" /></svg></button>
       <button id="edit" data-t="levels"></button>
       <button id="reset" data-aria="restart">↻</button>
     </header>
     <main>
       <canvas id="c"></canvas>
     </main>
+    <div id="toast" role="status" hidden></div>
     <div id="win" hidden role="dialog" data-aria="result">
       <div class="card">
         <div id="msg"></div>

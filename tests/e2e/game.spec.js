@@ -109,6 +109,45 @@ test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async 
   await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
 });
 
+/** Copia el enlace de la partida abierta y lo abre como si fuera otra visita. */
+async function shareAndOpen(page) {
+  await expect(async () => {
+    await page.locator('#share').click();
+    await expect(page.locator('#toast')).toHaveText('Enlace del nivel copiado', { timeout: 200 });
+  }).toPass();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goto('about:blank');
+  await page.goto(new URL(link).hash);
+}
+
+test('el enlace de un nivel del juego lo abre sin copiarlo en los propios', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('');
+  await page.locator('#edit').click();
+  await page.locator('#grid .lvl').nth(2).click();
+  await shareAndOpen(page);
+  await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
+  await expect(page.locator('#toast')).toBeHidden();
+  await page.locator('#edit').click();
+  await expect(page.locator('#ownGrid .lvl')).toHaveCount(0);
+});
+
+test('un nivel propio se comparte, y su código desaparece de la dirección', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  const hash = `#${await encodeLevel(formatLevel({ ...solved, inicio: { x: 160, y: 420, dir: 0 } }))}`;
+  await page.goto(hash);
+  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect.poll(() => new URL(page.url()).hash).toBe('');
+  await page.locator('#edit').click();
+  await page.locator('#grid .lvl').first().click();
+  await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
+  // El mismo enlace vuelve a funcionar en la página ya abierta
+  await page.evaluate((code) => (location.hash = code), hash);
+  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await shareAndOpen(page);
+  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+});
+
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');

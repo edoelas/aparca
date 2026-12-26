@@ -17,9 +17,10 @@ import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { hasMotion, initMotion } from './ui/motion.js';
 import { closeOptions, initOptions, isOptionsOpen, openOptions } from './ui/options.js';
 import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
-import { startApp } from './ui/platform.js';
+import { clearHash, startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
 import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
+import { initShare, prepareShare } from './ui/share.js';
 import { library, storage } from './ui/storage.js';
 import { initTheme, themeColors, themeName } from './ui/theme.js';
 
@@ -41,6 +42,7 @@ let isDraft = false; // nivel propio que se está probando desde el editor
 
 function play(level) {
   game = createGame(level);
+  prepareShare(level);
   effects.reset();
   score = null;
   centerControls();
@@ -144,7 +146,11 @@ async function playFromHash() {
   try {
     const level = parseLevel(await decodeLevel(code));
     if (startIsBlocked(level)) throw new LevelError('errStartHit');
-    playCustom(level, library.add(level));
+    // Los niveles del juego se abren como tales, sin copiarlos en "Mis niveles"
+    const builtin = LEVELS.findIndex((other) => formatLevel(other) === formatLevel(level));
+    if (builtin >= 0) playBuiltin(builtin);
+    else playCustom(level, library.add(level));
+    clearHash();
   } catch (error) {
     showCreator(error instanceof LevelError ? error : new LevelError('errLinkRead'));
   }
@@ -205,6 +211,7 @@ function init() {
   initBackground();
   initLanguage();
   initOptions();
+  initShare();
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });
   initResult({
     onAgain: restart,
