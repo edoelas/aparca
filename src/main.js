@@ -184,7 +184,7 @@ function startLoop() {
     }
     renderHud();
     renderControls();
-    drawGame($('c'), game, themeColors(), { effects, scenery });
+    drawGame($('c'), game, themeColors(), { effects, scenery, frame: $('c').parentElement });
     requestAnimationFrame(frame);
   });
 }

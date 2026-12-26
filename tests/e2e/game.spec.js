@@ -36,6 +36,25 @@ test('se conduce con el teclado y se reinicia', async ({ page }) => {
   await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
 });
 
+test('el entorno ocupa toda la pantalla, sin tapar los controles', async ({ page }) => {
+  await page.goto('');
+  const { width, height } = page.viewportSize();
+  expect(await page.locator('#c').boundingBox()).toEqual({ x: 0, y: 0, width, height });
+  // En las franjas de arriba y de abajo también hay dibujo
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const canvas = document.querySelector('#c');
+        const ctx = canvas.getContext('2d');
+        const hasPaint = (y) => ctx.getImageData(0, y, canvas.width, 10).data.some((v) => v > 0);
+        return hasPaint(0) && hasPaint(canvas.height - 10);
+      }),
+    )
+    .toBe(true);
+  await page.locator('#edit').click();
+  await expect(page.locator('#levels')).toBeVisible();
+});
+
 test.describe('en un móvil', () => {
   test.use({ hasTouch: true, isMobile: true });
 

@@ -61,7 +61,13 @@ header {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--dim);
+}
+/* Un halo del color del fondo, para que se lean encima del entorno */
+#status,
+#keys {
+  text-shadow:
+    0 0 3px var(--bg),
+    0 0 6px var(--bg);
 }
 select {
   font: inherit;
@@ -96,6 +102,16 @@ canvas {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+/* El entorno ocupa toda la pantalla y los controles van encima */
+#c {
+  position: fixed;
+}
+header,
+footer,
+#keys {
+  position: relative;
+  z-index: 1;
 }
 #win {
   position: fixed;
@@ -626,7 +642,6 @@ button:disabled {
   text-align: center;
   font-size: 12px;
   font-weight: 400;
-  color: var(--dim);
 }
 /* Sin pantalla táctil sobran los deslizadores. La clase "touch" los recupera si se toca la pantalla */
 @media (hover: hover) and (pointer: fine) {

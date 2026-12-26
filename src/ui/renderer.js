@@ -202,7 +202,7 @@ function drawCelebration(ctx, meta, { celebration, confetti }) {
 }
 
 /** Ajusta los lienzos a su tamaño en pantalla y devuelve la transformación que encaja el nivel. */
-function fitView(canvas, level) {
+function fitView(canvas, level, frame) {
   const box = canvas.getBoundingClientRect();
   const ratio = Math.min(devicePixelRatio || 1, 2);
   const width = Math.round(box.width * ratio);
@@ -213,14 +213,15 @@ function fitView(canvas, level) {
       target.height = height;
     }
   }
+  const inner = frame.getBoundingClientRect();
   const area = bounds(level.limites);
   const [x, y] = [area.x - MARGIN, area.y - MARGIN];
   const [w, h] = [area.w + MARGIN * 2, area.h + MARGIN * 2];
-  const scale = Math.min(width / w, height / h);
+  const scale = Math.min(inner.width / w, inner.height / h) * ratio;
   return [
     scale, 0, 0, scale,
-    (width - w * scale) / 2 - x * scale,
-    (height - h * scale) / 2 - y * scale,
+    (inner.left - box.left + inner.width / 2) * ratio - (x + w / 2) * scale,
+    (inner.top - box.top + inner.height / 2) * ratio - (y + h / 2) * scale,
   ];
 }
 
@@ -228,12 +229,18 @@ function fitView(canvas, level) {
  * Dibuja la partida y devuelve la transformación usada (nivel → píxeles del lienzo).
  * @param colors uno de los THEMES
  * @param effects animaciones de la partida; no hacen falta para un dibujo fijo
+ * @param frame elemento en cuyo hueco se encaja el nivel, si el lienzo es más grande
  * @param scenery entorno del nivel; sin él, el fondo queda liso
  */
-export function drawGame(canvas, game, colors, { effects = null, scenery = null } = {}) {
+export function drawGame(
+  canvas,
+  game,
+  colors,
+  { effects = null, scenery = null, frame = canvas } = {},
+) {
   const ctx = canvas.getContext('2d');
   const { level, car, fallenCones, flash } = game;
-  const view = fitView(canvas, level);
+  const view = fitView(canvas, level, frame);
   drawShadows(game, view, effects);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
