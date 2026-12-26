@@ -14,7 +14,7 @@ export const THEMES = {
     // Parejas de tonos: vertiente iluminada y en sombra; base y copa
     roofs: [['#9e8274', '#8d7668'], ['#8b8c81', '#7d7d74']],
     leaves: [['#72855e', '#7d9468'], ['#748766', '#809670']],
-    night: { ambient: 'rgb(92,102,128)', lamp: '255,176,84', bulb: '#ffd9a0', post: '#3a3f47' },
+    night: { ambient: 'rgb(92,102,128)', lamp: '240,236,222', bulb: '#fffaf0', post: '#3a3f47' },
   },
   light: {
     background: '#f3f0e9',
