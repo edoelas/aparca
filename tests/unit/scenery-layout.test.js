@@ -17,7 +17,7 @@ test('distanceToEdge mide al lado más cercano', () => {
 
 test('nada invade el nivel, tampoco en los que tienen huecos', () => {
   for (const { nombre, limites } of LEVELS) {
-    const { houses, plants } = layoutScenery(limites, around(limites, 500), seedFrom(nombre));
+    const { houses, plants } = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
     assert.ok(houses.length && plants.length > 10, nombre);
     for (const { x, y, w, h } of houses) {
       assert.ok(!isInside([x, y], limites));

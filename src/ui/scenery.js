@@ -4,7 +4,8 @@ import { LIGHT, tracePolygon } from './drawing.js';
 import { layoutScenery, seedFrom } from './scenery-layout.js';
 
 const PAVEMENT = 9;
-const HEIGHT = { house: 20, tree: 12, bush: 5 };
+const HEIGHT = { house: 26, tree: 16, bush: 5 };
+const CHIMNEY = 16;
 const pickFrom = (list, value) => list[Math.floor(value * list.length)];
 
 function drawHouse(ctx, { x, y, w, h, color }, colors) {
@@ -17,8 +18,8 @@ function drawHouse(ctx, { x, y, w, h, color }, colors) {
   if (isWide) ctx.fillRect(left, y, w, h / 2);
   else ctx.fillRect(x, top, w / 2, h);
   ctx.fillStyle = colors.chimney;
-  if (isWide) ctx.fillRect(left + w * 0.2, y - h * 0.32, 11, 11);
-  else ctx.fillRect(x - w * 0.32, top + h * 0.2, 11, 11);
+  if (isWide) ctx.fillRect(left + w * 0.2, y - h * 0.32, CHIMNEY, CHIMNEY);
+  else ctx.fillRect(x - w * 0.32, top + h * 0.2, CHIMNEY, CHIMNEY);
 }
 
 function drawPlant(ctx, { x, y, radius, color }, colors) {

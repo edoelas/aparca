@@ -2,11 +2,12 @@
    semilla: el mismo nivel tiene siempre el mismo entorno, aunque cambie el tamaño de la pantalla. */
 import { bounds, distanceToEdge, isInside } from '../game/geometry.js';
 
-const HOUSE_CELL = 190;
-const HOUSE_CHANCE = 0.5;
+// Escala: un coche mide 80 y equivale a unos 4 metros, así que un metro son 20 unidades
+const HOUSE_CELL = 400;
+const HOUSE_CHANCE = 0.45;
 const HOUSE_GAP = 26; // hasta el nivel: deja sitio para la acera
-const PLANT_CELL = 44;
-const PLANT_CHANCE = 0.5;
+const PLANT_CELL = 130;
+const PLANT_CHANCE = 0.4;
 const PLANT_GAP = 14;
 
 export function seedFrom(text) {
@@ -52,7 +53,7 @@ export function layoutScenery(limits, area, seed) {
     const random = randomFor(seed, cell.column, cell.row);
     if (random() > HOUSE_CHANCE) continue;
     const isWide = random() < 0.5;
-    const [long, short] = [105 + random() * 45, 75 + random() * 25];
+    const [long, short] = [220 + random() * 80, 150 + random() * 40];
     const [w, h] = isWide ? [long, short] : [short, long];
     const x = cell.x + w / 2 + random() * (HOUSE_CELL - w - 20);
     const y = cell.y + h / 2 + random() * (HOUSE_CELL - h - 20);
@@ -65,10 +66,11 @@ export function layoutScenery(limits, area, seed) {
   for (const cell of cellsIn(area, origin, PLANT_CELL)) {
     const random = randomFor(seed + 1, cell.column, cell.row);
     if (random() > PLANT_CHANCE) continue;
-    const isBush = random() < 0.4;
-    const radius = isBush ? 6 + random() * 4 : 13 + random() * 8;
-    const x = cell.x + random() * PLANT_CELL;
-    const y = cell.y + random() * PLANT_CELL;
+    const isBush = random() < 0.35;
+    const radius = isBush ? 10 + random() * 4 : 30 + random() * 12;
+    // Sin salirse de su celda, para que no se amontonen
+    const x = cell.x + radius + random() * (PLANT_CELL - radius * 2);
+    const y = cell.y + radius + random() * (PLANT_CELL - radius * 2);
     const onHouse = houses.some(
       (house) =>
         Math.abs(house.x - x) < house.w / 2 + radius && Math.abs(house.y - y) < house.h / 2 + radius,

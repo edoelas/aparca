@@ -3,20 +3,20 @@ export const THEMES = {
     background: '#23262b',
     floor: '#989fac',
     pavement: '#3a3f47',
-    shadow: '#17191d',
-    chimney: '#1d2025',
+    shadow: '#1d2024',
+    chimney: '#25282d',
     // Parejas de tonos: vertiente iluminada y en sombra; base y copa
-    roofs: [['#573f41', '#493537'], ['#3b4a5e', '#313e50'], ['#51493d', '#443d33']],
-    leaves: [['#2b4a3c', '#35594a'], ['#304f38', '#3b6045'], ['#27443f', '#31544e']],
+    roofs: [['#39343a', '#332f34'], ['#323841', '#2d323a']],
+    leaves: [['#29352f', '#2d3b34'], ['#2a3633', '#2e3c38']],
   },
   light: {
     background: '#f3f0e9',
     floor: '#bcc2cd',
     pavement: '#dcd8ce',
-    shadow: '#dcd7cb',
-    chimney: '#8c8578',
-    roofs: [['#e3a797', '#d39686'], ['#a9bccf', '#98acc0'], ['#dcc9a5', '#cdb993']],
-    leaves: [['#9cc3a0', '#b3d4b3'], ['#a9c793', '#bfd8aa'], ['#8fbcaa', '#a8cebe']],
+    shadow: '#e8e4da',
+    chimney: '#cfc8ba',
+    roofs: [['#ead5cb', '#e3cbc0'], ['#d9dfe3', '#cfd6db']],
+    leaves: [['#d3e0c9', '#dce7d3'], ['#cfdfd0', '#d9e6d9']],
   },
 };
 export const CAR_COLORS = ['#2f7bff', '#ffffff', '#ffb800', '#1fc45c', '#a64dff', '#3d4a63'];
