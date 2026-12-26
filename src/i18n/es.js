@@ -48,7 +48,6 @@ export default {
   downloadFail: 'No se pudo descargar: copia el texto de la pestaña JSON',
   test: 'Probar',
   newDraft: 'Nuevo',
-  sure: '¿Seguro?',
   graphic: 'Gráfico',
   move: 'Mover',
   car: 'Coche',
@@ -67,4 +66,7 @@ export default {
   hintCone: 'Toca para poner un cono.',
   hintWall: 'Arrastra para dibujar una pared.',
   hintErase: 'Toca un coche, cono o pared para borrarlo.',
+  undo: 'Deshacer',
+  redo: 'Rehacer',
+  newDone: 'Nivel vacío. Si te has equivocado, pulsa ↶.',
 };

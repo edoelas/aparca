@@ -10,7 +10,6 @@ import { downloadFile } from './platform.js';
 import { storage } from './storage.js';
 
 const SHARE_URL = 'https://edoelas.github.io/aparca/'; // dónde se sirve el juego
-const CONFIRM_MS = 3000;
 
 function loadDraft() {
   try {
@@ -32,7 +31,6 @@ export function initCreator({ onPlay, onClose }) {
   let tab = 'graphic';
   let validJson = true;
   let link = '';
-  let confirmTimer = null;
 
   const showMessage = (text) => ($('err').textContent = text);
 
@@ -41,6 +39,7 @@ export function initCreator({ onPlay, onClose }) {
     const text = formatLevel(editor.level);
     link = '';
     showMessage('');
+    showHistory();
     storage.setDraft(text);
     const code = await encodeLevel(text);
     if (text === formatLevel(editor.level)) link = `${SHARE_URL}#${code}`;
@@ -63,7 +62,7 @@ export function initCreator({ onPlay, onClose }) {
 
   function readJson() {
     try {
-      editor.replace(parseLevel($('json').value));
+      editor.replace(parseLevel($('json').value), 'json');
       validJson = true;
     } catch (error) {
       validJson = false;
@@ -72,23 +71,42 @@ export function initCreator({ onPlay, onClose }) {
     }
   }
 
-  function resetConfirm() {
-    clearTimeout(confirmTimer);
-    confirmTimer = null;
-    $('newDraft').textContent = t('newDraft');
+  function showHistory() {
+    $('undo').disabled = !editor.canUndo;
+    $('redo').disabled = !editor.canRedo;
+  }
+
+  /** Muestra el borrador después de un cambio hecho fuera de la pestaña abierta. */
+  function refresh() {
+    validJson = true;
+    setTab(tab);
+  }
+
+  function undo() {
+    editor.undo();
+    refresh();
+  }
+
+  function redo() {
+    editor.redo();
+    refresh();
+  }
+
+  /** Ctrl+Z y Ctrl+Y (o Ctrl+Mayús+Z). En los campos de texto manda el deshacer del navegador. */
+  function onKey(e) {
+    if ($('creator').hidden || e.target.matches('input, textarea')) return;
+    if (!e.ctrlKey && !e.metaKey) return;
+    const key = e.key.toLowerCase();
+    if (key !== 'z' && key !== 'y') return;
+    e.preventDefault();
+    if (key === 'y' || e.shiftKey) redo();
+    else undo();
   }
 
   function newDraft() {
-    if (!confirmTimer) {
-      // Pide un segundo toque antes de borrar el borrador
-      $('newDraft').textContent = t('sure');
-      confirmTimer = setTimeout(resetConfirm, CONFIRM_MS);
-      return;
-    }
-    resetConfirm();
-    validJson = true;
     editor.replace(blankLevel());
-    setTab(tab);
+    refresh();
+    showMessage(t('newDone')); // no pide confirmación porque se puede deshacer
   }
 
   function play() {
@@ -122,6 +140,9 @@ export function initCreator({ onPlay, onClose }) {
   $('tabGraphic').onclick = () => setTab('graphic');
   $('tabJson').onclick = () => setTab('json');
   $('json').addEventListener('input', readJson);
+  $('undo').onclick = undo;
+  $('redo').onclick = redo;
+  addEventListener('keydown', onKey);
   $('newDraft').onclick = newDraft;
   $('apply').onclick = play;
   $('download').onclick = download;

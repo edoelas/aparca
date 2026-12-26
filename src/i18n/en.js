@@ -48,7 +48,6 @@ export default {
   downloadFail: 'Download failed: copy the text in the JSON tab',
   test: 'Play',
   newDraft: 'New',
-  sure: 'Sure?',
   graphic: 'Visual',
   move: 'Move',
   car: 'Car',
@@ -67,4 +66,7 @@ export default {
   hintCone: 'Tap to place a cone.',
   hintWall: 'Drag to draw a wall.',
   hintErase: 'Tap a car, cone or wall to erase it.',
+  undo: 'Undo',
+  redo: 'Redo',
+  newDone: 'Empty level. If that was a mistake, press ↶.',
 };

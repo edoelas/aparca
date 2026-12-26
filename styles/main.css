@@ -341,6 +341,14 @@ summary {
 .fields label:first-child {
   grid-column: 1/-1;
 }
+.actions {
+  display: flex;
+  gap: 8px;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
 #levels,
 #creator {
   position: fixed;

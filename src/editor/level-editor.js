@@ -3,6 +3,7 @@ import { parkedOutline } from '../game/car.js';
 import { bounds, clamp, corners, isInside, isRect, rect, toRadians } from '../game/geometry.js';
 import { normalizeLevel } from '../game/level.js';
 import { CONE_RADIUS } from '../game/simulation.js';
+import { History } from './history.js';
 
 export const TOOLS = ['move', 'car', 'cone', 'wall', 'erase'];
 
@@ -41,6 +42,7 @@ export function pickElement(level, point) {
 
 export class LevelEditor {
   #drag = null;
+  #history;
   #onChange;
 
   constructor(level = blankLevel(), onChange = () => {}) {
@@ -48,6 +50,7 @@ export class LevelEditor {
     this.tool = 'move';
     this.selection = null;
     this.#onChange = onChange;
+    this.#history = new History(level);
   }
 
   get isDragging() {
@@ -76,11 +79,28 @@ export class LevelEditor {
     this.selection = null;
   }
 
-  replace(level) {
+  get canUndo() {
+    return this.#history.canUndo;
+  }
+
+  get canRedo() {
+    return this.#history.canRedo;
+  }
+
+  undo() {
+    this.#restore(this.#history.undo());
+  }
+
+  redo() {
+    this.#restore(this.#history.redo());
+  }
+
+  /** Cambia el nivel entero. "key" agrupa cambios seguidos en un solo paso de deshacer. */
+  replace(level, key) {
     this.level = level;
     this.selection = null;
     this.#drag = null;
-    this.#onChange();
+    this.#commit(key);
   }
 
   press(rawPoint) {
@@ -133,24 +153,24 @@ export class LevelEditor {
       const { w, h } = bounds(wall);
       if (w >= MIN_WALL && h >= MIN_WALL) this.#add('paredes', wall);
     }
-    this.#onChange();
+    this.#commit();
   }
 
   rotate(degrees) {
     const pose = this.selectedPose;
     if (!pose) return;
     pose.dir = (pose.dir + degrees + 360) % 360;
-    this.#onChange();
+    this.#commit();
   }
 
   toggleOneWay() {
     this.level.meta.unSentido = !this.level.meta.unSentido;
-    this.#onChange();
+    this.#commit();
   }
 
   rename(name) {
     this.level.nombre = name;
-    this.#onChange();
+    this.#commit('nombre');
   }
 
   /** Un valor vacío o no numérico conserva la medida actual. */
@@ -158,7 +178,7 @@ export class LevelEditor {
     const { x, y, w, h } = bounds(this.level.limites);
     const size = (value, current) => clamp(Number(value) || current, MIN_SIZE, MAX_SIZE);
     this.level.limites = rect(x, y, size(width, w), size(height, h));
-    this.#onChange();
+    this.#commit();
   }
 
   /** Ordena los tiempos, para que el oro sea siempre el más exigente. */
@@ -167,6 +187,17 @@ export class LevelEditor {
       .map((time) => Math.max(1, Number(time) || 1))
       .sort((a, b) => a - b);
     this.level.tiempos = { oro, plata, bronce };
+    this.#commit();
+  }
+
+  #commit(key) {
+    if (this.#history.record(this.level, key)) this.#onChange();
+  }
+
+  #restore(level) {
+    this.level = level;
+    this.selection = null;
+    this.#drag = null;
     this.#onChange();
   }
 
@@ -185,7 +216,7 @@ export class LevelEditor {
     if (hit?.index === undefined) return; // la salida y la meta no se pueden borrar
     this.level[hit.type].splice(hit.index, 1);
     this.selection = null;
-    this.#onChange();
+    this.#commit();
   }
 
   #toGrid([px, py]) {

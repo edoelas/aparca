@@ -19,6 +19,12 @@ const solved = normalizeLevel({
   meta: { x: 160, y: 240, dir: 0, ancho: 60, largo: 104 },
 });
 
+async function openCreator(page) {
+  await page.goto('');
+  await page.locator('#edit').click();
+  await page.locator('#openCreator').click();
+}
+
 test('se conduce con el teclado y se reinicia', async ({ page }) => {
   await page.goto('');
   await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
@@ -75,9 +81,7 @@ test('un enlace dañado abre el creador con el error', async ({ page }) => {
 });
 
 test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async ({ page }) => {
-  await page.goto('');
-  await page.locator('#edit').click();
-  await page.locator('#openCreator').click();
+  await openCreator(page);
   await page.locator('[data-tool=car]').click();
   await page.locator('#draft').click({ position: { x: 150, y: 250 } });
   await page.locator('#rotR').click();
@@ -103,9 +107,7 @@ test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async (
 });
 
 test('un JSON incorrecto avisa y no deja probar ni cambiar de pestaña', async ({ page }) => {
-  await page.goto('');
-  await page.locator('#edit').click();
-  await page.locator('#openCreator').click();
+  await openCreator(page);
   await page.locator('#tabJson').click();
   await page.locator('#json').fill('{');
   await expect(page.locator('#err')).toHaveText(/^El texto no es JSON válido/);
@@ -116,9 +118,7 @@ test('un JSON incorrecto avisa y no deja probar ni cambiar de pestaña', async (
 
 test('copia un enlace que abre el mismo nivel', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto('');
-  await page.locator('#edit').click();
-  await page.locator('#openCreator').click();
+  await openCreator(page);
   await page.locator('#settings summary').click();
   await page.locator('#fName').fill('Compartido');
   await expect(async () => {
@@ -129,4 +129,19 @@ test('copia un enlace que abre el mismo nivel', async ({ page, context }) => {
   await page.goto('about:blank');
   await page.goto(new URL(link).hash);
   await expect(page.locator('#hud')).toHaveText(/^Compartido /);
+});
+
+test('deshace y rehace, también crear un nivel nuevo', async ({ page }) => {
+  await openCreator(page);
+  await expect(page.locator('#undo')).toBeDisabled();
+  await page.locator('#settings summary').click();
+  await page.locator('#fName').fill('Original');
+  await page.locator('#newDraft').click();
+  await expect(page.locator('#fName')).toHaveValue('');
+  await page.locator('#undo').click();
+  await expect(page.locator('#fName')).toHaveValue('Original');
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('#fName')).toHaveValue('');
+  await page.keyboard.press('Control+y');
+  await expect(page.locator('#fName')).toHaveValue('Original');
 });

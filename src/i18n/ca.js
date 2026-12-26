@@ -48,7 +48,6 @@ export default {
   downloadFail: 'No s’ha pogut baixar: copia el text de la pestanya JSON',
   test: 'Prova',
   newDraft: 'Nou',
-  sure: 'Segur?',
   graphic: 'Gràfic',
   move: 'Mou',
   car: 'Cotxe',
@@ -67,4 +66,7 @@ export default {
   hintCone: 'Toca per posar un con.',
   hintWall: 'Arrossega per dibuixar una paret.',
   hintErase: 'Toca un cotxe, con o paret per esborrar-lo.',
+  undo: 'Desfer',
+  redo: 'Refer',
+  newDone: 'Nivell buit. Si t\'has equivocat, prem ↶.',
 };
