@@ -119,6 +119,19 @@ test('cada ciudad se despliega sobre su fondo', async ({ page }) => {
   await expect(valencia.locator('.lvl').first()).toBeHidden();
 });
 
+test('los botones de la derecha llevan a cada ciudad y la despliegan', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#edit').click();
+  const nav = page.getByRole('navigation', { name: 'Ir a una ciudad' });
+  const barcelona = page.locator('.city').last();
+  await expect(barcelona).not.toBeInViewport();
+  await nav.getByRole('button', { name: 'Barcelona' }).click();
+  await expect(barcelona.locator('.lvl').first()).toBeInViewport();
+  await expect(page.locator('.city').first().locator('.lvl').first()).not.toBeInViewport();
+  await nav.getByRole('button', { name: 'Valencia' }).click();
+  await expect(page.locator('.city').first().locator('.lvl').first()).toBeInViewport();
+});
+
 test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();

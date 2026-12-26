@@ -74,17 +74,22 @@
     <div id="levels" hidden role="dialog" data-aria="levels">
       <div class="bar">
         <h2 data-t="levels"></h2>
-        <button id="shut" data-aria="close">✕</button>
+        <div class="actions">
+          <button id="openCreator" data-t="createLevel"></button>
+          <button id="shut" data-aria="close">✕</button>
+        </div>
       </div>
-      <div id="lists">
-        <section id="own">
-          <h3 data-t="ownLevels"></h3>
-          <div class="grid" id="ownGrid"></div>
-          <h3 data-t="gameLevels"></h3>
-        </section>
-        <div id="cities"></div>
+      <div id="browser">
+        <div id="lists">
+          <section id="own">
+            <h3 data-t="ownLevels"></h3>
+            <div class="grid" id="ownGrid"></div>
+            <h3 data-t="gameLevels"></h3>
+          </section>
+          <div id="cities"></div>
+        </div>
+        <nav id="cityNav" data-aria="goToCity"></nav>
       </div>
-      <button id="openCreator" data-t="createLevel"></button>
     </div>
     <div id="creator" hidden role="dialog" data-aria="createLevel">
       <div class="bar">

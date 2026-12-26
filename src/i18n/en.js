@@ -131,4 +131,5 @@ export default {
   fps: 'FPS counter',
   shown: 'Shown',
   concealed: 'Hidden',
+  goToCity: 'Go to a city',
 };

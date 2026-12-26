@@ -131,4 +131,5 @@ export default {
   fps: 'Comptador d\'FPS',
   shown: 'Visible',
   concealed: 'Ocult',
+  goToCity: 'Ves a una ciutat',
 };

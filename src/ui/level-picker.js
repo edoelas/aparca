@@ -4,6 +4,7 @@ import { nextGoal } from '../game/score.js';
 import { createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
+import { hasMotion } from './motion.js';
 import { MEDAL_COLORS } from './palette.js';
 import { drawGame } from './renderer.js';
 import { library, storage } from './storage.js';
@@ -118,6 +119,21 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     return box;
   }
 
+  /** Botón que lleva a una ciudad y la despliega. En pantallas estrechas solo caben sus tres primeras letras. */
+  function createCityLink(city, box) {
+    const [name] = t('cities')[city];
+    const button = createElement(
+      'button', '', createElement('span', 'short', name.slice(0, 3)), createElement('span', 'full', name),
+    );
+    button.setAttribute('aria-label', name);
+    button.title = name;
+    button.onclick = () => {
+      box.open = true;
+      box.scrollIntoView({ block: 'start', behavior: hasMotion() ? 'smooth' : 'auto' });
+    };
+    return button;
+  }
+
   /**
    * Abre la lista marcando el nivel que se está jugando: del juego (index) o propio (id).
    * @param city la que aparece desplegada
@@ -141,6 +157,7 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     });
     observer.disconnect();
     $('cities').replaceChildren(...boxes);
+    $('cityNav').replaceChildren(...LEVELS_BY_CITY.map(({ city }, i) => createCityLink(city, boxes[i])));
     for (const box of boxes) observer.observe(box);
   };
 }

@@ -451,9 +451,48 @@ button:disabled {
 .bar h2 {
   font-size: 22px;
 }
-#lists {
+/* La lista y, a su derecha, un botón por ciudad */
+#browser {
   flex: 1;
   min-height: 0;
+  display: flex;
+  gap: 8px;
+}
+#cityNav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 2px 0 6px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+#cityNav button {
+  flex: none;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 6px;
+}
+#cityNav .short {
+  font-size: 12px;
+  text-transform: uppercase;
+}
+#cityNav .full {
+  display: none;
+}
+@media (min-width: 700px) {
+  #cityNav button {
+    padding-inline: 16px;
+  }
+  #cityNav .short {
+    display: none;
+  }
+  #cityNav .full {
+    display: inline;
+  }
+}
+#lists {
+  flex: 1;
+  min-width: 0;
   overflow-y: auto;
   touch-action: pan-y;
 }
@@ -538,7 +577,7 @@ button:disabled {
 }
 .city .grid {
   position: relative;
-  padding: 0 14px 18px;
+  padding: 0 10px 18px;
 }
 .lvl .open {
   display: flex;
@@ -566,7 +605,7 @@ button:disabled {
 }
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 40%), 1fr));
   gap: 12px;
   align-content: start;
   padding: 2px 2px 8px;
