@@ -1,14 +1,17 @@
-/* Dibuja el entorno del nivel: acera, casas, jardines, caminos y farolas. Se pinta una sola vez en un lienzo aparte
-   y se reutiliza hasta que cambia el nivel, el tamaño o el tema. */
+/* Dibuja el entorno del nivel: acera, casas, jardines, caminos y farolas. Se pinta una sola vez en un
+   lienzo aparte y se reutiliza hasta que cambia el nivel, el tamaño o el tema. */
 import { LIGHT, tracePolygon } from '../ui/drawing.js';
+import { drawFeature, drawLawn, drawStone } from './gardens.js';
 import { paintLight } from './lamplight.js';
-import { BED_RADIUS, LAMP_RADIUS, PATH_WIDTH, layoutScenery, seedFrom } from './layout.js';
+import { LAMP_RADIUS, PATH_WIDTH, PERGOLA, layoutScenery, seedFrom } from './layout.js';
 import { SCENERY_COLORS } from './palette.js';
+import { drawPlant } from './plants.js';
+import { fillCircle, pickFrom } from './shapes.js';
 
 const PAVEMENT = 9;
-const HEIGHT = { house: 26, tree: 16, bush: 5 };
+const HEIGHT = { house: 26, tree: 16, pergola: 12, plant: 5 };
 const CHIMNEY = 16;
-const pickFrom = (list, value) => list[Math.floor(value * list.length)];
+const TILE = 14;
 
 function drawHouse(ctx, { x, y, w, h, color }, colors) {
   const [left, top] = [x - w / 2, y - h / 2];
@@ -19,23 +22,15 @@ function drawHouse(ctx, { x, y, w, h, color }, colors) {
   ctx.fillStyle = dark; // la vertiente que no mira a la luz
   if (isWide) ctx.fillRect(left, y, w, h / 2);
   else ctx.fillRect(x, top, w / 2, h);
+  // Hileras de tejas, que bajan desde la cumbrera
+  ctx.fillStyle = colors.tiles;
+  if (isWide) for (let at = TILE; at < w; at += TILE) ctx.fillRect(left + at, top, 1.5, h);
+  else for (let at = TILE; at < h; at += TILE) ctx.fillRect(left, top + at, w, 1.5);
+  if (isWide) ctx.fillRect(left, y - 1.5, w, 3);
+  else ctx.fillRect(x - 1.5, top, 3, h);
   ctx.fillStyle = colors.chimney;
   if (isWide) ctx.fillRect(left + w * 0.2, y - h * 0.32, CHIMNEY, CHIMNEY);
   else ctx.fillRect(x - w * 0.32, top + h * 0.2, CHIMNEY, CHIMNEY);
-}
-
-function fillCircle(ctx, x, y, radius, fill) {
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, 7);
-  ctx.fillStyle = fill;
-  ctx.fill();
-}
-
-function drawLawn(ctx, { x, y, w, h }, colors) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, 18);
-  ctx.fillStyle = colors.lawn;
-  ctx.fill();
 }
 
 function drawPath(ctx, { from, to, isMain }, colors) {
@@ -48,32 +43,15 @@ function drawPath(ctx, { from, to, isMain }, colors) {
   ctx.stroke();
 }
 
-/** Parterre redondo: una flor en el centro y un anillo alrededor. */
-function drawBed(ctx, { x, y, color }, colors) {
-  const flower = pickFrom(colors.flowers, color);
-  fillCircle(ctx, x, y, BED_RADIUS, colors.soil);
-  fillCircle(ctx, x, y, 6, flower);
-  for (let i = 0; i < 7; i++) {
-    const angle = (i / 7) * Math.PI * 2 + color;
-    fillCircle(ctx, x + Math.cos(angle) * 19, y + Math.sin(angle) * 19, 5, flower);
-  }
-}
-
 function drawLamp(ctx, { x, y }, { post, bulb }) {
   fillCircle(ctx, x, y, LAMP_RADIUS, post);
   fillCircle(ctx, x, y, 4.5, bulb);
 }
 
-function drawPlant(ctx, { x, y, radius, color }, colors) {
-  const [dark, light] = pickFrom(colors.leaves, color);
-  fillCircle(ctx, x, y, radius, dark);
-  fillCircle(ctx, x - radius * 0.22, y - radius * 0.28, radius * 0.62, light); // copa, hacia la luz
-}
-
 /** Área que barre el tejado al desplazarse en la dirección de la luz. */
-function drawHouseShadow(ctx, { x, y, w, h }) {
+function drawRoofShadow(ctx, { x, y, w, h }, height) {
   const [left, top, right, bottom] = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-  const [dx, dy] = [LIGHT.x * HEIGHT.house, LIGHT.y * HEIGHT.house];
+  const [dx, dy] = [LIGHT.x * height, LIGHT.y * height];
   tracePolygon(ctx, [
     [left, top], [right, top], [right + dx, top + dy],
     [right + dx, bottom + dy], [left + dx, bottom + dy], [left, bottom],
@@ -82,12 +60,14 @@ function drawHouseShadow(ctx, { x, y, w, h }) {
 }
 
 /** Un trazo grueso de extremos redondos es justo lo que barre un círculo. */
-function drawPlantShadow(ctx, { x, y, radius, isBush }) {
-  const height = isBush ? HEIGHT.bush : HEIGHT.tree;
+function drawPlantShadow(ctx, { x, y, radius, kind }) {
+  const height = kind === 'tree' ? HEIGHT.tree : HEIGHT.plant;
   ctx.beginPath();
   ctx.moveTo(x, y);
   ctx.lineTo(x + LIGHT.x * height, y + LIGHT.y * height);
-  ctx.lineWidth = radius * 2;
+  // Las hojas sueltas dejan pasar la luz: su sombra es menor
+  const isOpen = kind === 'spiky' || kind === 'leafy';
+  ctx.lineWidth = radius * (isOpen ? 1.1 : 2);
   ctx.stroke();
 }
 
@@ -117,19 +97,23 @@ export class Scenery {
     const [scale, , , , left, top] = view;
     const area = { x: -left / scale, y: -top / scale, w: width / scale, h: height / scale };
     const seed = seedFrom(level.nombre);
-    const { houses, plants, lawns, beds, paths, lamps } = layoutScenery(level.limites, area, seed);
+    const layout = layoutScenery(level.limites, area, seed);
+    const { houses, plants, lawns, features, stones, paths, lamps } = layout;
+    const pergolas = features.filter(({ kind }) => kind === 'pergola');
     ctx.fillStyle = colors.ground;
     ctx.fillRect(0, 0, width, height);
     ctx.setTransform(...view);
 
     for (const lawn of lawns) drawLawn(ctx, lawn, colors);
     for (const path of paths) drawPath(ctx, path, colors);
-    for (const bed of beds) drawBed(ctx, bed, colors);
+    for (const stone of stones) drawStone(ctx, stone, colors);
 
     ctx.fillStyle = ctx.strokeStyle = colors.shadow;
     ctx.lineCap = 'round';
-    for (const house of houses) drawHouseShadow(ctx, house);
+    for (const house of houses) drawRoofShadow(ctx, house, HEIGHT.house);
+    for (const { x, y } of pergolas) drawRoofShadow(ctx, { x, y, ...PERGOLA }, HEIGHT.pergola);
     for (const plant of plants) drawPlantShadow(ctx, plant);
+    for (const feature of features) drawFeature(ctx, feature, colors);
     for (const house of houses) drawHouse(ctx, house, colors);
     for (const plant of plants) drawPlant(ctx, plant, colors);
 

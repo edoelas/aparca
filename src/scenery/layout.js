@@ -10,15 +10,21 @@ const HOUSE_CHANCE = 0.45;
 const HOUSE_GAP = 26; // hasta el nivel: deja sitio para la acera
 const LOT_MARGIN = 26; // del borde de la parcela al césped
 const GARDEN_CHANCE = 0.6; // en las parcelas sin casa
-export const BED_RADIUS = 32;
+const BORDERS = ['wood', 'hedge', null];
+const FEATURES = ['bed', 'pond', 'pergola'];
+const FEATURE_RADIUS = 46; // en el que cabe cualquiera de ellos
+export const PERGOLA = { w: 74, h: 52 };
+const STONE_STEP = 24;
+const CORNER_CHANCE = 0.6; // de que una esquina del jardín tenga plantas
+const GARDEN_PLANTS = ['bush', 'spiky', 'leafy', 'flowery'];
 export const PATH_WIDTH = 24;
 const PATH_CHANCE = 0.6;
 const LEVEL_GAP = 70; // del nivel a los bordes de su parcela
 const LAMP_OFFSET = PATH_WIDTH / 2 + 8;
 export const LAMP_RADIUS = 7;
 const LAMP_GAP = 24;
-const PLANT_CELL = 130;
-const PLANT_CHANCE = 0.4;
+const TREE_CELL = 130;
+const TREE_CHANCE = 0.26;
 const PLANT_GAP = 14;
 
 /** Distancia de un punto al borde de un polígono, esté dentro o fuera. */
@@ -115,12 +121,44 @@ function accessPath(limits, box, columns, rows) {
   return { from: point(lines.at(lines.street)), to: point(edge), isMain: false };
 }
 
+/** Grupos de tres plantas en las esquinas de un jardín: una grande y dos pequeñas a sus lados. */
+function cornerPlants({ x, y, w, h }, random) {
+  const plants = [];
+  for (const [cornerX, toRight] of [[x, 1], [x + w, -1]]) {
+    for (const [cornerY, toBottom] of [[y, 1], [y + h, -1]]) {
+      if (random() > CORNER_CHANCE) continue;
+      for (const [dx, dy, size] of [[38, 38, 19], [74, 32, 12], [32, 74, 12]]) {
+        plants.push({
+          x: cornerX + dx * toRight,
+          y: cornerY + dy * toBottom,
+          radius: size + random() * 3,
+          kind: GARDEN_PLANTS[Math.floor(random() * GARDEN_PLANTS.length)],
+          color: random(),
+        });
+      }
+    }
+  }
+  return plants;
+}
+
+/** Losas desde el borde de lo que hay en un jardín hasta el camino. */
+function stepsBetween([x, y], [toX, toY]) {
+  const distance = Math.hypot(toX - x, toY - y);
+  const [dx, dy] = [(toX - x) / distance, (toY - y) / distance];
+  const steps = [];
+  for (let at = FEATURE_RADIUS + 4; at < distance - PATH_WIDTH / 2 - 6; at += STONE_STEP) {
+    steps.push({ x: x + dx * at, y: y + dy * at });
+  }
+  return steps;
+}
+
 /**
  * @param area parte visible, en coordenadas del nivel
  * @returns
- *   houses: [{ x, y, w, h, color }] y plants: [{ x, y, radius, isBush, color }], por su centro
- *   lawns: [{ x, y, w, h }], por su esquina
- *   beds: [{ x, y, color }], parterres de flores
+ *   houses: [{ x, y, w, h, color }] y plants: [{ x, y, radius, kind, color }], por su centro
+ *   lawns: [{ x, y, w, h, border }], por su esquina; "border" es "wood", "hedge" o null
+ *   features: [{ x, y, kind, color }], lo que hay en el centro de un jardín
+ *   stones: [{ x, y }], losas que llevan hasta allí
  *   paths: [{ from, to, isMain }], de punto a punto; los que no son principales llevan a una casa o al nivel
  *   lamps: [{ x, y }]
  *   "color" va de 0 a 1
@@ -141,7 +179,8 @@ export function layoutScenery(limits, area, seed) {
     return randomFor(seed + (lines === columns ? 2 : 3), index, 0)() < PATH_CHANCE;
   };
 
-  const [houses, lawns, beds, paths, posts] = [[], [], [], [], []];
+  const [houses, lawns, features, stones, paths, posts] = [[], [], [], [], [], []];
+  const corners = []; // sitios para plantas, que se ocupan si al final están libres
   const addLamp = (x, y) => {
     if (isClear(x, y, LAMP_GAP)) posts.push({ x, y });
   };
@@ -151,6 +190,7 @@ export function layoutScenery(limits, area, seed) {
     y: box.y - LEVEL_GAP + LOT_MARGIN,
     w: box.w + (LEVEL_GAP - LOT_MARGIN) * 2,
     h: box.h + (LEVEL_GAP - LOT_MARGIN) * 2,
+    border: null,
   });
 
   for (const cell of lotsIn(columns, rows)) {
@@ -174,15 +214,33 @@ export function layoutScenery(limits, area, seed) {
       w: width - LOT_MARGIN * 2,
       h: height - LOT_MARGIN * 2,
     };
+    // Del borde de algo centrado en (x, y) al camino más cercano, si la parcela da a alguno
+    const nearestExit = (x, y, w, h) =>
+      [
+        hasPath(rows, row) && { to: [x, top], distance: y - h / 2 - top },
+        hasPath(rows, row + 1) && { to: [x, bottom], distance: bottom - y - h / 2 },
+        hasPath(columns, column) && { to: [left, y], distance: x - w / 2 - left },
+        hasPath(columns, column + 1) && { to: [right, y], distance: right - x - w / 2 },
+      ]
+        .filter(Boolean)
+        .sort((a, b) => a.distance - b.distance)[0]?.to;
+    const addLawn = () => {
+      lawns.push({ ...lawn, border: BORDERS[Math.floor(random() * BORDERS.length)] });
+      corners.push(...cornerPlants(lawn, random));
+    };
     const addGarden = () => {
       if (random() > GARDEN_CHANCE) return;
-      lawns.push(lawn);
-      const bed = {
+      addLawn();
+      const feature = {
+        kind: FEATURES[Math.floor(random() * FEATURES.length)],
         x: left + width * (0.3 + random() * 0.4),
         y: top + height * (0.3 + random() * 0.4),
         color: random(),
       };
-      if (isClear(bed.x, bed.y, BED_RADIUS + PLANT_GAP)) beds.push(bed);
+      if (!isClear(feature.x, feature.y, FEATURE_RADIUS + PLANT_GAP)) return;
+      features.push(feature);
+      const exit = nearestExit(feature.x, feature.y, 0, 0);
+      if (exit) stones.push(...stepsBetween([feature.x, feature.y], exit));
     };
     if (random() > HOUSE_CHANCE) {
       addGarden();
@@ -199,18 +257,9 @@ export function layoutScenery(limits, area, seed) {
       continue;
     }
     houses.push({ x, y, w, h, color: random() });
-    lawns.push(lawn);
-    // De la puerta al camino más cercano, si la parcela da a alguno
-    const exits = [
-      hasPath(rows, row) && { to: [x, top], distance: y - h / 2 - top },
-      hasPath(rows, row + 1) && { to: [x, bottom], distance: bottom - y - h / 2 },
-      hasPath(columns, column) && { to: [left, y], distance: x - w / 2 - left },
-      hasPath(columns, column + 1) && { to: [right, y], distance: right - x - w / 2 },
-    ].filter(Boolean);
-    if (exits.length) {
-      const { to } = exits.reduce((best, exit) => (exit.distance < best.distance ? exit : best));
-      paths.push({ from: [x, y], to, isMain: false });
-    }
+    addLawn();
+    const exit = nearestExit(x, y, w, h);
+    if (exit) paths.push({ from: [x, y], to: exit, isMain: false });
   }
 
   // Todos los caminos son horizontales o verticales
@@ -227,14 +276,8 @@ export function layoutScenery(limits, area, seed) {
     list.some((item) => Math.hypot(item.x - x, item.y - y) < distance);
 
   const plants = [];
-  for (const cell of cellsIn(area, origin, PLANT_CELL)) {
-    const random = randomFor(seed + 1, cell.column, cell.row);
-    if (random() > PLANT_CHANCE) continue;
-    const isBush = random() < 0.35;
-    const radius = isBush ? 11 + random() * 2 : 34 + random() * 6;
-    // Sin salirse de su celda, para que no se amontonen
-    const x = cell.x + radius + random() * (PLANT_CELL - radius * 2);
-    const y = cell.y + radius + random() * (PLANT_CELL - radius * 2);
+  const addPlant = (plant) => {
+    const { x, y, radius } = plant;
     const onHouse = houses.some(
       (house) =>
         Math.abs(house.x - x) < house.w / 2 + radius && Math.abs(house.y - y) < house.h / 2 + radius,
@@ -242,11 +285,21 @@ export function layoutScenery(limits, area, seed) {
     const isFree =
       !onHouse &&
       !touchesPath(x, y, radius) &&
-      !isNear(beds, x, y, radius + BED_RADIUS + 6) &&
-      !isNear(lamps, x, y, radius + 10);
-    if (isFree && isClear(x, y, radius + PLANT_GAP)) {
-      plants.push({ x, y, radius, isBush, color: random() });
-    }
+      !isNear(features, x, y, radius + FEATURE_RADIUS) &&
+      !isNear(stones, x, y, radius + 10) &&
+      !isNear(lamps, x, y, radius + 10) &&
+      !plants.some((other) => Math.hypot(other.x - x, other.y - y) < (other.radius + radius) * 0.9);
+    if (isFree && isClear(x, y, radius + PLANT_GAP)) plants.push(plant);
+  };
+  corners.forEach(addPlant);
+  for (const cell of cellsIn(area, origin, TREE_CELL)) {
+    const random = randomFor(seed + 1, cell.column, cell.row);
+    if (random() > TREE_CHANCE) continue;
+    const radius = 34 + random() * 6;
+    // Sin salirse de su celda, para que no se amontonen
+    const x = cell.x + radius + random() * (TREE_CELL - radius * 2);
+    const y = cell.y + radius + random() * (TREE_CELL - radius * 2);
+    addPlant({ x, y, radius, kind: 'tree', color: random() });
   }
-  return { houses, plants, lawns, beds, paths, lamps };
+  return { houses, plants, lawns, features, stones, paths, lamps };
 }

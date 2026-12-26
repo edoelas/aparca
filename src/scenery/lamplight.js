@@ -43,9 +43,9 @@ function castShadows(ctx, lamp, houses, plants) {
     const corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
     corners.forEach((corner, i) => blockLight(ctx, lamp, corner, corners[(i + 1) % 4]));
   }
-  for (const { x, y, radius, isBush } of plants) {
+  for (const { x, y, radius, kind } of plants) {
     const distance = Math.hypot(x - lamp.x, y - lamp.y);
-    if (isBush || distance > REACH + radius) continue;
+    if (kind !== 'tree' || distance > REACH + radius) continue;
     // Por el centro de la copa: la mitad que mira a la farola queda iluminada
     const [nx, ny] = [(-(y - lamp.y) / distance) * radius, ((x - lamp.x) / distance) * radius];
     blockLight(ctx, lamp, [x + nx, y + ny], [x - nx, y - ny]);
