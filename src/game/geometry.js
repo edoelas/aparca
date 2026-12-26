@@ -32,26 +32,57 @@ export const isRect = (polygon) =>
   new Set(polygon.map((p) => p[1])).size === 2;
 
 export function isInside([x, y], polygon) {
+  // Se llama miles de veces por segundo: con índices es bastante más rápido que desestructurando
   let result = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
-    const [ax, ay] = polygon[i];
-    const [bx, by] = polygon[j];
-    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) result = !result;
+    const a = polygon[i];
+    const b = polygon[j];
+    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) {
+      result = !result;
+    }
   }
   return result;
+}
+
+/** Caja que encierra un polígono, para descartar deprisa lo que está lejos. */
+function boxOf(polygon) {
+  const box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (let i = 0; i < polygon.length; i++) {
+    const x = polygon[i][0];
+    const y = polygon[i][1];
+    if (x < box.minX) box.minX = x;
+    if (x > box.maxX) box.maxX = x;
+    if (y < box.minY) box.minY = y;
+    if (y > box.maxY) box.maxY = y;
+  }
+  return box;
 }
 
 const side = (a, b, p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
 const segmentsCross = (a, b, c, d) =>
   side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0;
 
-export const edgesCross = (A, B) =>
-  A.some((a, i) =>
-    B.some((b, j) => segmentsCross(a, A[(i + 1) % A.length], b, B[(j + 1) % B.length])),
-  );
+/** ¿Se cruzan los bordes? Antes de comparar lados, descarta los que están lejos del otro polígono. */
+export function edgesCross(A, B) {
+  const { minX, minY, maxX, maxY } = boxOf(A);
+  for (let j = 0; j < B.length; j++) {
+    const c = B[j];
+    const d = B[(j + 1) % B.length];
+    if ((c[0] < minX && d[0] < minX) || (c[0] > maxX && d[0] > maxX)) continue;
+    if ((c[1] < minY && d[1] < minY) || (c[1] > maxY && d[1] > maxY)) continue;
+    for (let i = 0; i < A.length; i++) {
+      if (segmentsCross(A[i], A[(i + 1) % A.length], c, d)) return true;
+    }
+  }
+  return false;
+}
 
-export const polygonsTouch = (A, B) =>
-  edgesCross(A, B) || A.some((p) => isInside(p, B)) || B.some((p) => isInside(p, A));
+export function polygonsTouch(A, B) {
+  const a = boxOf(A);
+  const b = boxOf(B);
+  if (a.maxX < b.minX || b.maxX < a.minX || a.maxY < b.minY || b.maxY < a.minY) return false;
+  return edgesCross(A, B) || A.some((p) => isInside(p, B)) || B.some((p) => isInside(p, A));
+}
 
 /** Coordenadas de un punto vistas desde un objeto girado. */
 export function toLocal([x, y], origin, angle) {
