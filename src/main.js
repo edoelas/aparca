@@ -4,7 +4,7 @@ import { decodeLevel, isLevelCode } from './game/level-link.js';
 import { LEVELS, cityOf } from './game/levels.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
-import { Scenery } from './scenery/scenery.js';
+import { Scenery, drawCity } from './scenery/scenery.js';
 import { hasScenery, initBackground } from './ui/background.js';
 import {
   centerControls, initControls, input, releaseControls, renderControls, updateControls,
@@ -100,6 +100,9 @@ const creator = initCreator({
   onClose: showLevels,
 });
 const openPicker = initPicker({
+  drawCity(canvas, city, ratio) {
+    if (hasScenery()) drawCity(canvas, city, themeName(), ratio);
+  },
   onSelect: playBuiltin,
   onSelectOwn: (id) => playCustom(library.get(id).level, id),
   onEdit(id) {
@@ -127,7 +130,7 @@ function leaveGame() {
 function showLevels() {
   leaveGame();
   creator.close();
-  openPicker(isCustom ? { id: customId } : { index: levelIndex });
+  openPicker({ ...(isCustom ? { id: customId } : { index: levelIndex }), city: cityOf(game.level) });
 }
 
 function showCreator(error) {

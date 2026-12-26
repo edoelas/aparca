@@ -26,7 +26,7 @@ en `README.md`.
 - `src/game` y `src/editor` no tocan el DOM ni importan de `src/ui`. La lógica nueva va ahí, para poder
   probarla en Node.
 - El entorno decorativo va entero en `src/scenery`, con sus colores y constantes. Solo lo importa
-  `src/main.js`, que se lo pasa al dibujo como `drawBackground`: el juego tiene que funcionar igual sin él.
+  `src/main.js`, que se lo pasa al dibujo como `drawBackground` y a la lista de niveles como `drawCity`: el juego tiene que funcionar igual sin él.
 - Lo propio de una ciudad va en `src/scenery/cities`; el reparto (`layout.js`) y los dibujos (`pieces`) son
   comunes y no deben mencionar ninguna.
 - No añadas dependencias al juego. Las de desarrollo, solo si hay un motivo claro.

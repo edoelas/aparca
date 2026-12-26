@@ -93,20 +93,41 @@ test('recuerda el idioma y el tema', async ({ page }) => {
 test('se elige otro nivel de la lista', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
-  await expect(page.locator('#grid .lvl')).toHaveCount(LEVELS.length);
-  await page.locator('#grid .lvl').nth(2).click();
+  await expect(page.locator('#cities .lvl')).toHaveCount(LEVELS.length);
+  await page.locator('#cities .lvl').nth(2).click();
   await expect(page.locator('#levels')).toBeHidden();
   await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
+});
+
+test('cada ciudad se despliega sobre su fondo', async ({ page }) => {
+  /** ¿Tiene dibujo el fondo de la ciudad? */
+  const isPainted = (city) =>
+    city.locator('.backdrop').evaluate((canvas) => {
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, 20);
+      return data.some((value) => value > 0);
+    });
+  await page.goto('');
+  await page.locator('#edit').click();
+  const [valencia, barcelona] = [page.locator('.city').first(), page.locator('.city').last()];
+  await expect(valencia.locator('.lvl').first()).toBeVisible(); // la del nivel que se juega
+  await expect(barcelona.locator('.lvl').first()).toBeHidden();
+  await expect.poll(() => isPainted(valencia)).toBe(true);
+  await barcelona.locator('summary').click();
+  await expect(barcelona.locator('.lvl').first()).toBeVisible();
+  await expect.poll(() => isPainted(barcelona)).toBe(true);
+  await valencia.locator('summary').click();
+  await expect(valencia.locator('.lvl').first()).toBeHidden();
 });
 
 test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
-  await expect(page.locator('#grid .city')).toHaveText([/^Valencia/, /^Barcelona/]);
-  await page.locator('#grid .lvl').nth(11).click();
+  await expect(page.locator('.city .label')).toHaveText([/^Valencia/, /^Barcelona/]);
+  await page.locator('#cities .lvl').nth(11).click();
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
-  await page.locator('#grid .lvl').nth(12).click();
+  await page.locator('.city summary').last().click();
+  await page.locator('#cities .lvl').nth(12).click();
   await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y camiones');
 });
 
@@ -124,7 +145,7 @@ test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async 
   await expect(page.locator('#win h2')).toHaveText('¡Medalla de oro!');
   await page.locator('#next').click();
   await expect(page.locator('#win')).toBeHidden();
-  await page.locator('#grid .lvl').first().click();
+  await page.locator('#cities .lvl').first().click();
   await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
 });
 
@@ -143,7 +164,7 @@ test('el enlace de un nivel del juego lo abre sin copiarlo en los propios', asyn
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('');
   await page.locator('#edit').click();
-  await page.locator('#grid .lvl').nth(2).click();
+  await page.locator('#cities .lvl').nth(2).click();
   await shareAndOpen(page);
   await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
   await expect(page.locator('#toast')).toBeHidden();
@@ -158,7 +179,7 @@ test('un nivel propio se comparte, y su código desaparece de la dirección', as
   await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
   await expect.poll(() => new URL(page.url()).hash).toBe('');
   await page.locator('#edit').click();
-  await page.locator('#grid .lvl').first().click();
+  await page.locator('#cities .lvl').first().click();
   await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
   // El mismo enlace vuelve a funcionar en la página ya abierta
   await page.evaluate((code) => (location.hash = code), hash);
@@ -296,7 +317,7 @@ test('tras probar un borrador se vuelve al editor', async ({ page }) => {
 
   // Al elegir un nivel incluido, el botón vuelve a llevar a la lista
   await page.locator('#close').click();
-  await page.locator('#grid .lvl').first().click();
+  await page.locator('#cities .lvl').first().click();
   await expect(page.locator('#edit')).toHaveText('Niveles');
 });
 
@@ -484,7 +505,7 @@ test('al cambiar de nivel durante la celebración, no aparece el resultado', asy
   await page.waitForTimeout(900); // se gana a los 0,6 s y el resultado sale 1,1 s después
   await expect(page.locator('#win')).toBeHidden();
   await page.locator('#edit').click();
-  await page.locator('#grid .lvl').first().click();
+  await page.locator('#cities .lvl').first().click();
   await page.waitForTimeout(1500);
   await expect(page.locator('#win')).toBeHidden();
   await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');

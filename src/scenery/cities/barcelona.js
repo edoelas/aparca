@@ -106,6 +106,7 @@ function addParkGuell(lot, kit) {
 export const barcelona = {
   street: { cell: 520, gap: 92, width: STREET, access: 50, chance: 1, isRing: true, isRoad: true },
   colors,
+  showcaseSeed: 2,
   levelGround: 'paving',
   walls: ['tiles', 'lawn'],
   landmarks: [addSagradaFamilia, addParkGuell],

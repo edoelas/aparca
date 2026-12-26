@@ -129,6 +129,7 @@ function addChurch(lot, kit) {
 export const valencia = {
   street: { cell: 400, gap: 70, width: 24, access: 15, chance: 0.6 },
   colors,
+  showcaseSeed: 2,
   levelGround: 'lawn',
   walls: ['hedge', 'lawn'],
   landmarks: [addHemisferic, addChurch],

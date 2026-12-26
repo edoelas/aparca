@@ -2,7 +2,7 @@
    lo que cambia de una a otra está en cities/. Cada parcela se decide por separado a partir de una
    semilla: el mismo nivel tiene siempre el mismo entorno, aunque cambie el tamaño de la pantalla.
    Escala: un coche mide 80 y equivale a unos 4 metros, así que un metro son 20 unidades. */
-import { bounds, clamp, isInside } from '../game/geometry.js';
+import { bounds, clamp, isInside, rect } from '../game/geometry.js';
 
 export const LAMP_RADIUS = 7;
 const LAMP_OFFSET = 8; // del borde de la calle a la farola
@@ -35,6 +35,15 @@ function randomFor(seed, column, row) {
     value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
     return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/**
+ * Nivel ficticio para enseñar una ciudad sin circuito: queda justo encima del punto (0, 0), y debajo tiene,
+ * centrada, la parcela de un monumento.
+ */
+export function showcaseLimits({ street: { cell, gap } }) {
+  const size = cell - gap * 2;
+  return rect(-size / 2, -gap - size, size, size);
 }
 
 /** Recorre las celdas que tocan un área, contando desde el centro del nivel. */

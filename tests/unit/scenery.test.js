@@ -6,7 +6,7 @@ import { bounds, isInside, rect } from '../../src/game/geometry.js';
 import { LEVELS } from '../../src/game/levels.js';
 import { BASE_COLORS } from '../../src/scenery/cities/base-colors.js';
 import { CITY_LOOKS } from '../../src/scenery/cities/index.js';
-import { distanceToEdge, layoutScenery, seedFrom } from '../../src/scenery/layout.js';
+import { distanceToEdge, layoutScenery, seedFrom, showcaseLimits } from '../../src/scenery/layout.js';
 import { PIECES } from '../../src/scenery/pieces/index.js';
 
 const around = (limits, margin) => {
@@ -94,6 +94,16 @@ test('ninguna calle cruza el nivel y solo un camino llega hasta él', () => {
     );
     assert.equal(touching.length, 1, name);
     assert.ok(distanceToEdge(touching[0].to, limites) < 1, name);
+  }
+});
+
+test('al enseñar una ciudad sin circuito, arriba se ve su monumento', () => {
+  const landmarks = { valencia: 'hemisferic', barcelona: 'basilica' };
+  for (const [name, city] of Object.entries(CITY_LOOKS)) {
+    const area = { x: -600, y: 0, w: 1000, h: 2000 };
+    const { pieces } = layoutScenery(showcaseLimits(city), area, city.showcaseSeed, city);
+    const { x, y, h } = pieces.find(({ kind }) => kind === landmarks[name]);
+    assert.ok(x === 0 && y - h / 2 > 0 && y + h / 2 < 400, name);
   }
 });
 

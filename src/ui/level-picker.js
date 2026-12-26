@@ -58,9 +58,8 @@ function createDeleteButton(onDelete) {
   return button;
 }
 
-/** Los lienzos toman su tamaño en pantalla, así que se dibujan ya colocados. */
-function showCards(container, cards, levels, children = cards) {
-  container.replaceChildren(...children);
+/** Los lienzos toman su tamaño en pantalla, así que solo se dibujan ya colocados. */
+function drawCards(cards, levels) {
   cards.forEach((card, i) => {
     drawGame(card.querySelector('canvas'), createGame(levels[i]), themeColors());
   });
@@ -71,10 +70,17 @@ export const closePicker = () => ($('levels').hidden = true);
 
 /**
  * onSelect recibe la posición de un nivel del juego; onSelectOwn, onEdit y onDelete, el id de uno propio.
+ * drawCity pinta el fondo de una ciudad en el lienzo que recibe, o lo deja vacío.
  */
-export function initPicker({ onSelect, onSelectOwn, onEdit, onDelete, onClose, onCreate }) {
+export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, onClose, onCreate }) {
   $('shut').onclick = onClose;
   $('openCreator').onclick = onCreate;
+
+  // Cada ciudad se dibuja al desplegarla y cuando cambia de tamaño
+  const drawings = new WeakMap();
+  const observer = new ResizeObserver((changes) => {
+    for (const { target } of changes) if (target.clientWidth && target.open) drawings.get(target)();
+  });
 
   function showOwn(currentId) {
     const entries = library.list();
@@ -90,28 +96,51 @@ export function initPicker({ onSelect, onSelectOwn, onEdit, onDelete, onClose, o
       const actions = createElement('div', 'actions', edit, remove);
       return createElement('div', id === currentId ? 'lvl current' : 'lvl', open, actions);
     });
-    showCards($('ownGrid'), cards, entries.map(({ level }) => level));
+    $('ownGrid').replaceChildren(...cards);
+    drawCards(cards, entries.map(({ level }) => level));
   }
 
-  /** Abre la lista marcando el nivel que se está jugando: del juego (index) o propio (id). */
-  return function openPicker({ index, id }) {
+  /** Caja desplegable con los niveles de una ciudad, sobre su fondo. */
+  function createCity(city, levels, cards) {
+    const [name, about] = t('cities')[city];
+    const label = createElement('span', 'label', createElement('b', '', name), createElement('span', '', about));
+    const backdrop = createElement('canvas', 'backdrop');
+    const box = createElement(
+      'details', 'city', backdrop, createElement('summary', '', label), createElement('div', 'grid', ...cards),
+    );
+    drawings.set(box, () => {
+      const ratio = Math.min(devicePixelRatio || 1, 2);
+      backdrop.width = box.clientWidth * ratio;
+      backdrop.height = box.clientHeight * ratio;
+      drawCity(backdrop, city, ratio);
+      drawCards(cards, levels);
+    });
+    return box;
+  }
+
+  /**
+   * Abre la lista marcando el nivel que se está jugando: del juego (index) o propio (id).
+   * @param city la que aparece desplegada
+   */
+  return function openPicker({ index, id, city: openCity }) {
     $('levels').hidden = false;
     showOwn(id);
-    const [cards, shown, children] = [[], [], []];
-    for (const { city, levels } of LEVELS_BY_CITY) {
-      const [name, about] = t('cities')[city];
-      children.push(createElement('h3', 'city', name, createElement('span', '', about)));
-      for (const level of levels) {
-        const i = cards.length;
+    let next = 0;
+    const boxes = LEVELS_BY_CITY.map(({ city, levels }) => {
+      const cards = levels.map((level) => {
+        const i = next++;
         const title = `${i + 1}. ${t('levelNames')[i]}`;
         const content = describe(level, title, storage.getBest(level.nombre));
         const card = createElement('button', i === index ? 'lvl current' : 'lvl', ...content);
         card.onclick = () => onSelect(i);
-        cards.push(card);
-        shown.push(level);
-        children.push(card);
-      }
-    }
-    showCards($('grid'), cards, shown, children);
+        return card;
+      });
+      const box = createCity(city, levels, cards);
+      box.open = city === openCity;
+      return box;
+    });
+    observer.disconnect();
+    $('cities').replaceChildren(...boxes);
+    for (const box of boxes) observer.observe(box);
   };
 }
