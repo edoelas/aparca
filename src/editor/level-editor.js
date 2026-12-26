@@ -204,13 +204,6 @@ export class LevelEditor {
     this.#commit();
   }
 
-  /** Segundos que suman un cono derribado y un choque. */
-  setPenalties(cone, crash) {
-    this.level.penalizacion = Math.max(0, Number(cone) || 0);
-    this.level.choque = Math.max(0, Number(crash) || 0);
-    this.#commit();
-  }
-
   deselect() {
     this.selection = null;
     this.#drag = null;

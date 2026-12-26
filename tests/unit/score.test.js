@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { medalFor, nextGoal, scoreGame } from '../../src/game/score.js';
-import { createGame } from '../../src/game/simulation.js';
+import { PENALTY, createGame } from '../../src/game/simulation.js';
 import { makeLevel } from './helpers.js';
 
 const times = { oro: 10, plata: 20, bronce: 30 };
@@ -22,11 +22,11 @@ test('nextGoal propone la medalla más fácil pendiente', () => {
 });
 
 test('scoreGame suma conos y choques, y redondea a décimas', () => {
-  const game = createGame(makeLevel({ tiempos: times, penalizacion: 5, choque: 3 }));
+  const game = createGame(makeLevel({ tiempos: times }));
   Object.assign(game, { time: 8.04, parkedTime: 0.6, crashes: 2, fallenCones: new Set([0]) });
   const score = scoreGame(game);
-  assert.equal(score.conePenalty, 5);
-  assert.equal(score.crashPenalty, 6);
-  assert.equal(score.total, 18.4);
-  assert.equal(score.medal, 'plata');
+  assert.equal(score.conePenalty, PENALTY.cone);
+  assert.equal(score.crashPenalty, PENALTY.crash * 2);
+  assert.equal(score.total, 20.4);
+  assert.equal(score.medal, 'bronce');
 });

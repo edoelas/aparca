@@ -17,17 +17,13 @@ const minimal = {
 test('completa los campos opcionales', () => {
   const level = normalizeLevel(minimal);
   assert.deepEqual(level.tiempos, { oro: 20, plata: 30, bronce: 45 });
-  assert.equal(level.penalizacion, 5);
-  assert.equal(level.choque, 3);
   assert.deepEqual([level.nombre, level.coches, level.conos, level.paredes], ['', [], [], []]);
 });
 
 const invalid = {
   errObject: null,
   errLimits: { ...minimal, limites: [[0, 0], [1, 1]] },
-  errPenalty: { ...minimal, penalizacion: '5' },
   errTimes: { ...minimal, tiempos: { oro: 30, plata: 20, bronce: 45 } },
-  errCrash: { ...minimal, choque: 'x' },
   errWalls: { ...minimal, paredes: [[0, 0]] },
   errCars: { ...minimal, coches: [{ x: 1, y: 2 }] },
   errCones: { ...minimal, conos: [[1]] },
@@ -40,6 +36,11 @@ for (const [key, data] of Object.entries(invalid)) {
     assert.throws(() => normalizeLevel(data), (e) => e instanceof LevelError && e.key === key);
   });
 }
+
+test('las penalizaciones de los niveles antiguos se ignoran', () => {
+  const old = normalizeLevel({ ...minimal, penalizacion: 50, choque: 'x' });
+  assert.deepEqual(old, normalizeLevel(minimal));
+});
 
 test('un JSON mal escrito da errJson con el detalle', () => {
   assert.throws(() => parseLevel('{'), (e) => e.key === 'errJson' && e.detail.length > 0);

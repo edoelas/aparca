@@ -131,15 +131,13 @@ export function initDraftCanvas(editor) {
   }
 
   function fillFields() {
-    const { nombre, limites, tiempos, penalizacion, choque } = editor.level;
+    const { nombre, limites, tiempos } = editor.level;
     const { w, h } = bounds(limites);
     $('fName').value = nombre;
     $('fW').value = w;
     $('fH').value = h;
     for (const control of [$('fW'), $('fH'), ...sizeButtons]) control.disabled = !editor.resizable;
     $('settingsInfo').textContent = `${w} × ${h}`;
-    $('fCone').value = penalizacion;
-    $('fCrash').value = choque;
     $('fGold').value = tiempos.oro;
     $('fSilver').value = tiempos.plata;
     $('fBronze').value = tiempos.bronce;
@@ -196,7 +194,6 @@ export function initDraftCanvas(editor) {
   }
   bindFields(['fW', 'fH'], (w, h) => editor.resize(w, h));
   bindFields(['fGold', 'fSilver', 'fBronze'], (...times) => editor.setTimes(times));
-  bindFields(['fCone', 'fCrash'], (cone, crash) => editor.setPenalties(cone, crash));
   for (const button of sizeButtons) {
     button.onclick = () => {
       const field = $(button.dataset.size);

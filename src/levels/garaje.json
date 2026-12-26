@@ -1,7 +1,5 @@
 {
   "nombre": "Marcha atrás al garaje",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [0,0],
     [300,0],

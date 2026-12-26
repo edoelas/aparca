@@ -1,7 +1,5 @@
 {
   "nombre": "El callejón",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [0,0],
     [420,0],

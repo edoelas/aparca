@@ -1,7 +1,5 @@
 {
   "nombre": "Espiga doble",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [0,0],
     [336,0],

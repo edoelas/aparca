@@ -1,7 +1,5 @@
 {
   "nombre": "Primera plaza",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [0,0],
     [260,0],

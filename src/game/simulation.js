@@ -3,6 +3,8 @@ import { CAR, carCenter, carOutline, parkedOutline, placeCar } from './car.js';
 import { edgesCross, isInside, polygonsTouch, toLocal, toRadians } from './geometry.js';
 
 export const CONE_RADIUS = 8;
+/** Segundos que se suman por cada error, iguales en todos los niveles. */
+export const PENALTY = { cone: 3, crash: 5 };
 /** Duración del aviso visual de choque, en segundos. */
 export const FLASH_TIME = 0.4;
 
@@ -123,7 +125,7 @@ function moveCar(game, dt) {
   const crashed = hits.some((id) => !contacts.has(id));
   if (crashed) {
     game.crashes++;
-    game.penalty += level.choque;
+    game.penalty += PENALTY.crash;
     game.flash = FLASH_TIME;
   }
   hits.forEach((id) => contacts.add(id));
@@ -159,7 +161,7 @@ export function stepGame(game, input, dt) {
   const crashed = moveCar(game, dt);
   game.flash = Math.max(0, game.flash - dt);
   const cones = knockCones(game);
-  game.penalty += cones * game.level.penalizacion;
+  game.penalty += cones * PENALTY.cone;
 
   const still = Math.abs(game.car.speed) < PARKED_SPEED;
   game.parkedTime = still && isParked(game) ? game.parkedTime + dt : 0;

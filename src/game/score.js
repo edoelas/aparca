@@ -1,3 +1,5 @@
+import { PENALTY } from './simulation.js';
+
 /** Medallas, de la mejor a la peor. Son también las claves de "tiempos" en los niveles. */
 export const MEDALS = ['oro', 'plata', 'bronce'];
 
@@ -11,8 +13,8 @@ export function scoreGame(game) {
   const { level } = game;
   const driving = game.time - game.parkedTime; // no cuenta la espera de confirmación
   const cones = game.fallenCones.size;
-  const conePenalty = cones * level.penalizacion;
-  const crashPenalty = game.crashes * level.choque;
+  const conePenalty = cones * PENALTY.cone;
+  const crashPenalty = game.crashes * PENALTY.crash;
   const total = Math.round((driving + conePenalty + crashPenalty) * 10) / 10;
   return {
     driving,

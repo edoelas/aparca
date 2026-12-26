@@ -240,7 +240,7 @@ test('el dibujo no se deforma cuando cambia el espacio disponible', async ({ pag
   await expect.poll(distortion).toBeLessThan(0.01);
 });
 
-test('los ajustes cambian el tamaño, las medallas y las penalizaciones', async ({ page }) => {
+test('los ajustes cambian el tamaño y las medallas', async ({ page }) => {
   await openCreator(page);
   await expect(page.locator('#settingsInfo')).toHaveText('320 × 480');
   await page.locator('#settings summary').click();
@@ -248,13 +248,9 @@ test('los ajustes cambian el tamaño, las medallas y las penalizaciones', async 
   await page.getByRole('button', { name: 'Más corto' }).click();
   await expect(page.locator('#settingsInfo')).toHaveText('340 × 460');
   await page.getByLabel('Oro (s)').fill('12');
-  await page.getByLabel('Segundos por cono').fill('8');
-  await page.getByLabel('Segundos por choque').fill('-4');
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Segundos por choque')).toHaveValue('0');
   const draft = await readDraft(page);
   expect(draft.tiempos.oro).toBe(12);
-  expect([draft.penalizacion, draft.choque]).toEqual([8, 0]);
 });
 
 test('un nivel abierto desde un enlace se guarda una vez, con su récord', async ({ page }) => {

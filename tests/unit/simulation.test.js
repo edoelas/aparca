@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { carCenter } from '../../src/game/car.js';
 import { rect } from '../../src/game/geometry.js';
 import { scoreGame } from '../../src/game/score.js';
-import { createGame, isParked, obstaclesHit, stepGame } from '../../src/game/simulation.js';
+import { PENALTY, createGame, isParked, obstaclesHit, stepGame } from '../../src/game/simulation.js';
 import { makeLevel } from './helpers.js';
 
 const DT = 1 / 120;
@@ -64,7 +64,7 @@ test('un choque sostenido cuenta una sola vez y no atraviesa la pared', () => {
   const { crashes } = drive(game, FORWARD, 3);
   assert.equal(crashes, 1);
   assert.equal(game.crashes, 1);
-  assert.equal(game.penalty, game.level.choque);
+  assert.equal(game.penalty, PENALTY.crash);
   assert.deepEqual(obstaclesHit(game.level, game.car), []);
 });
 
@@ -87,7 +87,7 @@ test('un cono cae una vez, penaliza y no frena', () => {
   const game = createGame(makeLevel({ conos: [[300, 320], [500, 320]] }));
   assert.equal(drive(game, FORWARD, 2).cones, 1);
   assert.deepEqual([...game.fallenCones], [0]);
-  assert.equal(game.penalty, game.level.penalizacion);
+  assert.equal(game.penalty, PENALTY.cone);
   assert.equal(game.car.speed, 90);
 });
 

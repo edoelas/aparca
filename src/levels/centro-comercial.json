@@ -1,7 +1,5 @@
 {
   "nombre": "Centro comercial",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [0,0],
     [620,0],

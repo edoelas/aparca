@@ -1,7 +1,5 @@
 {
   "nombre": "Garaje con columnas",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [0,0],
     [440,0],

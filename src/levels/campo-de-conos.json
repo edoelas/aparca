@@ -1,7 +1,5 @@
 {
   "nombre": "Campo de conos",
-  "penalizacion": 3,
-  "choque": 3,
   "limites": [
     [0,0],
     [340,0],

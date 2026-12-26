@@ -1,7 +1,5 @@
 {
   "nombre": "El caracol",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [0,0],
     [560,0],

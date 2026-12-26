@@ -1,7 +1,5 @@
 {
   "nombre": "La rotonda",
-  "penalizacion": 5,
-  "choque": 3,
   "limites": [
     [120,0],
     [400,0],

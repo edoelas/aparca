@@ -22,14 +22,15 @@ const isLine = (l) => Array.isArray(l) && l.length === 4 && l.every(isNumber);
 const isPose = (p) => Boolean(p) && isNumber(p.x) && isNumber(p.y) && isNumber(p.dir);
 const isListOf = (list, check) => Array.isArray(list) && list.every(check);
 
-/** Valida un nivel y completa los campos opcionales. */
+/**
+ * Valida un nivel y completa los campos opcionales. Los campos desconocidos se descartan, como las
+ * penalizaciones que llevaban los primeros niveles: ahora son iguales para todos.
+ */
 export function normalizeLevel(data) {
   need(data && typeof data === 'object', 'errObject');
   need(isPolygon(data.limites), 'errLimits');
   const level = {
     nombre: String(data.nombre ?? ''),
-    penalizacion: data.penalizacion ?? 5,
-    choque: data.choque ?? 3,
     limites: data.limites,
     paredes: data.paredes ?? [],
     coches: data.coches ?? [],
@@ -40,9 +41,7 @@ export function normalizeLevel(data) {
     lineas: data.lineas ?? [],
   };
   const { oro, plata, bronce } = level.tiempos;
-  need(isNumber(level.penalizacion), 'errPenalty');
   need([oro, plata, bronce].every(isNumber) && oro <= plata && plata <= bronce, 'errTimes');
-  need(isNumber(level.choque), 'errCrash');
   need(isListOf(level.paredes, isPolygon), 'errWalls');
   need(isListOf(level.coches, isPose), 'errCars');
   need(isListOf(level.conos, isPoint), 'errCones');
