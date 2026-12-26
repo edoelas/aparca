@@ -1,0 +1,43 @@
+# Aparca el coche
+
+Minijuego 2D de aparcar, en JavaScript sin dependencias ni compilación. Estructura y puesta en marcha
+en `README.md`.
+
+## Comandos
+
+- `npm start`: servidor local en http://localhost:8000 (con doble clic en `index.html` no funciona)
+- `npm run test:unit`: tests de lógica, menos de un segundo
+- `npm run test:e2e`: tests en el Chrome instalado, unos 10 segundos
+- `npm test`: todos
+
+## Forma de trabajar
+
+- Un commit por cada cambio significativo, con los tests pasando. Mensajes en español y en presente
+  ("Añade…", "Corrige…"), que expliquen qué cambia para quien juega o mantiene el código.
+- **`git push` a `main` publica la web.** No lo hagas sin que se pida.
+- El repositorio es público: usa la dirección `noreply` de GitHub en los commits, nunca un correo personal.
+- Todo cambio de comportamiento lleva su test: en `tests/unit` si es lógica y en `tests/e2e` si depende
+  de la pantalla.
+- Los cambios visuales se miran en una captura, en móvil (390 px) y en escritorio, con los dos temas.
+
+## Reglas del código
+
+- `src/game` y `src/editor` no tocan el DOM ni importan de `src/ui`. La lógica nueva va ahí, para poder
+  probarla en Node.
+- No añadas dependencias al juego. Las de desarrollo, solo si hay un motivo claro.
+- Comentarios y textos en español; nombres de variables y funciones en inglés.
+- Todo texto visible sale de `src/i18n/`, y cada clave nueva va en los tres idiomas (`es`, `en`, `ca`).
+  Hay un test que lo comprueba.
+- Los niveles pueden venir de un enlace ajeno: valídalos con `parseLevel` y no metas sus textos en
+  `innerHTML`.
+- Si añades archivos que necesite la web fuera de `src/` y `styles/`, inclúyelos en
+  `.github/workflows/pages.yml`.
+
+## Lo que no se puede romper
+
+- **Formato de los niveles**: las claves en español (`limites`, `coches`, `meta`…) y el código `n1-…`
+  están en enlaces ya compartidos. Los campos nuevos deben ser opcionales.
+- **Claves de `localStorage`** (`mejor:<nivel>`, `borrador`, `idioma`, `tema`): guardan los récords.
+  Renombrar un nivel incluido borra su récord.
+- **La física** (`src/game/simulation.js`): cualquier ajuste cambia la dificultad y los tiempos de las
+  medallas de todos los niveles.
