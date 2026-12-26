@@ -100,8 +100,8 @@ const creator = initCreator({
   onClose: showLevels,
 });
 const openPicker = initPicker({
-  drawCity(canvas, city, ratio) {
-    if (hasScenery()) drawCity(canvas, city, themeName(), ratio);
+  drawCity(canvas, city) {
+    if (hasScenery()) drawCity(canvas, city, themeName());
   },
   onSelect: playBuiltin,
   onSelectOwn: (id) => playCustom(library.get(id).level, id),
@@ -130,7 +130,7 @@ function leaveGame() {
 function showLevels() {
   leaveGame();
   creator.close();
-  openPicker({ ...(isCustom ? { id: customId } : { index: levelIndex }), city: cityOf(game.level) });
+  openPicker(isCustom ? { id: customId } : { index: levelIndex });
 }
 
 function showCreator(error) {

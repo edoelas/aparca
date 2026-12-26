@@ -8,6 +8,8 @@
   --card: #2e3238;
   --line: #444a54;
   --dim: #a4abb8;
+  --panel: #292d33;
+  --soft-shadow: 0 1px 3px #0005, 0 5px 14px #0004;
 }
 :root[data-theme='light'] {
   --bg: #f3f0e9;
@@ -19,6 +21,8 @@
   --card: #ffffff;
   --line: #e4e0d6;
   --dim: #6d727c;
+  --panel: #ebe7dd;
+  --soft-shadow: 0 1px 2px #3b332018, 0 5px 14px #3b332026;
 }
 * {
   box-sizing: border-box;
@@ -462,8 +466,11 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 2px 0 6px;
+  /* Hueco para que no se recorten las sombras de los botones */
+  padding: 2px 12px 20px;
+  margin-inline: -12px;
   overflow-y: auto;
+  scrollbar-width: none;
   touch-action: pan-y;
 }
 #cityNav button {
@@ -494,6 +501,7 @@ button:disabled {
   flex: 1;
   min-width: 0;
   overflow-y: auto;
+  scrollbar-width: none; /* se desplaza igual, sin la barra */
   touch-action: pan-y;
 }
 #lists h3 {
@@ -506,78 +514,51 @@ button:disabled {
   gap: 12px;
   padding: 2px 2px 8px;
 }
-/* Una caja por ciudad: al desplegarla, su fondo envuelve los niveles */
+/* Una caja por ciudad: su fondo envuelve los niveles */
 .city {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
   border-radius: 20px;
-  background: var(--card);
-  box-shadow: 0 3px 0 var(--edge);
+  background: var(--panel);
 }
-.city[open] {
-  background: var(--track);
+/* Muy suave, y más aún detrás de los niveles, para que no distraiga */
+.backdrop {
+  opacity: 0.5;
+  mask-image: linear-gradient(#000 100px, #0006 190px);
 }
-.city summary {
+.banner {
   position: relative;
-  z-index: 1; /* el fondo es parte del contenido, que va después */
   display: flex;
   align-items: center;
-  padding: 6px;
-  cursor: pointer;
-  list-style: none;
-}
-.city summary::-webkit-details-marker {
-  display: none;
-}
-.city summary:focus-visible {
-  outline: 3px solid #00d96a;
-  outline-offset: -3px;
-  border-radius: 20px;
-}
-.city[open] summary {
   height: 140px; /* deja ver el monumento */
   padding: 14px;
 }
-.city .label {
-  flex: 1;
-  position: relative;
-  padding: 10px 40px 10px 14px;
+#lists .label {
+  max-width: min(50%, 300px);
+  margin: 0;
+  padding: 10px 14px;
   border-radius: 14px;
   background: var(--card);
-}
-.city[open] .label {
-  flex: 0 1 auto;
-  max-width: min(50%, 300px);
-}
-.label b {
-  display: block;
+  box-shadow: var(--soft-shadow);
   font-size: 18px;
+  color: var(--fg);
 }
 .label span {
+  display: block;
+  margin-top: 2px;
   font-size: 12px;
   font-weight: 400;
   color: var(--dim);
 }
-/* Flecha: hacia abajo si está plegada y hacia arriba si está abierta */
-.label::after {
-  content: '';
-  position: absolute;
-  right: 17px;
-  top: calc(50% - 7px);
-  width: 9px;
-  height: 9px;
-  border: solid var(--dim);
-  border-width: 0 2.5px 2.5px 0;
-  transform: rotate(45deg);
-}
-.city[open] .label::after {
-  top: calc(50% - 2px);
-  transform: rotate(-135deg);
-}
 .city .grid {
   position: relative;
   padding: 0 10px 18px;
+}
+/* En este panel, sombras difuminadas en vez del canto de los demás botones */
+#levels .lvl,
+#levels .bar button,
+#cityNav button {
+  box-shadow: var(--soft-shadow);
 }
 .lvl .open {
   display: flex;

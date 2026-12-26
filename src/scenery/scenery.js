@@ -89,13 +89,11 @@ function paint(ctx, level, view, city, theme, seed) {
 
 /**
  * Pinta una ciudad sin circuito, con uno de sus monumentos en la parte de arriba.
- * @param ratio píxeles del lienzo por cada píxel de la página
  * @param theme "dark" o "light"
  */
-export function drawCity(canvas, cityName, theme, ratio) {
+export function drawCity(canvas, cityName, theme) {
   const city = CITY_LOOKS[cityName];
-  const scale = SHOWCASE_SCALE * ratio;
-  const view = [scale, 0, 0, scale, canvas.width * 0.72, 0]; // a la izquierda queda sitio para el nombre
+  const view = [SHOWCASE_SCALE, 0, 0, SHOWCASE_SCALE, canvas.width * 0.72, 0]; // a la izquierda queda sitio para el nombre
   const level = { limites: showcaseLimits(city), paredes: [] };
   paint(canvas.getContext('2d'), level, view, city, theme, city.showcaseSeed);
 }

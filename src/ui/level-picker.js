@@ -77,10 +77,10 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
   $('shut').onclick = onClose;
   $('openCreator').onclick = onCreate;
 
-  // Cada ciudad se dibuja al desplegarla y cuando cambia de tamaño
+  // Cada ciudad se dibuja al colocarla y cuando cambia de tamaño
   const drawings = new WeakMap();
   const observer = new ResizeObserver((changes) => {
-    for (const { target } of changes) if (target.clientWidth && target.open) drawings.get(target)();
+    for (const { target } of changes) if (target.clientWidth) drawings.get(target)();
   });
 
   function showOwn(currentId) {
@@ -101,25 +101,24 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     drawCards(cards, entries.map(({ level }) => level));
   }
 
-  /** Caja desplegable con los niveles de una ciudad, sobre su fondo. */
+  /** Caja con los niveles de una ciudad, sobre su fondo. */
   function createCity(city, levels, cards) {
     const [name, about] = t('cities')[city];
-    const label = createElement('span', 'label', createElement('b', '', name), createElement('span', '', about));
+    const label = createElement('h3', 'label', name, createElement('span', '', about));
     const backdrop = createElement('canvas', 'backdrop');
-    const box = createElement(
-      'details', 'city', backdrop, createElement('summary', '', label), createElement('div', 'grid', ...cards),
-    );
+    const banner = createElement('div', 'banner', label);
+    const box = createElement('section', 'city', backdrop, banner, createElement('div', 'grid', ...cards));
     drawings.set(box, () => {
-      const ratio = Math.min(devicePixelRatio || 1, 2);
-      backdrop.width = box.clientWidth * ratio;
-      backdrop.height = box.clientHeight * ratio;
-      drawCity(backdrop, city, ratio);
+      // Va tan suave que no hace falta más resolución
+      backdrop.width = box.clientWidth;
+      backdrop.height = box.clientHeight;
+      drawCity(backdrop, city);
       drawCards(cards, levels);
     });
     return box;
   }
 
-  /** Botón que lleva a una ciudad y la despliega. En pantallas estrechas solo caben sus tres primeras letras. */
+  /** Botón que lleva a una ciudad. En pantallas estrechas solo caben sus tres primeras letras. */
   function createCityLink(city, box) {
     const [name] = t('cities')[city];
     const button = createElement(
@@ -127,18 +126,12 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     );
     button.setAttribute('aria-label', name);
     button.title = name;
-    button.onclick = () => {
-      box.open = true;
-      box.scrollIntoView({ block: 'start', behavior: hasMotion() ? 'smooth' : 'auto' });
-    };
+    button.onclick = () => box.scrollIntoView({ block: 'start', behavior: hasMotion() ? 'smooth' : 'auto' });
     return button;
   }
 
-  /**
-   * Abre la lista marcando el nivel que se está jugando: del juego (index) o propio (id).
-   * @param city la que aparece desplegada
-   */
-  return function openPicker({ index, id, city: openCity }) {
+  /** Abre la lista por el nivel que se está jugando: del juego (index) o propio (id). */
+  return function openPicker({ index, id }) {
     $('levels').hidden = false;
     showOwn(id);
     let next = 0;
@@ -151,13 +144,13 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
         card.onclick = () => onSelect(i);
         return card;
       });
-      const box = createCity(city, levels, cards);
-      box.open = city === openCity;
-      return box;
+      return createCity(city, levels, cards);
     });
     observer.disconnect();
     $('cities').replaceChildren(...boxes);
     $('cityNav').replaceChildren(...LEVELS_BY_CITY.map(({ city }, i) => createCityLink(city, boxes[i])));
     for (const box of boxes) observer.observe(box);
+    $('lists').scrollTop = 0;
+    $('lists').querySelector('.current')?.scrollIntoView({ block: 'center' });
   };
 }

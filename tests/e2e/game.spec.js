@@ -99,7 +99,7 @@ test('se elige otro nivel de la lista', async ({ page }) => {
   await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
 });
 
-test('cada ciudad se despliega sobre su fondo', async ({ page }) => {
+test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento', async ({ page }) => {
   /** ¿Tiene dibujo el fondo de la ciudad? */
   const isPainted = (city) =>
     city.locator('.backdrop').evaluate((canvas) => {
@@ -108,23 +108,27 @@ test('cada ciudad se despliega sobre su fondo', async ({ page }) => {
     });
   await page.goto('');
   await page.locator('#edit').click();
-  const [valencia, barcelona] = [page.locator('.city').first(), page.locator('.city').last()];
-  await expect(valencia.locator('.lvl').first()).toBeVisible(); // la del nivel que se juega
-  await expect(barcelona.locator('.lvl').first()).toBeHidden();
-  await expect.poll(() => isPainted(valencia)).toBe(true);
-  await barcelona.locator('summary').click();
-  await expect(barcelona.locator('.lvl').first()).toBeVisible();
-  await expect.poll(() => isPainted(barcelona)).toBe(true);
-  await valencia.locator('summary').click();
-  await expect(valencia.locator('.lvl').first()).toBeHidden();
+  for (const city of await page.locator('.city').all()) {
+    await expect(city.locator('.lvl').first()).toBeVisible();
+    await expect.poll(() => isPainted(city)).toBe(true);
+  }
+  expect(await page.locator('#lists').evaluate((list) => list.offsetWidth - list.clientWidth)).toBe(0);
 });
 
-test('los botones de la derecha llevan a cada ciudad y la despliegan', async ({ page }) => {
+test('la lista se abre por el nivel que se está jugando', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#edit').click();
+  await page.locator('#cities .lvl').last().click();
+  await page.locator('#edit').click();
+  await expect(page.locator('#cities .lvl').last()).toBeInViewport();
+});
+
+test('los botones de la derecha llevan a cada ciudad', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
   const nav = page.getByRole('navigation', { name: 'Ir a una ciudad' });
   const barcelona = page.locator('.city').last();
-  await expect(barcelona).not.toBeInViewport();
+  await expect(barcelona.locator('.lvl').first()).not.toBeInViewport();
   await nav.getByRole('button', { name: 'Barcelona' }).click();
   await expect(barcelona.locator('.lvl').first()).toBeInViewport();
   await expect(page.locator('.city').first().locator('.lvl').first()).not.toBeInViewport();
@@ -139,7 +143,6 @@ test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async 
   await page.locator('#cities .lvl').nth(11).click();
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
-  await page.locator('.city summary').last().click();
   await page.locator('#cities .lvl').nth(12).click();
   await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y camiones');
 });
