@@ -9,7 +9,6 @@ export default {
   copyLink: 'Copy link',
   close: 'Close',
   result: 'Result',
-  level: 'Level',
   custom: 'Custom',
   again: 'Retry',
   next: 'Next level',

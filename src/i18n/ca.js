@@ -9,7 +9,6 @@ export default {
   copyLink: 'Copia l’enllaç',
   close: 'Tanca',
   result: 'Resultat',
-  level: 'Nivell',
   custom: 'Personalitzat',
   again: 'Repeteix',
   next: 'Nivell següent',

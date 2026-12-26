@@ -174,9 +174,10 @@ function update(dt) {
 }
 
 function renderHud() {
-  const name = isCustom ? game.level.nombre || t('custom') : `${t('level')} ${levelIndex + 1}`;
+  const builtinTitle = `${levelIndex + 1}. ${t('levelNames')[levelIndex]}`;
+  $('levelTitle').textContent = isCustom ? game.level.nombre || t('custom') : builtinTitle;
   const penalty = game.penalty ? ` +${game.penalty} s` : '';
-  $('hud').textContent = `${name} · ${game.time.toFixed(1)} s${penalty}`;
+  $('hud').textContent = `${game.time.toFixed(1)} s${penalty}`;
 
   const { medal, left } = medalInReach(game);
   const [disc, text] = $('medal').children;

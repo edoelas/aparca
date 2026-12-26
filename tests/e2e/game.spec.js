@@ -28,12 +28,12 @@ async function openCreator(page) {
 
 test('se conduce con el teclado y se reinicia', async ({ page }) => {
   await page.goto('');
-  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await expect(page.locator('#hud')).toHaveText('0.0 s');
   await page.keyboard.down('ArrowUp');
-  await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
+  await expect(page.locator('#hud')).not.toHaveText(/^0\.0 s/);
   await page.keyboard.up('ArrowUp');
   await page.locator('#reset').click();
-  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await expect(page.locator('#hud')).toHaveText('0.0 s');
 });
 
 test('el entorno ocupa toda la pantalla, sin tapar los controles', async ({ page }) => {
@@ -64,7 +64,7 @@ test.describe('en un móvil', () => {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width / 2, box.y);
-    await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
+    await expect(page.locator('#hud')).not.toHaveText(/^0\.0 s/);
     await page.mouse.up();
     await expect(page.locator('#speed')).not.toHaveClass(/on/);
   });
@@ -90,13 +90,24 @@ test('recuerda el idioma y el tema', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
+test('el título del nivel va encima del tiempo, en el idioma elegido', async ({ page }) => {
+  await page.goto('');
+  const title = page.locator('#levelTitle');
+  await expect(title).toHaveText('1. Primera plaza');
+  const [name, time] = [await title.boundingBox(), await page.locator('#hud').boundingBox()];
+  expect(time.y).toBeGreaterThanOrEqual(name.y + name.height);
+  await page.locator('#openOptions').click();
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(title).toHaveText('1. First spot');
+});
+
 test('se elige otro nivel de la lista', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
   await expect(page.locator('#cities .lvl')).toHaveCount(LEVELS.length);
   await page.locator('#cities .lvl').nth(2).click();
   await expect(page.locator('#levels')).toBeHidden();
-  await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
+  await expect(page.locator('#levelTitle')).toHaveText('3. El callejón');
 });
 
 test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento', async ({ page }) => {
@@ -157,12 +168,12 @@ test('se elige la ciudad de un nivel propio', async ({ page }) => {
 
 test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async ({ page }) => {
   await page.goto(`#${await encodeLevel(formatLevel(solved))}`);
-  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
   await expect(page.locator('#win h2')).toHaveText('¡Medalla de oro!');
   await page.locator('#next').click();
   await expect(page.locator('#win')).toBeHidden();
   await page.locator('#cities .lvl').first().click();
-  await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
+  await expect(page.locator('#levelTitle')).toHaveText('1. Primera plaza');
 });
 
 /** Copia el enlace de la partida abierta y lo abre como si fuera otra visita. */
@@ -182,7 +193,7 @@ test('el enlace de un nivel del juego lo abre sin copiarlo en los propios', asyn
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').nth(2).click();
   await shareAndOpen(page);
-  await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
+  await expect(page.locator('#levelTitle')).toHaveText('3. El callejón');
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
   await expect(page.locator('#ownGrid .lvl')).toHaveCount(0);
@@ -192,16 +203,16 @@ test('un nivel propio se comparte, y su código desaparece de la dirección', as
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   const hash = `#${await encodeLevel(formatLevel({ ...solved, inicio: { x: 160, y: 420, dir: 0 } }))}`;
   await page.goto(hash);
-  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
   await expect.poll(() => new URL(page.url()).hash).toBe('');
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').first().click();
-  await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
+  await expect(page.locator('#levelTitle')).toHaveText('1. Primera plaza');
   // El mismo enlace vuelve a funcionar en la página ya abierta
   await page.evaluate((code) => (location.hash = code), hash);
-  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
   await shareAndOpen(page);
-  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
 });
 
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
@@ -232,7 +243,7 @@ test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async (
 
   await page.locator('#apply').click();
   await expect(page.locator('#creator')).toBeHidden();
-  await expect(page.locator('#hud')).toHaveText(/^Mi nivel /);
+  await expect(page.locator('#levelTitle')).toHaveText('Mi nivel');
 });
 
 test('un JSON incorrecto avisa y no deja probar ni volver al dibujo', async ({ page }) => {
@@ -257,7 +268,7 @@ test('copia un enlace que abre el mismo nivel', async ({ page, context }) => {
   const link = await page.evaluate(() => navigator.clipboard.readText());
   await page.goto('about:blank');
   await page.goto(new URL(link).hash);
-  await expect(page.locator('#hud')).toHaveText(/^Compartido /);
+  await expect(page.locator('#levelTitle')).toHaveText('Compartido');
 });
 
 test('deshace y rehace con los botones y el teclado', async ({ page }) => {
@@ -394,7 +405,7 @@ test('un nivel abierto desde un enlace se guarda una vez, con su récord', async
   await expect(card).toContainText('Resuelto');
   await expect(card).toContainText('Oro conseguido');
   await card.locator('.open').click();
-  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
 });
 
 test('los niveles creados se guardan, se editan y se borran', async ({ page }) => {
@@ -430,7 +441,7 @@ test('los niveles creados se guardan, se editan y se borran', async ({ page }) =
 test('las opciones pausan la partida y se cierran con Escape o tocando fuera', async ({ page }) => {
   await page.goto('');
   await page.keyboard.down('ArrowUp');
-  await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
+  await expect(page.locator('#hud')).not.toHaveText(/^0\.0 s/);
   await page.locator('#openOptions').click();
   await page.keyboard.up('ArrowUp');
   const paused = await page.locator('#hud').textContent();
@@ -456,7 +467,7 @@ test('el fondo se puede dejar liso, y se recuerda', async ({ page }) => {
   await page.getByRole('button', { name: 'Liso' }).click();
   await expect.poll(isDecorated).toBe(false);
   await page.reload();
-  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await expect(page.locator('#hud')).toHaveText('0.0 s');
   await expect.poll(isDecorated).toBe(false);
   await page.locator('#openOptions').click();
   await page.getByRole('button', { name: 'Ciudad' }).click();
@@ -474,7 +485,7 @@ test('las paredes forman parte de la ciudad, y con el fondo liso son lisas', asy
     });
   const level = { ...solved, inicio: { x: 40, y: 420, dir: 0 }, paredes: [rect(100, 180, 120, 120)] };
   await page.goto(`#${await encodeLevel(formatLevel({ ...level, meta: { ...level.meta, x: 60, y: 60 } }))}`);
-  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
   await expect.poll(wallColors).toBeGreaterThan(1);
   await page.locator('#openOptions').click();
   await page.getByRole('button', { name: 'Liso' }).click();
@@ -483,7 +494,7 @@ test('las paredes forman parte de la ciudad, y con el fondo liso son lisas', asy
 
 test('el contador de FPS está oculto hasta que se activa, y se recuerda', async ({ page }) => {
   await page.goto('');
-  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await expect(page.locator('#hud')).toHaveText('0.0 s');
   await expect(page.locator('#fps')).toBeHidden();
   await page.locator('#openOptions').click();
   await page.locator('#optFps [data-value=on]').click();
@@ -524,7 +535,7 @@ test('al cambiar de nivel durante la celebración, no aparece el resultado', asy
   await page.locator('#cities .lvl').first().click();
   await page.waitForTimeout(1500);
   await expect(page.locator('#win')).toBeHidden();
-  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await expect(page.locator('#hud')).toHaveText('0.0 s');
 });
 
 test('tras ganar, R repite y espacio sigue, aunque otro botón tenga el foco', async ({ page }) => {
@@ -536,7 +547,7 @@ test('tras ganar, R repite y espacio sigue, aunque otro botón tenga el foco', a
   await expect(page.locator('#win')).toBeVisible();
   await page.keyboard.press('R');
   await expect(page.locator('#win')).toBeHidden();
-  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
   await expect(page.locator('#win')).toBeVisible();
   await page.locator('#edit').focus();
   await page.keyboard.press('Space');
