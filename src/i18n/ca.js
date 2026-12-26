@@ -68,4 +68,7 @@ export default {
   hintCar: 'Arrossega per moure o girar.',
   hintWall: 'Arrossega per moure o estirar.',
   hintCone: 'Arrossega per moure.',
+  warnStart: 'El teu cotxe comença xocant: separa\'l.',
+  warnGoal: 'La plaça està ocupada: potser no s\'hi pot aparcar.',
+  warnSolved: 'El cotxe ja comença aparcat.',
 };

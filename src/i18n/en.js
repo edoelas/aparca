@@ -68,4 +68,7 @@ export default {
   hintCar: 'Drag to move or turn.',
   hintWall: 'Drag to move or stretch.',
   hintCone: 'Drag to move.',
+  warnStart: 'Your car starts in a crash: move it away.',
+  warnGoal: 'The spot is taken: parking may be impossible.',
+  warnSolved: 'The car already starts parked.',
 };

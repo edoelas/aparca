@@ -1,5 +1,6 @@
 /* Pestaña gráfica del creador: herramientas, lienzo y campos de ajustes. */
 import { centerOf, getElement } from '../editor/elements.js';
+import { findProblem } from '../editor/level-check.js';
 import { CAR } from '../game/car.js';
 import { bounds, corners, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, createGame } from '../game/simulation.js';
@@ -9,8 +10,30 @@ import { drawGame, tracePolygon } from './renderer.js';
 import { themeColors } from './theme.js';
 
 const ROTATION = 15;
+const GRID_LINES = 40;
 const HINTS = { inicio: 'hintStart', meta: 'hintGoal', coches: 'hintCar', conos: 'hintCone', paredes: 'hintWall' };
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+/** Cuadrícula tenue, para alinear los elementos a ojo. */
+function drawGrid(ctx, limits, unit) {
+  const { x, y, w, h } = bounds(limits);
+  ctx.save();
+  tracePolygon(ctx, limits);
+  ctx.clip();
+  ctx.beginPath();
+  for (let i = GRID_LINES; i < w; i += GRID_LINES) {
+    ctx.moveTo(x + i, y);
+    ctx.lineTo(x + i, y + h);
+  }
+  for (let j = GRID_LINES; j < h; j += GRID_LINES) {
+    ctx.moveTo(x, y + j);
+    ctx.lineTo(x + w, y + j);
+  }
+  ctx.strokeStyle = '#ffffff30';
+  ctx.lineWidth = unit;
+  ctx.stroke();
+  ctx.restore();
+}
 
 function strokeSelection(ctx, editor) {
   const { selection, selectedPose: pose, level } = editor;
@@ -76,6 +99,14 @@ export function initDraftCanvas(editor) {
     editor.unit = devicePixels() / view[0];
     const ctx = canvas.getContext('2d');
     ctx.setTransform(...view);
+    drawGrid(ctx, editor.level.limites, editor.unit);
+    const problem = findProblem(editor.level);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#ff4d4f';
+    for (const outline of problem?.outlines ?? []) {
+      tracePolygon(ctx, outline);
+      ctx.stroke();
+    }
     ctx.strokeStyle = '#ffd400';
     ctx.lineWidth = 3;
     ctx.setLineDash([7, 5]);
@@ -91,7 +122,10 @@ export function initDraftCanvas(editor) {
     $('oneWay').hidden = selection?.type !== 'meta';
     $('oneWay').setAttribute('aria-pressed', Boolean(level.meta.unSentido));
     $('duplicate').hidden = $('remove').hidden = !canRemove;
-    $('hint').textContent = t(HINTS[selection?.type] ?? 'hintNone');
+    $('hint').textContent = problem
+      ? `⚠ ${t(problem.key)}`
+      : t(HINTS[selection?.type] ?? 'hintNone');
+    $('hint').classList.toggle('warn', problem !== null);
   }
 
   function fillFields() {

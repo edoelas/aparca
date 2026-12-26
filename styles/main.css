@@ -309,6 +309,20 @@ button[aria-pressed='true'] {
 .tools button::before {
   content: '+ ';
 }
+#hint.warn {
+  color: #ffb703;
+}
+:root[data-theme='light'] #hint.warn {
+  color: #a04a00;
+}
+#creator .row button {
+  flex: 1;
+}
+#creator .row .primary {
+  flex: 2;
+  background: #00d96a;
+  color: #08150d;
+}
 #stage {
   flex: 1;
   min-height: 120px;
@@ -362,6 +376,10 @@ button:disabled {
   flex-direction: column;
   gap: 12px;
   padding: 12px;
+}
+#creator {
+  /* En pantallas anchas, una columna centrada */
+  padding-inline: max(12px, calc(50% - 320px));
 }
 .bar {
   display: flex;

@@ -68,4 +68,7 @@ export default {
   hintCar: 'Arrastra para mover o girar.',
   hintWall: 'Arrastra para mover o estirar.',
   hintCone: 'Arrastra para mover.',
+  warnStart: 'Tu coche empieza chocando: sepáralo.',
+  warnGoal: 'La plaza está ocupada: puede que no se pueda aparcar.',
+  warnSolved: 'El coche ya empieza aparcado.',
 };

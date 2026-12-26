@@ -169,3 +169,15 @@ test('añade, arrastra, duplica y borra sin elegir modos', async ({ page }) => {
   expect((await readDraft(page)).conos).toHaveLength(1);
   await expect(page.locator('#remove')).toBeHidden();
 });
+
+test('avisa mientras se edita si la salida queda bloqueada', async ({ page }) => {
+  const blocked = { ...solved, inicio: { x: 5, y: 240, dir: 0 } };
+  await page.goto('');
+  await page.evaluate((text) => localStorage.setItem('borrador', text), formatLevel(blocked));
+  await page.reload();
+  await openCreator(page);
+  await expect(page.locator('#hint')).toHaveText('⚠ Tu coche empieza chocando: sepáralo.');
+  await page.locator('#apply').click();
+  await expect(page.locator('#creator')).toBeVisible();
+  await expect(page.locator('#err')).not.toBeEmpty();
+});
