@@ -215,3 +215,19 @@ test('el editor siempre se abre por el dibujo, y el JSON va y vuelve', async ({ 
   await page.locator('#openCreator').click();
   await expect(page.locator('#draft')).toBeVisible();
 });
+
+test('el dibujo no se deforma cuando cambia el espacio disponible', async ({ page }) => {
+  await openCreator(page);
+  const distortion = () =>
+    page.locator('#draft').evaluate((canvas) => {
+      const box = canvas.getBoundingClientRect();
+      return Math.abs(canvas.width / box.width - canvas.height / box.height);
+    });
+  const height = () => page.locator('#draft').evaluate((canvas) => canvas.clientHeight);
+  const before = await height();
+  await page.locator('#newDraft').click(); // muestra un mensaje, que quita sitio al dibujo
+  expect(await height()).toBeLessThan(before);
+  await expect.poll(distortion).toBeLessThan(0.01);
+  await page.locator('#settings summary').click();
+  await expect.poll(distortion).toBeLessThan(0.01);
+});

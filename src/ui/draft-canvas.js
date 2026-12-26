@@ -193,8 +193,8 @@ export function initDraftCanvas(editor) {
       fillFields();
     };
   }
-  $('settings').addEventListener('toggle', render);
-  addEventListener('resize', render);
+  // Cambia de tamaño con la ventana, los ajustes o los mensajes: sin redibujar saldría deformado
+  new ResizeObserver(render).observe(canvas);
 
   return {
     refresh() {
