@@ -3,8 +3,8 @@ import { sizeOf } from '../game/car.js';
 import { fillRoundRect } from './drawing.js';
 
 const TYRE = '#171a20';
-const GLASS = '#34495e';
-const SHINE = '#7f9db5';
+const GLASS = '#7fa6c2'; // claro, para que destaque también en los coches oscuros
+const SHINE = '#d3e6f1';
 const CARGO = '#eceff3';
 const SEAM = '#00000024'; // juntas y molduras
 
@@ -34,7 +34,7 @@ const BODIES = {
     const cab = 40;
     const box = length - cab;
     // La cabina se mete debajo de la caja, para que no quede hueco entre las dos
-    fillRoundRect(ctx, length / 2 - cab - 10, -width / 2 + 2, cab + 10, width - 4, cornerRadius, color);
+    fillRoundRect(ctx, length / 2 - cab - 10, -width / 2, cab + 10, width, cornerRadius, color);
     drawWindscreen(ctx, length / 2 - 20, 40);
     fillRoundRect(ctx, -length / 2, -width / 2, box, width, [cornerRadius, 2, 2, cornerRadius], CARGO);
     for (let x = 16; x < box - 8; x += 16) {
