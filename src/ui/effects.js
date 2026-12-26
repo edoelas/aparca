@@ -6,11 +6,17 @@ import { CONE_RADIUS } from '../game/simulation.js';
 const ROLL_FRICTION = 1.7;
 const MIN_SPEED = 3;
 const BOUNCE = 0.45;
+const CONFETTI = 70;
+const CONFETTI_FRICTION = 2.2;
 const HIT_PUSH = 45; // velocidad que da el golpe, además de la del coche
 
 export class Effects {
   /** Conos caídos, por su posición en el nivel: { x, y, vx, vy, angle, spin }. */
   cones = new Map();
+  /** Confeti: { x, y, vx, vy, angle, spin, size, color, life, fade }; "life" va de 1 a 0. */
+  confetti = [];
+  /** Segundos desde que se aparcó, o null. */
+  celebration = null;
   #random;
   #isStill;
 
@@ -22,9 +28,36 @@ export class Effects {
 
   reset() {
     this.cones.clear();
+    this.confetti = [];
+    this.celebration = null;
+  }
+
+  /** Lanza confeti desde la plaza. Sin movimiento, la plaza solo se ilumina. */
+  celebrate({ x, y }, colors) {
+    this.celebration = 0;
+    if (this.#isStill) return;
+    const random = this.#random;
+    this.confetti = Array.from({ length: CONFETTI }, (_, i) => {
+      const direction = random() * Math.PI * 2;
+      const speed = 70 + random() * 260;
+      return {
+        x,
+        y,
+        vx: Math.cos(direction) * speed,
+        vy: Math.sin(direction) * speed,
+        angle: random() * Math.PI,
+        spin: (random() - 0.5) * 16,
+        size: 5 + random() * 5,
+        color: colors[i % colors.length],
+        life: 1,
+        fade: 0.45 + random() * 0.4,
+      };
+    });
   }
 
   update(game, dt) {
+    if (this.celebration !== null) this.celebration += dt;
+    this.confetti = this.confetti.filter((piece) => fly(piece, dt));
     for (const index of game.fallenCones) {
       if (!this.cones.has(index)) this.cones.set(index, this.#knock(game, index));
     }
@@ -47,6 +80,18 @@ export class Effects {
     const spin = (this.#random() < 0.5 ? -1 : 1) * (5 + this.#random() * 6);
     return { x, y, vx, vy, angle: Math.atan2(vy, vx), spin };
   }
+}
+
+/** Devuelve false cuando el papel ya se ha desvanecido. */
+function fly(piece, dt) {
+  const friction = Math.exp(-CONFETTI_FRICTION * dt);
+  piece.vx *= friction;
+  piece.vy *= friction;
+  piece.x += piece.vx * dt;
+  piece.y += piece.vy * dt;
+  piece.angle += piece.spin * dt;
+  piece.life -= piece.fade * dt;
+  return piece.life > 0;
 }
 
 /** Rueda, frenándose, y rebota por separado en cada eje. */

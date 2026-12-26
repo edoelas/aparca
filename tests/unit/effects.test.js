@@ -56,3 +56,22 @@ test('reset deja todo como al empezar', () => {
   effects.reset();
   assert.equal(effects.cones.size, 0);
 });
+
+test('el confeti se dispersa y desaparece', () => {
+  const game = createGame(makeLevel());
+  const effects = new Effects();
+  effects.celebrate({ x: 100, y: 100 }, ['gold', 'white']);
+  assert.ok(effects.confetti.length > 20);
+  for (let i = 0; i < 20; i++) effects.update(game, DT);
+  assert.ok(effects.confetti.some(({ x, y }) => Math.hypot(x - 100, y - 100) > 30));
+  for (let i = 0; i < 180; i++) effects.update(game, DT);
+  assert.equal(effects.confetti.length, 0);
+  assert.ok(effects.celebration > 3);
+});
+
+test('sin movimiento no hay confeti', () => {
+  const effects = new Effects({ isStill: true });
+  effects.celebrate({ x: 100, y: 100 }, ['gold']);
+  assert.equal(effects.confetti.length, 0);
+  assert.equal(effects.celebration, 0);
+});

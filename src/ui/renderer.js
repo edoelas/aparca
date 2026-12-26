@@ -9,6 +9,8 @@ const LIGHT = { x: 0.55, y: 0.83 }; // dirección en la que caen las sombras
 const HEIGHT = { wall: 13, car: 10, cone: 18, fallenCone: 5 };
 const SHADOW_OPACITY = 0.22;
 const DARK = '#171a20';
+const GOAL_COLOR = '#00ff7b';
+const WAVE_TIME = 0.8;
 const CONE_COLOR = '#ff7a1a';
 
 // Las sombras se pintan opacas en una capa aparte, así los solapes no se oscurecen
@@ -146,7 +148,7 @@ function drawGoal(ctx, meta, parked) {
   const fill = `rgba(0,255,120,${parked ? 0.6 : 0.25})`;
   fillRoundRect(ctx, -largo / 2 + 4, -ancho / 2 + 4, largo - 8, ancho - 8, 8, fill);
   ctx.setLineDash([9, 6]);
-  ctx.strokeStyle = '#00ff7b';
+  ctx.strokeStyle = GOAL_COLOR;
   ctx.lineWidth = 3;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -172,6 +174,36 @@ function drawLines(ctx, lines) {
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
+  }
+}
+
+/** Ondas verdes que salen de la plaza y confeti por encima de todo. */
+function drawCelebration(ctx, meta, { celebration, confetti }) {
+  ctx.save();
+  ctx.translate(meta.x, meta.y);
+  ctx.rotate(toRadians(meta.dir));
+  ctx.strokeStyle = GOAL_COLOR;
+  for (const delay of [0, 0.25, 0.5]) {
+    const progress = (celebration - delay) / WAVE_TIME;
+    if (progress <= 0 || progress >= 1) continue;
+    const grow = 50 * progress;
+    const [w, h] = [meta.largo + grow * 2, meta.ancho + grow * 2];
+    ctx.globalAlpha = 1 - progress;
+    ctx.lineWidth = 6 * (1 - progress) + 1;
+    ctx.beginPath();
+    ctx.roundRect(-w / 2, -h / 2, w, h, 8 + grow);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  for (const { x, y, angle, size, color, life } of confetti) {
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, life * 2);
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.fillRect(-size / 2, -size / 4, size, size / 2);
+    ctx.restore();
   }
 }
 
@@ -248,5 +280,6 @@ export function drawGame(canvas, game, colors, effects = null) {
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
+  if (effects?.celebration != null) drawCelebration(ctx, level.meta, effects);
   return view;
 }

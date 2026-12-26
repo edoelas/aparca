@@ -12,6 +12,7 @@ import { $ } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
 import { initLanguage, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
+import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
 import { startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
 import { hideResult, initResult, showResult } from './ui/result-dialog.js';
@@ -20,11 +21,13 @@ import { initTheme, themeColors } from './ui/theme.js';
 
 const STEP = 1 / 120; // la física avanza a pasos fijos, sea cual sea la pantalla
 const MAX_FRAME = 0.05;
+const CELEBRATION_TIME = 1.1; // segundos que se ve antes de mostrar el resultado
 
 const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const effects = new Effects({ isStill });
 
 let game;
+let score = null; // se rellena al aparcar, hasta que se muestra el resultado
 let levelIndex = 0;
 let isCustom = false;
 let customId = null; // su id en "Mis niveles"
@@ -35,6 +38,7 @@ let isDraft = false; // nivel propio que se está probando desde el editor
 function play(level) {
   game = createGame(level);
   effects.reset();
+  score = null;
   centerControls();
   hideResult();
 }
@@ -65,13 +69,18 @@ function playCustom(level, id, fromEditor = false) {
 const restart = () => play(game.level);
 
 function finish() {
-  const score = scoreGame(game);
+  score = scoreGame(game);
   if (isCustom) library.recordTime(customId, score.total);
   else storage.recordTime(game.level.nombre, score.total);
   centerControls();
+  effects.celebrate(game.level.meta, [MEDAL_COLORS[score.medal] ?? NO_MEDAL_COLOR, '#fff', '#00ff7b']);
+}
+
+function showScore() {
   const isLast = levelIndex === LEVELS.length - 1;
   const nextBuiltin = isLast ? 'toStart' : 'next';
   showResult(score, game.level.tiempos, t(isCustom ? $('edit').dataset.t : nextBuiltin));
+  score = null;
 }
 
 /* ---------- Paneles ---------- */
@@ -159,7 +168,10 @@ function startLoop() {
     for (; pending >= STEP; pending -= STEP) {
       if (!game.won && !isPanelOpen()) update(STEP);
     }
-    if (!isPanelOpen()) effects.update(game, elapsed);
+    if (!isPanelOpen()) {
+      effects.update(game, elapsed);
+      if (score && (isStill || effects.celebration > CELEBRATION_TIME)) showScore();
+    }
     renderHud();
     renderControls();
     drawGame($('c'), game, themeColors(), effects);

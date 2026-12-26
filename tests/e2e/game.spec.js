@@ -304,3 +304,14 @@ test('los niveles creados se guardan, se editan y se borran', async ({ page }) =
   await openCreator(page);
   await expect(page.locator('#fName')).toHaveValue(''); // se borró el que estaba en el editor
 });
+
+test('al cambiar de nivel durante la celebración, no aparece el resultado', async ({ page }) => {
+  await page.goto(`#${await encodeLevel(formatLevel(solved))}`);
+  await page.waitForTimeout(900); // se gana a los 0,6 s y el resultado sale 1,1 s después
+  await expect(page.locator('#win')).toBeHidden();
+  await page.locator('#edit').click();
+  await page.locator('#grid .lvl').first().click();
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#win')).toBeHidden();
+  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+});
