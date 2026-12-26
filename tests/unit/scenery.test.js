@@ -1,13 +1,24 @@
 import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
-import { bounds, distanceToEdge, isInside, rect } from '../../src/game/geometry.js';
+import { bounds, isInside, rect } from '../../src/game/geometry.js';
 import { LEVELS } from '../../src/game/levels.js';
-import { layoutScenery, seedFrom } from '../../src/ui/scenery-layout.js';
+import { distanceToEdge, layoutScenery, seedFrom } from '../../src/scenery/layout.js';
 
 const around = (limits, margin) => {
   const { x, y, w, h } = bounds(limits);
   return { x: x - margin, y: y - margin, w: w + margin * 2, h: h + margin * 2 };
 };
+
+test('el entorno está separado del juego: solo lo importa main.js', async () => {
+  const src = new URL('../../src/', import.meta.url);
+  const files = (await readdir(src, { recursive: true })).map((file) => file.replaceAll('\\', '/'));
+  const users = [];
+  for (const file of files.filter((name) => name.endsWith('.js') && !name.startsWith('scenery/'))) {
+    if (/from '[^']*scenery\//.test(await readFile(new URL(file, src), 'utf8'))) users.push(file);
+  }
+  assert.deepEqual(users, ['main.js']);
+});
 
 test('distanceToEdge mide al lado más cercano', () => {
   const square = rect(0, 0, 100, 100);

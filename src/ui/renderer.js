@@ -230,13 +230,13 @@ function fitView(canvas, level, frame) {
  * @param colors uno de los THEMES
  * @param effects animaciones de la partida; no hacen falta para un dibujo fijo
  * @param frame elemento en cuyo hueco se encaja el nivel, si el lienzo es más grande
- * @param scenery entorno del nivel; sin él, el fondo queda liso
+ * @param drawBackground recibe el contexto y la transformación; sin él, el fondo queda liso
  */
 export function drawGame(
   canvas,
   game,
   colors,
-  { effects = null, scenery = null, frame = canvas } = {},
+  { effects = null, drawBackground = null, frame = canvas } = {},
 ) {
   const ctx = canvas.getContext('2d');
   const { level, car, fallenCones, flash } = game;
@@ -245,7 +245,7 @@ export function drawGame(
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  if (scenery) ctx.drawImage(scenery.paint(level, canvas.width, canvas.height, view, colors), 0, 0);
+  drawBackground?.(ctx, view);
   ctx.setTransform(...view);
   ctx.fillStyle = colors.floor;
   fillPolygon(ctx, level.limites);

@@ -1,8 +1,9 @@
 /* Dibuja el entorno del nivel: acera, casas, jardines, caminos y farolas. Se pinta una sola vez en un lienzo aparte
    y se reutiliza hasta que cambia el nivel, el tamaño o el tema. */
+import { LIGHT, tracePolygon } from '../ui/drawing.js';
 import { paintLight } from './lamplight.js';
-import { LIGHT, tracePolygon } from './drawing.js';
-import { BED_RADIUS, LAMP_RADIUS, PATH_WIDTH, layoutScenery, seedFrom } from './scenery-layout.js';
+import { BED_RADIUS, LAMP_RADIUS, PATH_WIDTH, layoutScenery, seedFrom } from './layout.js';
+import { SCENERY_COLORS } from './palette.js';
 
 const PAVEMENT = 9;
 const HEIGHT = { house: 26, tree: 16, bush: 5 };
@@ -94,19 +95,24 @@ export class Scenery {
   #canvas = document.createElement('canvas');
   #key = null;
 
-  /** Lienzo con el entorno, del mismo tamaño que el del juego. */
-  paint(level, width, height, view, colors) {
-    const key = [level, width, height, colors, ...view];
+  /**
+   * Pinta el entorno de un nivel en todo el lienzo.
+   * @param view transformación del nivel a píxeles
+   * @param theme "dark" o "light"
+   */
+  draw(target, level, view, theme) {
+    const { width, height } = target.canvas;
+    const key = [level, width, height, theme, ...view];
     if (!this.#key?.every((value, i) => value === key[i])) {
       this.#key = key;
       this.#canvas.width = width;
       this.#canvas.height = height;
-      this.#draw(level, width, height, view, colors);
+      this.#paint(level, width, height, view, SCENERY_COLORS[theme]);
     }
-    return this.#canvas;
+    target.drawImage(this.#canvas, 0, 0);
   }
 
-  #draw(level, width, height, view, colors) {
+  #paint(level, width, height, view, colors) {
     const ctx = this.#canvas.getContext('2d');
     const [scale, , , , left, top] = view;
     const area = { x: -left / scale, y: -top / scale, w: width / scale, h: height / scale };

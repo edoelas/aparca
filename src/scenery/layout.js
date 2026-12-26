@@ -1,6 +1,6 @@
 /* Reparte la decoración alrededor de un nivel. Cada celda se decide por separado a partir de una
    semilla: el mismo nivel tiene siempre el mismo entorno, aunque cambie el tamaño de la pantalla. */
-import { bounds, distanceToEdge, isInside } from '../game/geometry.js';
+import { bounds, clamp, isInside } from '../game/geometry.js';
 
 // Escala: un coche mide 80 y equivale a unos 4 metros, así que un metro son 20 unidades
 const HOUSE_CELL = 400; // parcela; los caminos van por sus bordes
@@ -20,6 +20,17 @@ const LAMP_GAP = 24;
 const PLANT_CELL = 130;
 const PLANT_CHANCE = 0.4;
 const PLANT_GAP = 14;
+
+/** Distancia de un punto al borde de un polígono, esté dentro o fuera. */
+export function distanceToEdge([x, y], polygon) {
+  const distances = polygon.map(([ax, ay], i) => {
+    const [bx, by] = polygon[(i + 1) % polygon.length];
+    const [dx, dy] = [bx - ax, by - ay];
+    const along = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    return Math.hypot(x - ax - dx * along, y - ay - dy * along);
+  });
+  return Math.min(...distances);
+}
 
 export function seedFrom(text) {
   let seed = 2166136261;

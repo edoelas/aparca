@@ -27,6 +27,7 @@ Abrir `index.html` con doble clic no funciona, porque el navegador no carga mód
 | `src/levels/` | Un archivo JSON por cada nivel incluido |
 | `src/editor/` | Lógica del editor de niveles. Sin DOM |
 | `src/ui/` | Dibujo, mandos, paneles, idioma, tema y almacenamiento |
+| `src/scenery/` | Decoración que rodea el circuito: reparto, dibujo, luces y colores. No afecta al juego |
 | `src/i18n/` | Textos de cada idioma |
 | `tests/unit/`, `tests/e2e/` | Tests de la lógica y del juego en el navegador |
 

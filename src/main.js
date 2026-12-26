@@ -4,6 +4,7 @@ import { decodeLevel, isLevelCode } from './game/level-link.js';
 import { LEVELS } from './game/levels.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
+import { Scenery } from './scenery/scenery.js';
 import {
   centerControls, initControls, input, releaseControls, renderControls, updateControls,
 } from './ui/controls.js';
@@ -15,10 +16,9 @@ import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
 import { startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
-import { Scenery } from './ui/scenery.js';
 import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
 import { library, storage } from './ui/storage.js';
-import { initTheme, themeColors } from './ui/theme.js';
+import { initTheme, themeColors, themeName } from './ui/theme.js';
 
 const STEP = 1 / 120; // la física avanza a pasos fijos, sea cual sea la pantalla
 const MAX_FRAME = 0.05;
@@ -184,7 +184,11 @@ function startLoop() {
     }
     renderHud();
     renderControls();
-    drawGame($('c'), game, themeColors(), { effects, scenery, frame: $('c').parentElement });
+    drawGame($('c'), game, themeColors(), {
+      effects,
+      frame: $('c').parentElement,
+      drawBackground: (ctx, view) => scenery.draw(ctx, game.level, view, themeName()),
+    });
     requestAnimationFrame(frame);
   });
 }

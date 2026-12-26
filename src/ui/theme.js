@@ -4,6 +4,9 @@ import { storage } from './storage.js';
 
 let current = 'dark';
 
+/** Nombre del tema activo: "dark" o "light". */
+export const themeName = () => current;
+
 /** Colores del lienzo para el tema activo. */
 export const themeColors = () => THEMES[current];
 

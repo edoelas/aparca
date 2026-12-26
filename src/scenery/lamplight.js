@@ -1,7 +1,7 @@
 /* Iluminación nocturna del entorno. Se prepara un mapa de luz (la luz ambiente más la de cada farola,
    sin lo que tapan casas y árboles) y se multiplica por el dibujo: así cada superficie se aclara con
    su propio color. */
-import { tracePolygon } from './drawing.js';
+import { tracePolygon } from '../ui/drawing.js';
 
 const REACH = 230;
 const BRIGHTNESS = 0.62;

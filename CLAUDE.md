@@ -25,6 +25,8 @@ en `README.md`.
 
 - `src/game` y `src/editor` no tocan el DOM ni importan de `src/ui`. La lógica nueva va ahí, para poder
   probarla en Node.
+- El entorno decorativo va entero en `src/scenery`, con sus colores y constantes. Solo lo importa
+  `src/main.js`, que se lo pasa al dibujo como `drawBackground`: el juego tiene que funcionar igual sin él.
 - No añadas dependencias al juego. Las de desarrollo, solo si hay un motivo claro.
 - Comentarios y textos en español; nombres de variables y funciones en inglés.
 - Todo texto visible sale de `src/i18n/`, y cada clave nueva va en los tres idiomas (`es`, `en`, `ca`).
