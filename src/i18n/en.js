@@ -71,4 +71,5 @@ export default {
   warnStart: 'Your car starts in a crash: move it away.',
   warnGoal: 'The spot is taken: parking may be impossible.',
   warnSolved: 'The car already starts parked.',
+  backToEditor: 'Back to editor',
 };

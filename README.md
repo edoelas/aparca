@@ -37,3 +37,11 @@ los enlaces ya compartidos y en los récords de los jugadores.
 ## Despliegue
 
 Cada push a `main` ejecuta los tests y, si pasan, publica `index.html`, `src/` y `styles/`.
+
+## Editor de niveles
+
+En **Niveles → Crear nivel**. Los botones añaden un coche, un cono o una pared; al tocar un elemento se
+selecciona, y se arrastra para moverlo. Los tiradores amarillos lo giran o cambian su tamaño.
+
+Con teclado: flechas para mover, <kbd>R</kbd> para girar, <kbd>Supr</kbd> para borrar,
+<kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacer y <kbd>Ctrl</kbd>+<kbd>Y</kbd> para rehacer.

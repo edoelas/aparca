@@ -71,4 +71,5 @@ export default {
   warnStart: 'El teu cotxe comença xocant: separa\'l.',
   warnGoal: 'La plaça està ocupada: potser no s\'hi pot aparcar.',
   warnSolved: 'El cotxe ja comença aparcat.',
+  backToEditor: 'Torna a l\'editor',
 };

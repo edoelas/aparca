@@ -181,3 +181,21 @@ test('avisa mientras se edita si la salida queda bloqueada', async ({ page }) =>
   await expect(page.locator('#creator')).toBeVisible();
   await expect(page.locator('#err')).not.toBeEmpty();
 });
+
+test('tras probar un borrador se vuelve al editor', async ({ page }) => {
+  await page.goto('');
+  await page.evaluate((text) => localStorage.setItem('borrador', text), formatLevel(solved));
+  await page.reload();
+  await openCreator(page);
+  await page.locator('#apply').click();
+  await expect(page.locator('#edit')).toHaveText('Volver al editor');
+  await expect(page.locator('#next')).toHaveText('Volver al editor');
+  await page.locator('#next').click();
+  await expect(page.locator('#creator')).toBeVisible();
+  await expect(page.locator('#win')).toBeHidden();
+
+  // Al elegir un nivel incluido, el botón vuelve a llevar a la lista
+  await page.locator('#close').click();
+  await page.locator('.lvl').first().click();
+  await expect(page.locator('#edit')).toHaveText('Niveles');
+});

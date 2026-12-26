@@ -23,6 +23,7 @@ const MAX_FRAME = 0.05;
 let game;
 let levelIndex = 0;
 let isCustom = false;
+let isDraft = false; // nivel propio que se está probando desde el editor
 
 /* ---------- Partida ---------- */
 
@@ -32,15 +33,24 @@ function play(level) {
   hideResult();
 }
 
+/** Mientras se prueba un borrador, el botón de niveles lleva de vuelta al editor. */
+function setDraftMode(active) {
+  isDraft = active;
+  $('edit').dataset.t = active ? 'backToEditor' : 'levels';
+  $('edit').textContent = t($('edit').dataset.t);
+}
+
 function playBuiltin(index) {
   levelIndex = index;
   isCustom = false;
+  setDraftMode(false);
   play(LEVELS[index]);
   closePanels();
 }
 
-function playCustom(level) {
+function playCustom(level, fromEditor = false) {
   isCustom = true;
+  setDraftMode(fromEditor);
   play(level);
   closePanels();
 }
@@ -52,13 +62,13 @@ function finish() {
   if (!isCustom) storage.recordTime(game.level.nombre, score.total);
   centerControls();
   const isLast = levelIndex === LEVELS.length - 1;
-  const nextLabel = isCustom ? 'levels' : isLast ? 'toStart' : 'next';
-  showResult(score, game.level.tiempos, t(nextLabel));
+  const nextBuiltin = isLast ? 'toStart' : 'next';
+  showResult(score, game.level.tiempos, t(isCustom ? $('edit').dataset.t : nextBuiltin));
 }
 
 /* ---------- Paneles ---------- */
 
-const creator = initCreator({ onPlay: playCustom, onClose: showLevels });
+const creator = initCreator({ onPlay: (level) => playCustom(level, true), onClose: showLevels });
 const isPanelOpen = () => creator.isOpen() || isPickerOpen();
 
 function closePanels() {
@@ -84,6 +94,9 @@ function showCreator(error) {
   if (error) creator.openWithError(error);
   else creator.open();
 }
+
+/** Vuelve al lugar desde el que se eligió el nivel. */
+const goBack = () => (isDraft ? showCreator() : showLevels());
 
 /** Carga el nivel que venga en la dirección de la página, si lo hay. */
 async function playFromHash() {
@@ -139,9 +152,9 @@ function init() {
   initPicker({ onClose: closePanels, onCreate: () => showCreator() });
   initResult({
     onAgain: restart,
-    onNext: () => (isCustom ? showLevels() : playBuiltin((levelIndex + 1) % LEVELS.length)),
+    onNext: () => (isCustom ? goBack() : playBuiltin((levelIndex + 1) % LEVELS.length)),
   });
-  $('edit').onclick = showLevels;
+  $('edit').onclick = goBack;
   $('reset').onclick = () => {
     restart();
     closePanels();
