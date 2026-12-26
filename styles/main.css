@@ -10,6 +10,7 @@
   --dim: #a4abb8;
   --panel: #292d33;
   --soft-shadow: 0 1px 3px #0005, 0 5px 14px #0004;
+  --box-shadow: 0 1px 3px #0006, 0 6px 16px #0007;
 }
 :root[data-theme='light'] {
   --bg: #f3f0e9;
@@ -23,6 +24,7 @@
   --dim: #6d727c;
   --panel: #ebe7dd;
   --soft-shadow: 0 1px 2px #3b332018, 0 5px 14px #3b332026;
+  --box-shadow: 0 1px 3px #3b332030, 0 6px 16px #3b332040;
 }
 * {
   box-sizing: border-box;
@@ -500,6 +502,9 @@ button:disabled {
 #lists {
   flex: 1;
   min-width: 0;
+  /* Hueco para que no se recorten las sombras de las ciudades */
+  margin-inline: -12px;
+  padding-inline: 12px;
   overflow-y: auto;
   scrollbar-width: none; /* se desplaza igual, sin la barra */
   touch-action: pan-y;
@@ -511,8 +516,8 @@ button:disabled {
 }
 #cities {
   display: grid;
-  gap: 12px;
-  padding: 2px 2px 8px;
+  gap: 22px;
+  padding: 2px 2px 26px;
 }
 /* Una caja por ciudad: su fondo envuelve los niveles */
 .city {
@@ -520,6 +525,7 @@ button:disabled {
   overflow: hidden;
   border-radius: 20px;
   background: var(--panel);
+  box-shadow: var(--box-shadow);
 }
 /* Muy suave, y más aún detrás de los niveles, para que no distraiga */
 .backdrop {
