@@ -77,6 +77,10 @@ function initSlider(axis, vertical) {
 export function initControls({ isActive, onRestart }) {
   initSlider('steer', false);
   initSlider('speed', true);
+  // Portátiles con pantalla táctil: muestra los deslizadores en cuanto se toca
+  addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') document.documentElement.classList.add('touch');
+  });
   addEventListener('keydown', (e) => {
     if (!isActive()) return;
     const action = KEYS[e.key];

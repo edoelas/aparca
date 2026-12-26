@@ -36,15 +36,28 @@ test('se conduce con el teclado y se reinicia', async ({ page }) => {
   await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
 });
 
-test('se conduce arrastrando el deslizador', async ({ page }) => {
+test.describe('en un móvil', () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test('se conduce arrastrando el deslizador', async ({ page }) => {
+    await page.goto('');
+    const box = await page.locator('#speed').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, box.y);
+    await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
+    await page.mouse.up();
+    await expect(page.locator('#speed')).not.toHaveClass(/on/);
+  });
+});
+
+test('en un ordenador no se muestran los deslizadores hasta tocar la pantalla', async ({ page }) => {
   await page.goto('');
-  const box = await page.locator('#speed').boundingBox();
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2, box.y);
-  await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
-  await page.mouse.up();
-  await expect(page.locator('#speed')).not.toHaveClass(/on/);
+  await expect(page.locator('#speed')).toBeHidden();
+  await expect(page.locator('#keys')).toBeVisible();
+  await page.evaluate(() => dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch' })));
+  await expect(page.locator('#speed')).toBeVisible();
+  await expect(page.locator('#keys')).toBeHidden();
 });
 
 test('recuerda el idioma y el tema', async ({ page }) => {

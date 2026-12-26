@@ -107,4 +107,5 @@ export default {
   taller: 'Més llarg',
   conePenalty: 'Segons per con',
   crashPenalty: 'Segons per xoc',
+  keys: 'Condueix amb les fletxes o WASD. Reinicia amb R.',
 };

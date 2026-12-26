@@ -568,3 +568,22 @@ button:disabled {
 #creator .actions button {
   padding: 7px 10px;
 }
+
+/* ---------- Con ratón y teclado ---------- */
+#keys {
+  display: none;
+  padding: 8px 16px 12px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
+/* Sin pantalla táctil sobran los deslizadores. La clase "touch" los recupera si se toca la pantalla */
+@media (hover: hover) and (pointer: fine) {
+  :root:not(.touch) footer {
+    display: none;
+  }
+  :root:not(.touch) #keys {
+    display: block;
+  }
+}

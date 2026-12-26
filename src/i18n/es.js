@@ -107,4 +107,5 @@ export default {
   taller: 'Más largo',
   conePenalty: 'Segundos por cono',
   crashPenalty: 'Segundos por choque',
+  keys: 'Conduce con las flechas o WASD. Reinicia con R.',
 };
