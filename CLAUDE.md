@@ -6,9 +6,10 @@ en `README.md`.
 ## Comandos
 
 - `npm start`: servidor local en http://localhost:8000 (con doble clic en `index.html` no funciona)
-- `npm run test:unit`: tests de lógica, menos de un segundo
+- `npm run test:unit`: tests de lógica, unos segundos (conducen todos los niveles)
 - `npm run test:e2e`: tests en el Chrome instalado, unos 10 segundos
 - `npm test`: todos
+- `npm run solve`: busca cómo superar los niveles nuevos o cambiados y guarda la solución para los tests
 
 ## Forma de trabajar
 
@@ -41,4 +42,4 @@ en `README.md`.
 - **Claves de `localStorage`** (`mejor:<nivel>`, `borrador`, `idioma`, `tema`): guardan los récords.
   Renombrar un nivel incluido borra su récord.
 - **La física** (`src/game/simulation.js`): cualquier ajuste cambia la dificultad y los tiempos de las
-  medallas de todos los niveles.
+  medallas de todos los niveles. Si cambia, hay que repetir `npm run solve -- --all`.

@@ -9,6 +9,10 @@ import es from '../../src/i18n/es.js';
 
 const root = new URL('../../', import.meta.url);
 
+test('los nombres de los niveles siguen el orden del juego', () => {
+  assert.deepEqual(es.levelNames, LEVELS.map((level) => level.nombre));
+});
+
 for (const [code, texts] of Object.entries({ ca, en, es })) {
   test(`"${code}" tiene todos los textos`, () => {
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(es).sort());

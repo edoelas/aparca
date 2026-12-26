@@ -41,7 +41,9 @@ los enlaces ya compartidos y en los récords de los jugadores.
 2. Guarda el archivo en `src/levels/`.
 3. Impórtalo en `src/game/levels.js` y ponlo en la lista, en el orden en que se debe jugar.
 4. Añade su nombre a `levelNames`, en la misma posición, en los tres idiomas de `src/i18n/`.
-5. Pasa `npm test`: comprueba que el nivel es válido, que se puede empezar y que la plaza está libre.
+5. Ejecuta `npm run solve`: busca cómo superar el nivel sin choques, guarda la solución y propone los
+   tiempos de las medallas.
+6. Pasa `npm test`: comprueba que el nivel es válido, que se puede empezar y que la plaza está libre.
 
 ## Despliegue
 

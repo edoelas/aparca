@@ -1,0 +1,25 @@
+{
+  "nombre": "Media vuelta",
+  "penalizacion": 5,
+  "choque": 3,
+  "limites": [
+    [0,0],
+    [400,0],
+    [400,130],
+    [243,130],
+    [243,520],
+    [157,520],
+    [157,130],
+    [0,130]
+  ],
+  "paredes": [],
+  "coches": [],
+  "conos": [
+    [15,15],
+    [385,15]
+  ],
+  "tiempos": {"oro":25,"plata":38,"bronce":58},
+  "inicio": {"x":200,"y":300,"dir":0},
+  "meta": {"x":200,"y":455,"dir":180,"ancho":60,"largo":108,"unSentido":true},
+  "lineas": []
+}

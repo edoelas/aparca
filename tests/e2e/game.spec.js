@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { formatLevel, normalizeLevel } from '../../src/game/level.js';
 import { encodeLevel } from '../../src/game/level-link.js';
+import { LEVELS } from '../../src/game/levels.js';
 import { rect } from '../../src/game/geometry.js';
 
 let errors;
@@ -58,7 +59,7 @@ test('recuerda el idioma y el tema', async ({ page }) => {
 test('se elige otro nivel de la lista', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
-  await expect(page.locator('.lvl')).toHaveCount(5);
+  await expect(page.locator('.lvl')).toHaveCount(LEVELS.length);
   await page.locator('.lvl').nth(2).click();
   await expect(page.locator('#levels')).toBeHidden();
   await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);

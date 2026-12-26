@@ -1,0 +1,26 @@
+{
+  "nombre": "Marcha atrás al garaje",
+  "penalizacion": 5,
+  "choque": 3,
+  "limites": [
+    [0,0],
+    [300,0],
+    [300,400],
+    [0,400]
+  ],
+  "paredes": [
+    [[0,0],[105,0],[105,125],[0,125]],
+    [[171,0],[300,0],[300,125],[171,125]]
+  ],
+  "coches": [
+    {"x":255,"y":350,"dir":90}
+  ],
+  "conos": [
+    [25,150],
+    [275,150]
+  ],
+  "tiempos": {"oro":17,"plata":26,"bronce":40},
+  "inicio": {"x":60,"y":330,"dir":0},
+  "meta": {"x":138,"y":62,"dir":180,"ancho":58,"largo":108,"unSentido":true},
+  "lineas": []
+}

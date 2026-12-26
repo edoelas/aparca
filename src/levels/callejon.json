@@ -1,0 +1,24 @@
+{
+  "nombre": "El callejón",
+  "penalizacion": 5,
+  "choque": 3,
+  "limites": [
+    [0,0],
+    [420,0],
+    [420,120],
+    [120,120],
+    [120,500],
+    [0,500]
+  ],
+  "paredes": [],
+  "coches": [],
+  "conos": [
+    [20,20],
+    [230,20],
+    [230,100]
+  ],
+  "tiempos": {"oro":15,"plata":23,"bronce":35},
+  "inicio": {"x":60,"y":440,"dir":0},
+  "meta": {"x":355,"y":60,"dir":90,"ancho":60,"largo":104},
+  "lineas": []
+}

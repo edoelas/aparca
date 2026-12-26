@@ -1,0 +1,25 @@
+{
+  "nombre": "Encajonado",
+  "penalizacion": 5,
+  "choque": 3,
+  "limites": [
+    [0,0],
+    [260,0],
+    [260,420],
+    [0,420]
+  ],
+  "paredes": [],
+  "coches": [
+    {"x":226,"y":96,"dir":0},
+    {"x":226,"y":304,"dir":0},
+    {"x":34,"y":240,"dir":180},
+    {"x":34,"y":350,"dir":180}
+  ],
+  "conos": [
+    [130,18]
+  ],
+  "tiempos": {"oro":19,"plata":29,"bronce":44},
+  "inicio": {"x":226,"y":200,"dir":0},
+  "meta": {"x":34,"y":110,"dir":0,"ancho":54,"largo":116},
+  "lineas": []
+}
