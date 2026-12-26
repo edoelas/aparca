@@ -1,6 +1,6 @@
 /* Edificios vistos desde arriba, con la luz arriba a la izquierda. */
 import { tracePolygon } from '../../ui/drawing.js';
-import { boxOutline, fillBox, fillCircle, fillPolygon, pickFrom, variation } from '../shapes.js';
+import { boxOutline, circleOutline, fillBox, fillCircle, fillPolygon, pickFrom, variation } from '../shapes.js';
 
 const TILE = 14;
 const CHIMNEY = 16;
@@ -24,6 +24,12 @@ function drawGableRoof(ctx, { x, y, w, h }, [light, dark], lines, spacing = TILE
 }
 
 const blockCut = ({ w, h }) => Math.min(58, Math.min(w, h) * 0.22);
+const patioOf = ({ x, y, w, h }) => ({ x, y, w: w * COURTYARD, h: h * COURTYARD });
+const patioOutline = (block) => boxOutline(patioOf(block), blockCut(patioOf(block)));
+
+const chimneyOf = ({ x, y, w, h }) => ({ x: x - w * 0.27, y: y - h * 0.27, w: CHIMNEY, h: CHIMNEY });
+const domeOf = ({ x, y, w, h }) => ({ x: x + w * 0.22, y, radius: h * 0.42 });
+const belfryOf = ({ x, y, w, h }) => ({ x: x - w / 2 + 24, y: y - h / 2 + 20, w: 40, h: 40 });
 
 /** Planta en cruz: la nave a lo largo y el crucero hacia un extremo. */
 function crossOutline({ x, y, w, h }) {
@@ -52,18 +58,16 @@ export const BUILDINGS = {
   /** Casa de tejas con chimenea */
   house: {
     height: 26,
-    light: 'body',
+    extras: (piece) => [{ outline: boxOutline(chimneyOf(piece)), height: 35 }],
     draw(ctx, piece, colors) {
-      const { x, y, w, h, color } = piece;
-      drawGableRoof(ctx, piece, pickFrom(colors.roofs, color), colors.tiles);
-      const [cx, cy] = w > h ? [x - w * 0.27, y - h * 0.27] : [x - w * 0.27, y - h * 0.27];
-      fillBox(ctx, cx, cy, CHIMNEY, CHIMNEY, colors.chimney);
+      drawGableRoof(ctx, piece, pickFrom(colors.roofs, piece.color), colors.tiles);
+      const { x, y, w, h } = chimneyOf(piece);
+      fillBox(ctx, x, y, w, h, colors.chimney);
     },
   },
   /** Barraca valenciana: paja muy inclinada, fachada blanca y una cruz en la punta */
   barraca: {
     height: 22,
-    light: 'body',
     draw(ctx, { x, y, w, h }, colors) {
       fillBox(ctx, x, y, w, h, colors.white);
       drawGableRoof(ctx, { x, y: y - 6, w: w - 4, h: h - 16 }, colors.straw, colors.tiles, 6);
@@ -75,12 +79,14 @@ export const BUILDINGS = {
   /** Iglesia con cúpula de teja azul vidriada */
   church: {
     height: 30,
-    light: 'body',
+    extras: (piece) => [
+      { outline: circleOutline(domeOf(piece), 28), height: 46 },
+      { outline: boxOutline(belfryOf(piece)), height: 56 },
+    ],
     draw(ctx, piece, colors) {
-      const { x, y, w, h } = piece;
+      const { x: cx, y, radius } = domeOf(piece);
       drawGableRoof(ctx, piece, colors.roofs[0], colors.tiles);
       const [dark, light] = colors.dome;
-      const [cx, radius] = [x + w * 0.22, h * 0.42];
       fillCircle(ctx, cx, y, radius + 6, colors.white);
       fillCircle(ctx, cx, y, radius, dark);
       fillCircle(ctx, cx - radius * 0.2, y - radius * 0.25, radius * 0.62, light);
@@ -95,15 +101,14 @@ export const BUILDINGS = {
       ctx.stroke();
       fillCircle(ctx, cx, y, 7, colors.white);
       // Campanario
-      const [tx, size] = [x - w / 2 + 24, 40];
-      fillBox(ctx, tx, y - h / 2 + 20, size, size, colors.white);
-      fillBox(ctx, tx, y - h / 2 + 20, size - 12, size - 12, dark);
+      const belfry = belfryOf(piece);
+      fillBox(ctx, belfry.x, belfry.y, belfry.w, belfry.h, colors.white);
+      fillBox(ctx, belfry.x, belfry.y, belfry.w - 12, belfry.h - 12, dark);
     },
   },
   /** L'Hemisfèric: un ojo blanco de costillas con la esfera en el centro */
   hemisferic: {
     height: 18,
-    light: 'body',
     outline: eyeOutline,
     draw(ctx, piece, colors) {
       const { x, y, w, h } = piece;
@@ -124,17 +129,18 @@ export const BUILDINGS = {
   /** Manzana del Eixample: esquinas en chaflán, casas entre medianeras y patio interior */
   block: {
     height: 34,
-    light: 'body',
     outline: (piece) => boxOutline(piece, blockCut(piece)),
+    hole: patioOutline,
     draw(ctx, piece, colors) {
       const { x, y, w, h, color } = piece;
       const outline = boxOutline(piece, blockCut(piece));
-      const patio = { x, y, w: w * COURTYARD, h: h * COURTYARD };
+      const patio = patioOf(piece);
       const [left, top] = [x - w / 2, y - h / 2];
       const depth = [(w - patio.w) / 2, (h - patio.h) / 2];
       ctx.save();
       tracePolygon(ctx, outline);
       ctx.clip();
+      fillPolygon(ctx, outline, pickFrom(colors.terraces, color)); // asoma en las esquinas del patio
       let n = 0;
       /** Azotea de un edificio, con su medianera y una claraboya o un depósito. */
       const roof = (rx, ry, rw, rh) => {
@@ -166,16 +172,7 @@ export const BUILDINGS = {
       tracePolygon(ctx, outline);
       ctx.stroke();
 
-      // Patio, con la sombra de las casas de arriba y de la izquierda
-      const cut = blockCut(patio);
-      fillPolygon(ctx, boxOutline(patio, cut), colors.lawn);
-      ctx.save();
-      tracePolygon(ctx, boxOutline(patio, cut));
-      ctx.clip();
-      ctx.fillStyle = colors.shadow;
-      ctx.fillRect(x - patio.w / 2, y - patio.h / 2, patio.w, 20);
-      ctx.fillRect(x - patio.w / 2, y - patio.h / 2, 13, patio.h);
-      ctx.restore();
+      fillPolygon(ctx, patioOutline(piece), colors.lawn);
       for (let i = 0; i < 3; i++) {
         const [dark, light] = pickFrom(colors.leaves, variation(color, i));
         const cx = x + (i - 0.9) * patio.w * 0.24;
@@ -188,7 +185,6 @@ export const BUILDINGS = {
   /** Cuerpo de la Sagrada Família; sus torres son piezas aparte */
   basilica: {
     height: 30,
-    light: 'body',
     outline: crossOutline,
     draw(ctx, piece, colors) {
       const { x, y, w, h } = piece;

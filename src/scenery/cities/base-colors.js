@@ -2,7 +2,7 @@
    En el tema oscuro están a plena luz: "night" los oscurece, y las farolas los descubren. */
 export const BASE_COLORS = {
   dark: {
-    shadow: '#505048',
+    shadow: 'rgba(0,0,0,0.26)', // la de la luna
     pavement: '#a19e8d',
     curbShine: '#d6d2c0',
     chimney: '#67645a',
@@ -17,7 +17,7 @@ export const BASE_COLORS = {
     night: { ambient: 'rgb(92,102,128)', lamp: '240,236,222', bulb: '#fffaf0', post: '#3a3f47' },
   },
   light: {
-    shadow: '#dddacd',
+    shadow: 'rgba(59,64,88,0.15)',
     pavement: '#dcd8ce',
     curbShine: '#f5f2ea',
     chimney: '#cfc8ba',

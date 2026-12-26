@@ -7,7 +7,8 @@ import { LEVELS } from '../../src/game/levels.js';
 import { BASE_COLORS } from '../../src/scenery/cities/base-colors.js';
 import { CITY_LOOKS } from '../../src/scenery/cities/index.js';
 import { distanceToEdge, layoutScenery, seedFrom, showcaseLimits } from '../../src/scenery/layout.js';
-import { PIECES } from '../../src/scenery/pieces/index.js';
+import { PIECES, volumesOf } from '../../src/scenery/pieces/index.js';
+import { lampLight, shadowOf, sunLight } from '../../src/scenery/shadows.js';
 
 const around = (limits, margin) => {
   const { x, y, w, h } = bounds(limits);
@@ -126,10 +127,46 @@ test('el mismo nivel conserva su entorno al agrandar la pantalla', () => {
   for (const city of Object.values(CITY_LOOKS)) {
     const small = layoutScenery(limits, around(limits, 200), 7, city);
     const large = layoutScenery(limits, around(limits, 1500), 7, city);
-    const buildings = ({ pieces }) => pieces.filter(({ kind }) => PIECES[kind].light === 'body');
+    const buildings = ({ pieces }) => pieces.filter(({ kind }) => ['house', 'barraca', 'block'].includes(kind));
     const places = new Set(buildings(large).map(({ kind, x, y }) => `${kind} ${x} ${y}`));
     assert.ok(buildings(small).every(({ kind, x, y }) => places.has(`${kind} ${x} ${y}`)));
     assert.ok(large.pieces.length > small.pieces.length);
     assert.notDeepEqual(layoutScenery(limits, around(limits, 200), 8, city), small);
+  }
+});
+
+/** Hasta dónde llega hacia la derecha la sombra de un volumen. */
+const reachOf = (volume, light, floor) => Math.max(...shadowOf(volume, light, floor).top[0].map(([x]) => x));
+const boxOfHeight = (height) => ({ outline: rect(100, 0, 20, 20), height });
+
+test('con el sol, la sombra mide según la altura y es más corta sobre un tejado', () => {
+  const sun = sunLight({ x: 1, y: 0 });
+  assert.equal(reachOf(boxOfHeight(10), sun), 130);
+  assert.equal(reachOf(boxOfHeight(30), sun), 150);
+  assert.equal(reachOf(boxOfHeight(30), sun, 20), 130);
+});
+
+test('con una farola, las sombras se alejan de ella y crecen con la altura', () => {
+  const lamp = lampLight({ x: 0, y: 10 }, 24);
+  assert.equal(reachOf(boxOfHeight(12), lamp), 240); // a media altura, el doble de lejos
+  assert.ok(reachOf(boxOfHeight(18), lamp) > 240);
+  assert.ok(reachOf(boxOfHeight(12), lamp, 6) < 240);
+  assert.ok(reachOf(boxOfHeight(40), lamp) > 700); // más alto que la farola: tapa toda la luz
+  assert.deepEqual([10, 40].map(lamp.reaches), [true, false]);
+});
+
+test('un patio también recibe la sombra de sus paredes', () => {
+  const { sides, top } = shadowOf({ ...boxOfHeight(10), hole: rect(105, 5, 10, 10) }, sunLight({ x: 1, y: 0 }));
+  assert.equal(sides.length, 8);
+  assert.equal(top.length, 2);
+});
+
+test('lo que tiene altura da sombra, y lo demás no', () => {
+  for (const { name, pieces } of layouts) {
+    for (const piece of pieces) {
+      const volumes = volumesOf(piece);
+      assert.equal(volumes.length > 0, Boolean(PIECES[piece.kind].height), `${piece.kind} en ${name}`);
+      for (const { outline, height } of volumes) assert.ok(height > 0 && outline.flat().every(Number.isFinite));
+    }
   }
 });

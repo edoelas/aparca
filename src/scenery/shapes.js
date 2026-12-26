@@ -26,6 +26,21 @@ export function fillPolygon(ctx, polygon, fill) {
   ctx.fill();
 }
 
+/** Contorno de un círculo, por puntos. */
+export const circleOutline = ({ x, y, radius }, steps = 20) =>
+  Array.from({ length: steps }, (_, i) => {
+    const angle = (i / steps) * Math.PI * 2;
+    return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius];
+  });
+
+/** Contorno de una planta de hojas alargadas: "reach" y "gap", del radio, son la punta y el hueco. */
+export const starOutline = ({ x, y, radius, color }, leaves, reach, gap) =>
+  Array.from({ length: leaves * 2 }, (_, i) => {
+    const angle = (i / (leaves * 2) + color) * Math.PI * 2;
+    const distance = radius * (i % 2 ? gap : reach);
+    return [x + Math.cos(angle) * distance, y + Math.sin(angle) * distance];
+  });
+
 /** Rectángulo por su centro, con las esquinas cortadas "cut" unidades; 0 las deja rectas. */
 export function boxOutline({ x, y, w, h }, cut = 0) {
   const [left, top, right, bottom] = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];

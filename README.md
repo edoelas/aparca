@@ -27,7 +27,7 @@ Abrir `index.html` con doble clic no funciona, porque el navegador no carga mód
 | `src/levels/` | Un archivo JSON por cada nivel incluido |
 | `src/editor/` | Lógica del editor de niveles. Sin DOM |
 | `src/ui/` | Dibujo, mandos, paneles, idioma, tema y almacenamiento |
-| `src/scenery/` | Decoración que rodea el circuito. No afecta al juego. `cities/` tiene el aspecto de cada ciudad y `pieces/`, los dibujos que comparten |
+| `src/scenery/` | Decoración que rodea el circuito. No afecta al juego. `cities/` tiene el aspecto de cada ciudad `pieces/`, los dibujos que comparten, y `shadows.js`, el motor de sombras |
 | `src/i18n/` | Textos de cada idioma |
 | `tests/unit/`, `tests/e2e/` | Tests de la lógica y del juego en el navegador |
 

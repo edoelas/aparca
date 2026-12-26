@@ -1,5 +1,5 @@
 /* Dibujo de cada especie, vista desde arriba y con la luz arriba a la izquierda. */
-import { fillCircle, pickFrom } from '../shapes.js';
+import { fillCircle, pickFrom, starOutline } from '../shapes.js';
 
 const TURN = Math.PI * 2;
 
@@ -38,7 +38,6 @@ const leavesOf = ({ color }, colors) => pickFrom(colors.leaves, color);
 export const PLANTS = {
   tree: {
     height: 16,
-    light: 'crown',
     draw: (ctx, plant, colors) => drawCrown(ctx, plant, leavesOf(plant, colors)),
   },
   /** Naranjo, con la fruta entre las hojas */
@@ -52,7 +51,7 @@ export const PLANTS = {
   },
   palm: {
     height: 22,
-    spread: 0.5,
+    outline: (plant) => starOutline(plant, 11, 1.1, 0.42),
     draw(ctx, plant, colors) {
       const [dark, light] = leavesOf(plant, colors);
       const { x, y, radius } = plant;
@@ -73,7 +72,7 @@ export const PLANTS = {
   /** Hojas finas, como una yuca */
   spiky: {
     height: 5,
-    spread: 0.55,
+    outline: (plant) => starOutline(plant, 15, 1.15, 0.4),
     draw(ctx, plant, colors) {
       const [dark, light] = leavesOf(plant, colors);
       around(ctx, plant, 15, (i) => leaf(ctx, plant.radius * 1.15, plant.radius * 0.11, i % 2 ? dark : light));
@@ -82,7 +81,7 @@ export const PLANTS = {
   /** Hojas anchas, como una hosta */
   leafy: {
     height: 5,
-    spread: 0.55,
+    outline: (plant) => starOutline(plant, 8, 1.1, 0.7),
     draw(ctx, plant, colors) {
       const [dark, light] = leavesOf(plant, colors);
       around(ctx, plant, 8, () => leaf(ctx, plant.radius * 1.1, plant.radius * 0.42, dark));

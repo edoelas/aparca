@@ -29,6 +29,8 @@ en `README.md`.
   `src/main.js`, que se lo pasa al dibujo como `drawBackground` y a la lista de niveles como `drawCity`: el juego tiene que funcionar igual sin él.
 - Lo propio de una ciudad va en `src/scenery/cities`; el reparto (`layout.js`) y los dibujos (`pieces`) son
   comunes y no deben mencionar ninguna.
+- Las sombras del entorno salen de `src/scenery/shadows.js`, a partir de la altura y el contorno de cada
+  pieza: no las pintes a mano en los dibujos. Las del circuito son aparte, en `src/ui/renderer.js`.
 - No añadas dependencias al juego. Las de desarrollo, solo si hay un motivo claro.
 - Comentarios y textos en español; nombres de variables y funciones en inglés.
 - Todo texto visible sale de `src/i18n/`, y cada clave nueva va en los tres idiomas (`es`, `en`, `ca`).
