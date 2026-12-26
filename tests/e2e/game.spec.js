@@ -81,8 +81,10 @@ test('en un ordenador no se muestran los deslizadores hasta tocar la pantalla', 
 
 test('recuerda el idioma y el tema', async ({ page }) => {
   await page.goto('');
-  await page.locator('#lang').selectOption('ca');
-  await page.locator('#theme').click();
+  await page.locator('#openOptions').click();
+  await page.getByRole('button', { name: 'Català' }).click();
+  await page.locator('#optTheme [data-value=light]').click();
+  await page.locator('#closeOptions').click();
   await page.reload();
   await expect(page).toHaveTitle('Aparca el cotxe');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -328,6 +330,44 @@ test('los niveles creados se guardan, se editan y se borran', async ({ page }) =
   await page.reload();
   await openCreator(page);
   await expect(page.locator('#fName')).toHaveValue(''); // se borró el que estaba en el editor
+});
+
+test('las opciones pausan la partida y se cierran con Escape o tocando fuera', async ({ page }) => {
+  await page.goto('');
+  await page.keyboard.down('ArrowUp');
+  await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
+  await page.locator('#openOptions').click();
+  await page.keyboard.up('ArrowUp');
+  const paused = await page.locator('#hud').textContent();
+  await page.waitForTimeout(300);
+  await expect(page.locator('#hud')).toHaveText(paused);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#options')).toBeHidden();
+  await page.locator('#openOptions').click();
+  await page.mouse.click(5, 300);
+  await expect(page.locator('#options')).toBeHidden();
+});
+
+test.describe('si el sistema pide menos movimiento', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+  test('no hay celebración hasta que se activan las animaciones', async ({ page }) => {
+    const url = `#${await encodeLevel(formatLevel(solved))}`;
+    await page.goto(url);
+    await expect(page.locator('#win')).toBeVisible({ timeout: 1400 });
+    await page.goto('about:blank');
+
+    await page.goto('');
+    await page.locator('#openOptions').click();
+    await expect(page.locator('#optMotion [data-value=off]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#optMotion [data-value=on]').click();
+    await page.reload(); // se recuerda
+    await page.goto(url);
+    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.motion)).toBe('on');
+    await page.waitForTimeout(900);
+    await expect(page.locator('#win')).toBeHidden(); // aún se ve la celebración
+    await expect(page.locator('#win')).toBeVisible();
+  });
 });
 
 test('al cambiar de nivel durante la celebración, no aparece el resultado', async ({ page }) => {

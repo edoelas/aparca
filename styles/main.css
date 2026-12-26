@@ -69,15 +69,6 @@ header {
     0 0 3px var(--bg),
     0 0 6px var(--bg);
 }
-select {
-  font: inherit;
-  color: var(--fg);
-  background: var(--btn);
-  border: 0;
-  border-radius: 10px;
-  box-shadow: 0 3px 0 var(--edge);
-  padding: 6px;
-}
 button {
   font: inherit;
   color: var(--fg);
@@ -113,7 +104,8 @@ footer,
   position: relative;
   z-index: 1;
 }
-#win {
+#win,
+#options {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -138,10 +130,8 @@ footer,
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    animation: none;
-  }
+:root[data-motion='off'] .card {
+  animation: none;
 }
 .medal {
   width: 88px;
@@ -401,24 +391,29 @@ button[aria-pressed='true'] {
   display: flex;
   gap: 8px;
 }
-/* Tres opciones unidas en un solo control */
-#vehicle {
+/* Varias opciones unidas en un solo control */
+.segmented {
   display: flex;
   border-radius: 10px;
   box-shadow: 0 3px 0 var(--edge);
 }
 #vehicle button {
   padding: 7px 9px;
+}
+.segmented button {
   border-radius: 0;
   box-shadow: none;
 }
-#vehicle button:active {
+#creator .segmented button:active,
+.segmented button:active {
   transform: none;
 }
-#vehicle button:first-child {
+#creator .segmented button:first-child,
+.segmented button:first-child {
   border-radius: 10px 0 0 10px;
 }
-#vehicle button:last-child {
+#creator .segmented button:last-child,
+.segmented button:last-child {
   border-radius: 0 10px 10px 0;
 }
 button:disabled {
@@ -525,6 +520,40 @@ button:disabled {
   border-radius: 50%;
   border: 2px solid var(--line);
   flex: none;
+}
+
+/* ---------- Opciones ---------- */
+#openOptions {
+  padding: 5px 9px;
+}
+#options .card {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+#options .card h2 {
+  font-size: 20px;
+  color: var(--fg);
+}
+#options .card > span {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--dim);
+}
+#options .bar button {
+  padding: 5px 8px;
+}
+#options .segmented {
+  background: var(--track);
+  box-shadow: none;
+}
+#options .segmented [aria-pressed='false'] {
+  background: none;
+}
+#options .segmented button {
+  flex: 1;
+  min-height: 42px;
+  padding: 7px 4px;
 }
 
 /* ---------- Ajustes del nivel ---------- */

@@ -46,7 +46,7 @@ test('los efectos no cambian la partida', () => {
 });
 
 test('sin movimiento, el cono cae en su sitio', () => {
-  const { effects } = crashInto(makeLevel({ conos: [[305, 330]] }), { isStill: true });
+  const { effects } = crashInto(makeLevel({ conos: [[305, 330]] }), { isStill: () => true });
   const { x, y } = effects.cones.get(0);
   assert.deepEqual([x, y], [305, 330]);
 });
@@ -70,7 +70,7 @@ test('el confeti se dispersa y desaparece', () => {
 });
 
 test('sin movimiento no hay confeti', () => {
-  const effects = new Effects({ isStill: true });
+  const effects = new Effects({ isStill: () => true });
   effects.celebrate({ x: 100, y: 100 }, ['gold']);
   assert.equal(effects.confetti.length, 0);
   assert.equal(effects.celebration, 0);

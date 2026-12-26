@@ -13,6 +13,8 @@ import { $ } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
 import { initLanguage, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
+import { hasMotion, initMotion } from './ui/motion.js';
+import { closeOptions, initOptions, isOptionsOpen, openOptions } from './ui/options.js';
 import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
 import { startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
@@ -24,8 +26,7 @@ const STEP = 1 / 120; // la física avanza a pasos fijos, sea cual sea la pantal
 const MAX_FRAME = 0.05;
 const CELEBRATION_TIME = 1.1; // segundos que se ve antes de mostrar el resultado
 
-const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const effects = new Effects({ isStill });
+const effects = new Effects({ isStill: () => !hasMotion() });
 const scenery = new Scenery();
 
 let game;
@@ -102,11 +103,12 @@ const openPicker = initPicker({
   onClose: closePanels,
   onCreate: () => showCreator(),
 });
-const isPanelOpen = () => creator.isOpen() || isPickerOpen();
+const isPanelOpen = () => creator.isOpen() || isPickerOpen() || isOptionsOpen();
 
 function closePanels() {
   creator.close();
   closePicker();
+  closeOptions();
 }
 
 /** El resultado taparía los paneles: si la partida ha terminado, se deja lista para repetir. */
@@ -180,7 +182,7 @@ function startLoop() {
     }
     if (!isPanelOpen()) {
       effects.update(game, elapsed);
-      if (score && (isStill || effects.celebration > CELEBRATION_TIME)) showScore();
+      if (score && (!hasMotion() || effects.celebration > CELEBRATION_TIME)) showScore();
     }
     renderHud();
     renderControls();
@@ -197,13 +199,19 @@ function startLoop() {
 
 function init() {
   initTheme();
+  initMotion();
   initLanguage();
+  initOptions();
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });
   initResult({
     onAgain: restart,
     onNext: playNext,
   });
   $('edit').onclick = goBack;
+  $('openOptions').onclick = () => {
+    releaseControls();
+    openOptions(); // la partida queda en pausa
+  };
   $('reset').onclick = () => {
     restart();
     closePanels();

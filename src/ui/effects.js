@@ -20,8 +20,8 @@ export class Effects {
   #random;
   #isStill;
 
-  /** @param isStill sin movimiento, para quien lo prefiere así */
-  constructor({ random = Math.random, isStill = false } = {}) {
+  /** @param isStill función que dice si hay que evitar el movimiento */
+  constructor({ random = Math.random, isStill = () => false } = {}) {
     this.#random = random;
     this.#isStill = isStill;
   }
@@ -35,7 +35,7 @@ export class Effects {
   /** Lanza confeti desde la plaza. Sin movimiento, la plaza solo se ilumina. */
   celebrate({ x, y }, colors) {
     this.celebration = 0;
-    if (this.#isStill) return;
+    if (this.#isStill()) return;
     const random = this.#random;
     this.confetti = Array.from({ length: CONFETTI }, (_, i) => {
       const direction = random() * Math.PI * 2;
@@ -61,7 +61,7 @@ export class Effects {
     for (const index of game.fallenCones) {
       if (!this.cones.has(index)) this.cones.set(index, this.#knock(game, index));
     }
-    if (this.#isStill || !this.cones.size) return;
+    if (this.#isStill() || !this.cones.size) return;
     const obstacles = [...game.level.paredes, ...game.level.coches.map((car) => parkedOutline(car))];
     const isFree = (x, y) =>
       isInside([x, y], game.level.limites) && !obstacles.some((shape) => isInside([x, y], shape));

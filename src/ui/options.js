@@ -1,0 +1,43 @@
+/* Ventana de opciones: idioma, tema y animaciones. Cada cambio se aplica y se guarda al momento. */
+import { $ } from './dom.js';
+import { currentLanguage, setLanguage } from './i18n.js';
+import { hasMotion, setMotion } from './motion.js';
+import { setTheme, themeName } from './theme.js';
+
+const GROUPS = {
+  optLanguage: { get: currentLanguage, set: setLanguage },
+  optTheme: { get: themeName, set: setTheme },
+  optMotion: { get: () => (hasMotion() ? 'on' : 'off'), set: (value) => setMotion(value === 'on') },
+};
+
+function refresh() {
+  for (const [id, { get }] of Object.entries(GROUPS)) {
+    for (const button of $(id).children) {
+      button.setAttribute('aria-pressed', button.dataset.value === get());
+    }
+  }
+}
+
+export const isOptionsOpen = () => !$('options').hidden;
+export const closeOptions = () => ($('options').hidden = true);
+
+export function openOptions() {
+  refresh();
+  $('options').hidden = false;
+}
+
+export function initOptions() {
+  for (const [id, { set }] of Object.entries(GROUPS)) {
+    for (const button of $(id).children) {
+      button.onclick = () => {
+        set(button.dataset.value);
+        refresh();
+      };
+    }
+  }
+  $('closeOptions').onclick = closeOptions;
+  // También se cierra al tocar fuera de la ventana
+  $('options').onclick = (e) => {
+    if (e.target === $('options')) closeOptions();
+  };
+}
