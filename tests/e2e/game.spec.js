@@ -1,0 +1,132 @@
+import { expect, test } from '@playwright/test';
+import { formatLevel, normalizeLevel } from '../../src/game/level.js';
+import { encodeLevel } from '../../src/game/level-link.js';
+import { rect } from '../../src/game/geometry.js';
+
+let errors;
+test.beforeEach(({ page }) => {
+  errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+/** Nivel que se gana solo, porque el coche sale ya aparcado. */
+const solved = normalizeLevel({
+  nombre: 'Resuelto',
+  limites: rect(0, 0, 320, 480),
+  inicio: { x: 160, y: 240, dir: 0 },
+  meta: { x: 160, y: 240, dir: 0, ancho: 60, largo: 104 },
+});
+
+test('se conduce con el teclado y se reinicia', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await page.keyboard.down('ArrowUp');
+  await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
+  await page.keyboard.up('ArrowUp');
+  await page.locator('#reset').click();
+  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+});
+
+test('se conduce arrastrando el deslizador', async ({ page }) => {
+  await page.goto('');
+  const box = await page.locator('#speed').boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y);
+  await expect(page.locator('#hud')).not.toHaveText(/ 0\.0 s/);
+  await page.mouse.up();
+  await expect(page.locator('#speed')).not.toHaveClass(/on/);
+});
+
+test('recuerda el idioma y el tema', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#lang').selectOption('ca');
+  await page.locator('#theme').click();
+  await page.reload();
+  await expect(page).toHaveTitle('Aparca el cotxe');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('se elige otro nivel de la lista', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#edit').click();
+  await expect(page.locator('.lvl')).toHaveCount(5);
+  await page.locator('.lvl').nth(2).click();
+  await expect(page.locator('#levels')).toBeHidden();
+  await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
+});
+
+test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async ({ page }) => {
+  await page.goto(`#${await encodeLevel(formatLevel(solved))}`);
+  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+  await expect(page.locator('#win h2')).toHaveText('¡Medalla de oro!');
+  await page.locator('#next').click();
+  await expect(page.locator('#win')).toBeHidden();
+  await page.locator('.lvl').first().click();
+  await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
+});
+
+test('un enlace dañado abre el creador con el error', async ({ page }) => {
+  await page.goto('#n1-abc');
+  await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');
+  await expect(page.locator('#json')).toBeVisible();
+});
+
+test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#edit').click();
+  await page.locator('#openCreator').click();
+  await page.locator('[data-tool=car]').click();
+  await page.locator('#draft').click({ position: { x: 150, y: 250 } });
+  await page.locator('#rotR').click();
+  await page.locator('#settings summary').click();
+  await page.locator('#fName').fill('Mi nivel');
+
+  await page.reload();
+  await page.locator('#edit').click();
+  await page.locator('#openCreator').click();
+  await page.locator('#tabJson').click();
+  const level = JSON.parse(await page.locator('#json').inputValue());
+  expect(level.nombre).toBe('Mi nivel');
+  expect(level.coches).toHaveLength(1);
+  expect(level.coches[0].dir).toBe(15);
+
+  const download = page.waitForEvent('download');
+  await page.locator('#download').click();
+  expect((await download).suggestedFilename()).toBe('Mi-nivel.json');
+
+  await page.locator('#apply').click();
+  await expect(page.locator('#creator')).toBeHidden();
+  await expect(page.locator('#hud')).toHaveText(/^Mi nivel /);
+});
+
+test('un JSON incorrecto avisa y no deja probar ni cambiar de pestaña', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#edit').click();
+  await page.locator('#openCreator').click();
+  await page.locator('#tabJson').click();
+  await page.locator('#json').fill('{');
+  await expect(page.locator('#err')).toHaveText(/^El texto no es JSON válido/);
+  await page.locator('#apply').click();
+  await page.locator('#tabGraphic').click();
+  await expect(page.locator('#json')).toBeVisible();
+});
+
+test('copia un enlace que abre el mismo nivel', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('');
+  await page.locator('#edit').click();
+  await page.locator('#openCreator').click();
+  await page.locator('#settings summary').click();
+  await page.locator('#fName').fill('Compartido');
+  await expect(async () => {
+    await page.locator('#link').click();
+    await expect(page.locator('#err')).toHaveText(/^Enlace copiado/, { timeout: 200 });
+  }).toPass();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goto('about:blank');
+  await page.goto(new URL(link).hash);
+  await expect(page.locator('#hud')).toHaveText(/^Compartido /);
+});

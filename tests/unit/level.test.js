@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { rect } from '../../src/game/geometry.js';
+import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
+import { LEVELS } from '../../src/game/levels.js';
+import { createGame, isParked, obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
+import { placeCar } from '../../src/game/car.js';
+import { makeLevel } from './helpers.js';
+
+const minimal = {
+  limites: rect(0, 0, 300, 300),
+  inicio: { x: 150, y: 200, dir: 0 },
+  meta: { x: 60, y: 80, dir: 0, ancho: 60, largo: 104 },
+};
+
+test('completa los campos opcionales', () => {
+  const level = normalizeLevel(minimal);
+  assert.deepEqual(level.tiempos, { oro: 20, plata: 30, bronce: 45 });
+  assert.equal(level.penalizacion, 5);
+  assert.equal(level.choque, 3);
+  assert.deepEqual([level.nombre, level.coches, level.conos, level.paredes], ['', [], [], []]);
+});
+
+const invalid = {
+  errObject: null,
+  errLimits: { ...minimal, limites: [[0, 0], [1, 1]] },
+  errPenalty: { ...minimal, penalizacion: '5' },
+  errTimes: { ...minimal, tiempos: { oro: 30, plata: 20, bronce: 45 } },
+  errCrash: { ...minimal, choque: 'x' },
+  errWalls: { ...minimal, paredes: [[0, 0]] },
+  errCars: { ...minimal, coches: [{ x: 1, y: 2 }] },
+  errCones: { ...minimal, conos: [[1]] },
+  errLines: { ...minimal, lineas: [[1, 2, 3]] },
+  errStart: { ...minimal, inicio: undefined },
+  errGoal: { ...minimal, meta: { ...minimal.meta, ancho: 39 } },
+};
+for (const [key, data] of Object.entries(invalid)) {
+  test(`rechaza un nivel con ${key}`, () => {
+    assert.throws(() => normalizeLevel(data), (e) => e instanceof LevelError && e.key === key);
+  });
+}
+
+test('un JSON mal escrito da errJson con el detalle', () => {
+  assert.throws(() => parseLevel('{'), (e) => e.key === 'errJson' && e.detail.length > 0);
+});
+
+test('formatLevel y parseLevel son inversos', () => {
+  for (const level of LEVELS) assert.deepEqual(parseLevel(formatLevel(level)), level);
+});
+
+for (const level of LEVELS) {
+  test(`el nivel "${level.nombre}" se puede empezar y su plaza está libre`, () => {
+    assert.ok(!startIsBlocked(level));
+    const car = placeCar(level.meta);
+    assert.deepEqual(obstaclesHit(level, car), []);
+    assert.ok(isParked({ ...createGame(level), car }));
+  });
+}
+
+test('startIsBlocked detecta una salida sobre un obstáculo', () => {
+  assert.ok(startIsBlocked(makeLevel({ coches: [{ x: 310, y: 400, dir: 0 }] })));
+  assert.ok(startIsBlocked(makeLevel({ inicio: { x: 5, y: 300, dir: 0 } })));
+});

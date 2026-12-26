@@ -1,0 +1,35 @@
+/* Datos guardados en el navegador. Puede estar bloqueado: entonces se juega igual, sin guardar.
+   Las claves no se deben cambiar o los jugadores perderían sus récords. */
+function read(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function write(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Sin almacenamiento disponible
+  }
+}
+
+const bestKey = (levelName) => `mejor:${levelName}`;
+
+export const storage = {
+  getTheme: () => read('tema'),
+  setTheme: (theme) => write('tema', theme),
+  getLanguage: () => read('idioma'),
+  setLanguage: (code) => write('idioma', code),
+  getDraft: () => read('borrador'),
+  setDraft: (text) => write('borrador', text),
+  /** Mejor tiempo de un nivel incluido, o null. */
+  getBest: (levelName) => Number(read(bestKey(levelName))) || null,
+  /** Guarda el tiempo solo si mejora el anterior. */
+  recordTime(levelName, seconds) {
+    const best = storage.getBest(levelName);
+    if (!best || seconds < best) write(bestKey(levelName), seconds);
+  },
+};

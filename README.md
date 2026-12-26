@@ -1,0 +1,39 @@
+# Aparca el coche
+
+Minijuego 2D de aparcar coches en vista superior, con editor de niveles. En español, inglés y catalán.
+Se juega en <https://edoelas.github.io/aparca/>.
+
+## Desarrollo
+
+Hace falta Node 22 o posterior y, para los tests de navegador, Google Chrome.
+
+```sh
+npm install
+npm start          # http://localhost:8000
+npm test           # todos los tests
+npm run test:unit  # solo la lógica
+npm run test:e2e   # solo el navegador
+```
+
+El juego no se compila ni tiene dependencias: `npm install` solo trae Playwright, para los tests.
+Abrir `index.html` con doble clic no funciona, porque el navegador no carga módulos desde archivos.
+
+## Estructura
+
+| Carpeta | Contenido |
+| --- | --- |
+| `src/main.js` | Une la partida, los paneles y el bucle de dibujo |
+| `src/game/` | Reglas, física, puntuación y formato de los niveles. Sin DOM |
+| `src/editor/` | Lógica del editor de niveles. Sin DOM |
+| `src/ui/` | Dibujo, mandos, paneles, idioma, tema y almacenamiento |
+| `src/i18n/` | Textos de cada idioma |
+| `tests/unit/`, `tests/e2e/` | Tests de la lógica y del juego en el navegador |
+
+`game` y `editor` no importan nada de `ui`: así se prueban sin navegador.
+
+Las claves de los niveles (`limites`, `coches`…) y las de `localStorage` no se deben cambiar: están en
+los enlaces ya compartidos y en los récords de los jugadores.
+
+## Despliegue
+
+Cada push a `main` ejecuta los tests y, si pasan, publica `index.html`, `src/` y `styles/`.

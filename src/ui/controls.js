@@ -1,0 +1,96 @@
+/* Mandos: dos deslizadores táctiles y el teclado, que mueve esos mismos deslizadores. */
+import { clamp } from '../game/geometry.js';
+import { $ } from './dom.js';
+
+const KEYS = {
+  ArrowUp: 'forward', ArrowDown: 'reverse', ArrowLeft: 'left', ArrowRight: 'right',
+  w: 'forward', s: 'reverse', a: 'left', d: 'right',
+};
+const STEER_KEY_RATE = 2; // recorrido por segundo con una tecla pulsada
+const SPEED_KEY_RATE = 1.5;
+const THUMB = 60; // píxeles que ocupa el tirador, con sus márgenes
+
+const pressed = { forward: 0, reverse: 0, left: 0, right: 0 };
+const keyDriven = { steer: false, speed: false };
+
+/** Posición de los mandos, de -1 a 1. */
+export const input = { steer: 0, speed: 0 };
+
+export function centerControls() {
+  input.steer = 0;
+  input.speed = 0;
+}
+
+export function releaseControls() {
+  for (const key in pressed) pressed[key] = 0;
+  centerControls();
+}
+
+function applyKeys(axis, direction, change) {
+  if (direction) {
+    input[axis] = clamp(input[axis] + direction * change);
+    keyDriven[axis] = true;
+  } else if (keyDriven[axis]) {
+    input[axis] = 0; // al soltar, vuelve a neutro
+    keyDriven[axis] = false;
+  }
+}
+
+/** Aplica las teclas pulsadas durante "dt" segundos. */
+export function updateControls(dt) {
+  applyKeys('steer', pressed.right - pressed.left, STEER_KEY_RATE * dt);
+  applyKeys('speed', pressed.forward - pressed.reverse, SPEED_KEY_RATE * dt);
+}
+
+export function renderControls() {
+  const position = (value) => `calc(${THUMB / 2}px + ${(value + 1) / 2} * (100% - ${THUMB}px))`;
+  $('steer').firstElementChild.style.left = position(input.steer);
+  $('speed').firstElementChild.style.top = position(-input.speed);
+}
+
+/** Arrastre relativo al punto de toque; al soltar, vuelta a neutro. */
+function initSlider(axis, vertical) {
+  const element = $(axis);
+  const coordinate = (e) => (vertical ? -e.clientY : e.clientX);
+  let drag = null;
+  element.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    element.setPointerCapture(e.pointerId);
+    element.classList.add('on');
+    const travel = ((vertical ? element.clientHeight : element.clientWidth) - THUMB) / 2;
+    drag = { id: e.pointerId, from: coordinate(e), travel: Math.max(travel, 60) };
+  });
+  element.addEventListener('pointermove', (e) => {
+    if (drag?.id === e.pointerId) input[axis] = clamp((coordinate(e) - drag.from) / drag.travel);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    element.addEventListener(type, (e) => {
+      if (drag?.id !== e.pointerId) return;
+      drag = null;
+      element.classList.remove('on');
+      input[axis] = 0;
+    });
+  }
+}
+
+/** @param isActive indica si el teclado conduce (no hay ningún panel abierto) */
+export function initControls({ isActive, onRestart }) {
+  initSlider('steer', false);
+  initSlider('speed', true);
+  addEventListener('keydown', (e) => {
+    if (!isActive()) return;
+    const action = KEYS[e.key];
+    if (action) {
+      e.preventDefault();
+      pressed[action] = 1;
+    }
+    if (e.key === 'r') onRestart();
+  });
+  addEventListener('keyup', (e) => {
+    const action = KEYS[e.key];
+    if (action) pressed[action] = 0;
+  });
+  addEventListener('blur', () => {
+    for (const key in pressed) pressed[key] = 0;
+  });
+}
