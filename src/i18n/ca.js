@@ -47,9 +47,6 @@ export default {
   download: 'Baixa el JSON',
   test: 'Prova',
   newDraft: 'Nou',
-  car: 'Cotxe',
-  cone: 'Con',
-  wall: 'Paret',
   erase: 'Esborra',
   oneWay: 'Morro obligatori',
   settings: 'Ajustos del nivell',
@@ -73,4 +70,7 @@ export default {
   editJson: 'Edita com a JSON',
   backToDrawing: 'Torna al dibuix',
   downloadFail: 'No s\'ha pogut descarregar: obre el JSON i copia el text',
+  car: 'Afegeix un cotxe',
+  cone: 'Afegeix un con',
+  wall: 'Afegeix una paret',
 };

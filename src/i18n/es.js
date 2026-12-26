@@ -47,9 +47,6 @@ export default {
   download: 'Descargar JSON',
   test: 'Probar',
   newDraft: 'Nuevo',
-  car: 'Coche',
-  cone: 'Cono',
-  wall: 'Pared',
   erase: 'Borrar',
   oneWay: 'Morro obligatorio',
   settings: 'Ajustes del nivel',
@@ -73,4 +70,7 @@ export default {
   editJson: 'Editar como JSON',
   backToDrawing: 'Volver al dibujo',
   downloadFail: 'No se pudo descargar: abre el JSON y copia el texto',
+  car: 'Añadir coche',
+  cone: 'Añadir cono',
+  wall: 'Añadir pared',
 };

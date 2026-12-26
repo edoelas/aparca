@@ -304,9 +304,6 @@ button[aria-pressed='true'] {
 [hidden] {
   display: none !important;
 }
-.tools span::before {
-  content: '+ ';
-}
 .icon {
   width: 20px;
   height: 20px;
@@ -324,6 +321,21 @@ button[aria-pressed='true'] {
   justify-content: center;
   gap: 6px;
   min-height: 36px;
+}
+.tools .icon {
+  width: 30px;
+  height: 30px;
+}
+.tools span {
+  font-size: 18px;
+  color: var(--dim);
+}
+/* Los mismos colores que tienen en el juego */
+[data-add='coches'] .icon {
+  color: #2f7bff;
+}
+[data-add='conos'] .icon {
+  color: #ff7a1a;
 }
 summary .icon {
   margin: 0 6px 0 2px;

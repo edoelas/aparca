@@ -47,9 +47,6 @@ export default {
   download: 'Download JSON',
   test: 'Play',
   newDraft: 'New',
-  car: 'Car',
-  cone: 'Cone',
-  wall: 'Wall',
   erase: 'Erase',
   oneWay: 'Fixed heading',
   settings: 'Level settings',
@@ -73,4 +70,7 @@ export default {
   editJson: 'Edit as JSON',
   backToDrawing: 'Back to drawing',
   downloadFail: 'Download failed: open the JSON and copy the text',
+  car: 'Add car',
+  cone: 'Add cone',
+  wall: 'Add wall',
 };

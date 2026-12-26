@@ -152,7 +152,7 @@ const readDraft = (page) => page.evaluate(() => JSON.parse(localStorage.getItem(
 
 test('añade, arrastra, duplica y borra sin elegir modos', async ({ page }) => {
   await openCreator(page);
-  await page.locator('[data-add=conos]').click();
+  await page.getByRole('button', { name: 'Añadir cono' }).click();
   await expect(page.locator('#duplicate')).toBeVisible();
   const box = await page.locator('#draft').boundingBox();
   const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
