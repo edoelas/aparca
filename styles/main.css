@@ -534,21 +534,23 @@ button:disabled {
   padding: 14px;
 }
 #lists .label {
-  max-width: min(50%, 300px);
+  max-width: min(52%, 360px);
   margin: 0;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: var(--soft-shadow);
-  font-size: 18px;
+  padding: 0 6px;
+  font-size: 28px;
+  line-height: 1.15;
   color: var(--fg);
+  /* Un halo del color del panel, para que se lea encima del dibujo */
+  text-shadow:
+    0 0 4px var(--panel),
+    0 0 10px var(--panel),
+    0 0 18px var(--panel);
 }
 .label span {
   display: block;
-  margin-top: 2px;
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--dim);
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 600;
 }
 .city .grid {
   position: relative;
