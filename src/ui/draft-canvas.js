@@ -88,6 +88,7 @@ function drawHandle(ctx, { kind, point }, center, unit) {
 
 export function initDraftCanvas(editor) {
   const canvas = $('draft');
+  const sizeButtons = document.querySelectorAll('[data-size]');
   let view = null;
 
   /** Píxeles del lienzo por cada píxel de pantalla. */
@@ -129,12 +130,15 @@ export function initDraftCanvas(editor) {
   }
 
   function fillFields() {
-    const { nombre, limites, tiempos } = editor.level;
+    const { nombre, limites, tiempos, penalizacion, choque } = editor.level;
     const { w, h } = bounds(limites);
     $('fName').value = nombre;
     $('fW').value = w;
     $('fH').value = h;
-    $('fW').disabled = $('fH').disabled = !editor.resizable;
+    for (const control of [$('fW'), $('fH'), ...sizeButtons]) control.disabled = !editor.resizable;
+    $('settingsInfo').textContent = `${w} × ${h}`;
+    $('fCone').value = penalizacion;
+    $('fCrash').value = choque;
     $('fGold').value = tiempos.oro;
     $('fSilver').value = tiempos.plata;
     $('fBronze').value = tiempos.bronce;
@@ -180,19 +184,26 @@ export function initDraftCanvas(editor) {
   $('oneWay').onclick = act(() => editor.toggleOneWay());
 
   $('fName').oninput = () => editor.rename($('fName').value);
-  for (const id of ['fW', 'fH']) {
-    $(id).onchange = act(() => {
-      editor.resize($('fW').value, $('fH').value);
-      fillFields();
-    });
+  /** Al cambiar cualquiera de los campos, aplica todos y muestra los valores ya corregidos. */
+  function bindFields(ids, apply) {
+    for (const id of ids) {
+      $(id).onchange = act(() => {
+        apply(...ids.map((field) => $(field).value));
+        fillFields();
+      });
+    }
   }
-  const timeFields = ['fGold', 'fSilver', 'fBronze'];
-  for (const id of timeFields) {
-    $(id).onchange = () => {
-      editor.setTimes(timeFields.map((field) => $(field).value));
-      fillFields();
+  bindFields(['fW', 'fH'], (w, h) => editor.resize(w, h));
+  bindFields(['fGold', 'fSilver', 'fBronze'], (...times) => editor.setTimes(times));
+  bindFields(['fCone', 'fCrash'], (cone, crash) => editor.setPenalties(cone, crash));
+  for (const button of sizeButtons) {
+    button.onclick = () => {
+      const field = $(button.dataset.size);
+      field.value = Number(field.value) + Number(button.dataset.by);
+      field.onchange();
     };
   }
+
   // Cambia de tamaño con la ventana, los ajustes o los mensajes: sin redibujar saldría deformado
   new ResizeObserver(render).observe(canvas);
 

@@ -90,8 +90,7 @@ test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async (
   await page.reload();
   await page.locator('#edit').click();
   await page.locator('#openCreator').click();
-  await page.locator('#settings summary').click();
-  await page.locator('#openJson').click();
+  await page.locator('#toggleJson').click();
   const level = JSON.parse(await page.locator('#json').inputValue());
   expect(level.nombre).toBe('Mi nivel');
   expect(level.coches).toHaveLength(1);
@@ -108,12 +107,11 @@ test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async (
 
 test('un JSON incorrecto avisa y no deja probar ni volver al dibujo', async ({ page }) => {
   await openCreator(page);
-  await page.locator('#settings summary').click();
-  await page.locator('#openJson').click();
+  await page.locator('#toggleJson').click();
   await page.locator('#json').fill('{');
   await expect(page.locator('#err')).toHaveText(/^El texto no es JSON válido/);
   await page.locator('#apply').click();
-  await page.locator('#closeJson').click();
+  await page.locator('#toggleJson').click();
   await expect(page.locator('#json')).toBeVisible();
 });
 
@@ -204,13 +202,11 @@ test('tras probar un borrador se vuelve al editor', async ({ page }) => {
 
 test('el editor siempre se abre por el dibujo, y el JSON va y vuelve', async ({ page }) => {
   await openCreator(page);
-  await expect(page.locator('#openJson')).toBeHidden(); // está dentro de los ajustes
-  await page.locator('#settings summary').click();
-  await page.locator('#openJson').click();
+  await page.locator('#toggleJson').click();
   await page.locator('#json').fill(formatLevel(solved));
-  await page.locator('#closeJson').click();
+  await page.locator('#toggleJson').click();
   await expect(page.locator('#fName')).toHaveValue('Resuelto');
-  await page.locator('#openJson').click();
+  await page.locator('#toggleJson').click();
   await page.locator('#close').click();
   await page.locator('#openCreator').click();
   await expect(page.locator('#draft')).toBeVisible();
@@ -230,4 +226,21 @@ test('el dibujo no se deforma cuando cambia el espacio disponible', async ({ pag
   await expect.poll(distortion).toBeLessThan(0.01);
   await page.locator('#settings summary').click();
   await expect.poll(distortion).toBeLessThan(0.01);
+});
+
+test('los ajustes cambian el tamaño, las medallas y las penalizaciones', async ({ page }) => {
+  await openCreator(page);
+  await expect(page.locator('#settingsInfo')).toHaveText('320 × 480');
+  await page.locator('#settings summary').click();
+  await page.getByRole('button', { name: 'Más ancho' }).click();
+  await page.getByRole('button', { name: 'Más corto' }).click();
+  await expect(page.locator('#settingsInfo')).toHaveText('340 × 460');
+  await page.getByLabel('Oro (s)').fill('12');
+  await page.getByLabel('Segundos por cono').fill('8');
+  await page.getByLabel('Segundos por choque').fill('-4');
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Segundos por choque')).toHaveValue('0');
+  const draft = await readDraft(page);
+  expect(draft.tiempos.oro).toBe(12);
+  expect([draft.penalizacion, draft.choque]).toEqual([8, 0]);
 });

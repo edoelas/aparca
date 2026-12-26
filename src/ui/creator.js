@@ -50,6 +50,7 @@ export function initCreator({ onPlay, onClose }) {
     view = name;
     $('paneGraphic').hidden = name !== 'graphic';
     $('paneJson').hidden = name !== 'json';
+    $('toggleJson').setAttribute('aria-pressed', name === 'json');
     if (name === 'json') {
       $('json').value = formatLevel(editor.level);
     } else {
@@ -135,8 +136,7 @@ export function initCreator({ onPlay, onClose }) {
     }
   }
 
-  $('openJson').onclick = () => setView('json');
-  $('closeJson').onclick = () => setView('graphic');
+  $('toggleJson').onclick = () => setView(view === 'json' ? 'graphic' : 'json');
   $('json').addEventListener('input', readJson);
   $('undo').onclick = undo;
   $('redo').onclick = redo;

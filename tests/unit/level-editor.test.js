@@ -143,3 +143,8 @@ test('ordena los tiempos de las medallas', () => {
   editor.setTimes(['40', '', '20']);
   assert.deepEqual(editor.level.tiempos, { oro: 1, plata: 20, bronce: 40 });
 });
+
+test('las penalizaciones no pueden ser negativas', () => {
+  editor.setPenalties('8', '-3');
+  assert.deepEqual([editor.level.penalizacion, editor.level.choque], [8, 0]);
+});

@@ -48,6 +48,7 @@
       <div class="bar">
         <h2 data-t="createLevel"></h2>
         <div class="actions">
+          <button id="toggleJson" data-aria="editJson"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#code" /></svg></button>
           <button id="undo" data-aria="undo"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#undo" /></svg></button>
           <button id="redo" data-aria="redo"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#redo" /></svg></button>
           <button id="close" data-aria="close"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#close" /></svg></button>
@@ -67,38 +68,63 @@
           <button id="remove" data-aria="erase"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#trash" /></svg></button>
         </div>
         <details id="settings">
-          <summary><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#settings" /></svg><span data-t="settings"></span></summary>
+          <summary>
+            <svg class="icon" aria-hidden="true"><use href="styles/icons.svg#settings" /></svg>
+            <span data-t="settings"></span>
+            <span id="settingsInfo"></span>
+          </summary>
           <div class="fields">
-            <label>
-              <span data-t="name"></span>
-              <input id="fName" maxlength="40" />
-            </label>
-            <label>
-              <span data-t="width"></span>
-              <input id="fW" type="number" inputmode="numeric" min="120" max="1000" step="10" />
-            </label>
-            <label>
-              <span data-t="height"></span>
-              <input id="fH" type="number" inputmode="numeric" min="120" max="1000" step="10" />
-            </label>
-            <button id="openJson" data-aria="editJson"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#code" /></svg><span>JSON</span></button>
-            <label>
-              <span data-medal="oro"></span>
-              <input id="fGold" type="number" inputmode="numeric" min="1" />
-            </label>
-            <label>
-              <span data-medal="plata"></span>
-              <input id="fSilver" type="number" inputmode="numeric" min="1" />
-            </label>
-            <label>
-              <span data-medal="bronce"></span>
-              <input id="fBronze" type="number" inputmode="numeric" min="1" />
-            </label>
+            <label for="fName" data-t="name"></label>
+            <input id="fName" maxlength="40" />
+            <span data-t="size"></span>
+            <div class="controls">
+              <div class="stepper">
+                <button data-size="fW" data-by="-20" data-aria="narrower">−</button>
+                <input id="fW" type="number" inputmode="numeric" min="120" max="1000" step="5" data-aria="width" />
+                <button data-size="fW" data-by="20" data-aria="wider">+</button>
+              </div>
+              ×
+              <div class="stepper">
+                <button data-size="fH" data-by="-20" data-aria="shorter">−</button>
+                <input id="fH" type="number" inputmode="numeric" min="120" max="1000" step="5" data-aria="height" />
+                <button data-size="fH" data-by="20" data-aria="taller">+</button>
+              </div>
+            </div>
+            <span data-t="medalTimes"></span>
+            <div class="controls">
+              <label class="unit">
+                <i class="disc oro"></i>
+                <input id="fGold" type="number" inputmode="numeric" min="1" data-medal="oro" />
+                s
+              </label>
+              <label class="unit">
+                <i class="disc plata"></i>
+                <input id="fSilver" type="number" inputmode="numeric" min="1" data-medal="plata" />
+                s
+              </label>
+              <label class="unit">
+                <i class="disc bronce"></i>
+                <input id="fBronze" type="number" inputmode="numeric" min="1" data-medal="bronce" />
+                s
+              </label>
+            </div>
+            <span data-t="penalties"></span>
+            <div class="controls">
+              <label class="unit">
+                <svg class="icon" aria-hidden="true"><use href="styles/icons.svg#cone" /></svg>
+                <input id="fCone" type="number" inputmode="numeric" min="0" data-aria="conePenalty" />
+                s
+              </label>
+              <label class="unit">
+                <svg class="icon" aria-hidden="true"><use href="styles/icons.svg#crash" /></svg>
+                <input id="fCrash" type="number" inputmode="numeric" min="0" data-aria="crashPenalty" />
+                s
+              </label>
+            </div>
           </div>
         </details>
       </div>
       <div class="pane" id="paneJson" hidden>
-        <button id="closeJson"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#draw" /></svg><span data-t="backToDrawing"></span></button>
         <textarea id="json" spellcheck="false" data-aria="json"></textarea>
         <button id="download"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#download" /></svg><span data-t="download"></span></button>
       </div>

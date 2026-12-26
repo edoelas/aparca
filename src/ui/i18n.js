@@ -1,5 +1,5 @@
 /* Idioma activo. En el HTML, data-t traduce el texto, data-aria la etiqueta accesible y
-   data-medal pone el nombre de una medalla. */
+   data-medal la etiqueta del tiempo de una medalla. */
 import ca from '../i18n/ca.js';
 import en from '../i18n/en.js';
 import es from '../i18n/es.js';
@@ -27,7 +27,7 @@ function setLanguage(code) {
     if (e.matches('button')) e.title = t(e.dataset.aria); // los botones con solo un icono
   }
   for (const e of document.querySelectorAll('[data-medal]')) {
-    e.textContent = `${t('medals')[e.dataset.medal][0]} (s)`;
+    e.setAttribute('aria-label', `${t('medals')[e.dataset.medal][0]} (s)`);
   }
 }
 
