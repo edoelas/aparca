@@ -81,7 +81,6 @@ export default {
   height: 'Height',
   undo: 'Undo',
   redo: 'Redo',
-  newDone: 'Empty level. If that was a mistake, press ↶.',
   hintNone: 'Tap something to select it, and drag it to move it.',
   duplicate: 'Duplicate',
   hintStart: 'Your car. Turn it with the yellow handle.',
@@ -108,4 +107,9 @@ export default {
   conePenalty: 'Seconds per cone',
   crashPenalty: 'Seconds per crash',
   keys: 'Drive with the arrow keys or WASD. Restart with R.',
+  ownLevels: 'My levels',
+  gameLevels: 'Game levels',
+  editLevel: 'Edit',
+  confirmDelete: 'Delete?',
+  newDone: 'New level. The previous one is in \"My levels\".',
 };

@@ -10,11 +10,11 @@ import {
 import { initCreator } from './ui/creator.js';
 import { $ } from './ui/dom.js';
 import { initLanguage, t } from './ui/i18n.js';
-import { closePicker, initPicker, isPickerOpen, openPicker } from './ui/level-picker.js';
+import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
 import { hideResult, initResult, showResult } from './ui/result-dialog.js';
-import { storage } from './ui/storage.js';
+import { library, storage } from './ui/storage.js';
 import { initTheme, themeColors } from './ui/theme.js';
 
 const STEP = 1 / 120; // la física avanza a pasos fijos, sea cual sea la pantalla
@@ -23,6 +23,7 @@ const MAX_FRAME = 0.05;
 let game;
 let levelIndex = 0;
 let isCustom = false;
+let customId = null; // su id en "Mis niveles"
 let isDraft = false; // nivel propio que se está probando desde el editor
 
 /* ---------- Partida ---------- */
@@ -48,8 +49,9 @@ function playBuiltin(index) {
   closePanels();
 }
 
-function playCustom(level, fromEditor = false) {
+function playCustom(level, id, fromEditor = false) {
   isCustom = true;
+  customId = id;
   setDraftMode(fromEditor);
   play(level);
   closePanels();
@@ -59,7 +61,8 @@ const restart = () => play(game.level);
 
 function finish() {
   const score = scoreGame(game);
-  if (!isCustom) storage.recordTime(game.level.nombre, score.total);
+  if (isCustom) library.recordTime(customId, score.total);
+  else storage.recordTime(game.level.nombre, score.total);
   centerControls();
   const isLast = levelIndex === LEVELS.length - 1;
   const nextBuiltin = isLast ? 'toStart' : 'next';
@@ -68,7 +71,21 @@ function finish() {
 
 /* ---------- Paneles ---------- */
 
-const creator = initCreator({ onPlay: (level) => playCustom(level, true), onClose: showLevels });
+const creator = initCreator({
+  onPlay: (level, id) => playCustom(level, id, true),
+  onClose: showLevels,
+});
+const openPicker = initPicker({
+  onSelect: playBuiltin,
+  onSelectOwn: (id) => playCustom(library.get(id).level, id),
+  onEdit(id) {
+    closePicker();
+    creator.openLevel(id);
+  },
+  onDelete: (id) => creator.remove(id),
+  onClose: closePanels,
+  onCreate: () => showCreator(),
+});
 const isPanelOpen = () => creator.isOpen() || isPickerOpen();
 
 function closePanels() {
@@ -85,7 +102,7 @@ function leaveGame() {
 function showLevels() {
   leaveGame();
   creator.close();
-  openPicker(isCustom ? null : levelIndex, playBuiltin);
+  openPicker(isCustom ? { id: customId } : { index: levelIndex });
 }
 
 function showCreator(error) {
@@ -105,7 +122,7 @@ async function playFromHash() {
   try {
     const level = parseLevel(await decodeLevel(code));
     if (startIsBlocked(level)) throw new LevelError('errStartHit');
-    playCustom(level);
+    playCustom(level, library.add(level));
   } catch (error) {
     showCreator(error instanceof LevelError ? error : new LevelError('errLinkRead'));
   }
@@ -149,7 +166,6 @@ function init() {
   initTheme();
   initLanguage();
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });
-  initPicker({ onClose: closePanels, onCreate: () => showCreator() });
   initResult({
     onAgain: restart,
     onNext: () => (isCustom ? goBack() : playBuiltin((levelIndex + 1) % LEVELS.length)),
@@ -172,7 +188,8 @@ function start({ nivel = 0, custom }) {
   playBuiltin(nivel);
   if (custom) {
     try {
-      playCustom(parseLevel(custom));
+      const level = parseLevel(custom);
+      playCustom(level, library.add(level));
     } catch {
       // El estado guardado ya no es válido: se queda en el nivel incluido
     }

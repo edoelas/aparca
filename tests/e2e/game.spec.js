@@ -72,8 +72,8 @@ test('recuerda el idioma y el tema', async ({ page }) => {
 test('se elige otro nivel de la lista', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
-  await expect(page.locator('.lvl')).toHaveCount(LEVELS.length);
-  await page.locator('.lvl').nth(2).click();
+  await expect(page.locator('#grid .lvl')).toHaveCount(LEVELS.length);
+  await page.locator('#grid .lvl').nth(2).click();
   await expect(page.locator('#levels')).toBeHidden();
   await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
 });
@@ -84,7 +84,7 @@ test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async 
   await expect(page.locator('#win h2')).toHaveText('¡Medalla de oro!');
   await page.locator('#next').click();
   await expect(page.locator('#win')).toBeHidden();
-  await page.locator('.lvl').first().click();
+  await page.locator('#grid .lvl').first().click();
   await expect(page.locator('#hud')).toHaveText(/^Nivel 1 /);
 });
 
@@ -144,19 +144,16 @@ test('copia un enlace que abre el mismo nivel', async ({ page, context }) => {
   await expect(page.locator('#hud')).toHaveText(/^Compartido /);
 });
 
-test('deshace y rehace, también crear un nivel nuevo', async ({ page }) => {
+test('deshace y rehace con los botones y el teclado', async ({ page }) => {
   await openCreator(page);
   await expect(page.locator('#undo')).toBeDisabled();
-  await page.locator('#settings summary').click();
-  await page.locator('#fName').fill('Original');
-  await page.locator('#newDraft').click();
-  await expect(page.locator('#fName')).toHaveValue('');
+  await page.locator('[data-add=conos]').click();
   await page.locator('#undo').click();
-  await expect(page.locator('#fName')).toHaveValue('Original');
-  await page.keyboard.press('Control+z');
-  await expect(page.locator('#fName')).toHaveValue('');
+  expect((await readDraft(page)).conos).toHaveLength(0);
   await page.keyboard.press('Control+y');
-  await expect(page.locator('#fName')).toHaveValue('Original');
+  expect((await readDraft(page)).conos).toHaveLength(1);
+  await page.keyboard.press('Control+z');
+  expect((await readDraft(page)).conos).toHaveLength(0);
 });
 
 /** Lee el borrador guardado, que se actualiza con cada cambio. */
@@ -210,7 +207,7 @@ test('tras probar un borrador se vuelve al editor', async ({ page }) => {
 
   // Al elegir un nivel incluido, el botón vuelve a llevar a la lista
   await page.locator('#close').click();
-  await page.locator('.lvl').first().click();
+  await page.locator('#grid .lvl').first().click();
   await expect(page.locator('#edit')).toHaveText('Niveles');
 });
 
@@ -234,6 +231,7 @@ test('el dibujo no se deforma cuando cambia el espacio disponible', async ({ pag
       return Math.abs(canvas.width / box.width - canvas.height / box.height);
     });
   const height = () => page.locator('#draft').evaluate((canvas) => canvas.clientHeight);
+  await page.locator('[data-add=conos]').click();
   const before = await height();
   await page.locator('#newDraft').click(); // muestra un mensaje, que quita sitio al dibujo
   expect(await height()).toBeLessThan(before);
@@ -257,4 +255,52 @@ test('los ajustes cambian el tamaño, las medallas y las penalizaciones', async 
   const draft = await readDraft(page);
   expect(draft.tiempos.oro).toBe(12);
   expect([draft.penalizacion, draft.choque]).toEqual([8, 0]);
+});
+
+test('un nivel abierto desde un enlace se guarda una vez, con su récord', async ({ page }) => {
+  const hash = `#${await encodeLevel(formatLevel(solved))}`;
+  for (let i = 0; i < 2; i++) {
+    await page.goto('about:blank');
+    await page.goto(hash);
+    await expect(page.locator('#win')).toBeVisible();
+  }
+  await page.goto('about:blank');
+  await page.goto('');
+  await page.locator('#edit').click();
+  const card = page.locator('#ownGrid .lvl');
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('Resuelto');
+  await expect(card).toContainText('Oro conseguido');
+  await card.locator('.open').click();
+  await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
+});
+
+test('los niveles creados se guardan, se editan y se borran', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#edit').click();
+  await expect(page.locator('#own')).toBeHidden();
+  await page.locator('#openCreator').click();
+  await page.locator('#settings summary').click();
+  for (const name of ['Uno', 'Dos <b>']) {
+    await page.locator('#newDraft').click();
+    await page.locator('#fName').fill(name);
+  }
+  await page.locator('#close').click();
+  await expect(page.locator('#ownGrid .name')).toHaveText(['Dos <b>', 'Uno']);
+
+  await page.locator('#ownGrid .lvl').nth(1).getByRole('button', { name: 'Editar' }).click();
+  await expect(page.locator('#fName')).toHaveValue('Uno');
+  await expect(page.locator('#undo')).toBeDisabled();
+  await page.locator('#fName').fill('Uno cambiado');
+  await page.locator('#close').click();
+  await expect(page.locator('#ownGrid .name')).toHaveText(['Dos <b>', 'Uno cambiado']);
+
+  const remove = page.locator('#ownGrid .lvl').nth(1).locator('.actions button').nth(1);
+  await remove.click();
+  await expect(remove).toHaveText('¿Borrar?');
+  await remove.click();
+  await expect(page.locator('#ownGrid .name')).toHaveText(['Dos <b>']);
+  await page.reload();
+  await openCreator(page);
+  await expect(page.locator('#fName')).toHaveValue(''); // se borró el que estaba en el editor
 });

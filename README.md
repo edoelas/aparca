@@ -35,6 +35,10 @@ Abrir `index.html` con doble clic no funciona, porque el navegador no carga mód
 Las claves de los niveles (`limites`, `coches`…) y las de `localStorage` no se deben cambiar: están en
 los enlaces ya compartidos y en los récords de los jugadores.
 
+Los niveles que se crean o se abren desde un enlace se guardan solos en **Mis niveles**, en el navegador:
+no se ven en otros dispositivos y se pierden si se borran los datos del sitio. Para conservarlos, copia su
+enlace o descarga el JSON.
+
 ## Añadir un nivel al juego
 
 1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).

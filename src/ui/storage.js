@@ -1,5 +1,7 @@
 /* Datos guardados en el navegador. Puede estar bloqueado: entonces se juega igual, sin guardar.
    Las claves no se deben cambiar o los jugadores perderían sus récords. */
+import { LevelLibrary } from '../game/level-library.js';
+
 function read(key) {
   try {
     return localStorage.getItem(key);
@@ -25,6 +27,9 @@ export const storage = {
   setLanguage: (code) => write('idioma', code),
   getDraft: () => read('borrador'),
   setDraft: (text) => write('borrador', text),
+  /** Id en "Mis niveles" del borrador abierto, o null si aún no está guardado. */
+  getDraftId: () => Number(read('borradorId')) || null,
+  setDraftId: (id) => write('borradorId', id ?? ''),
   /** Mejor tiempo de un nivel incluido, o null. */
   getBest: (levelName) => Number(read(bestKey(levelName))) || null,
   /** Guarda el tiempo solo si mejora el anterior. */
@@ -33,3 +38,9 @@ export const storage = {
     if (!best || seconds < best) write(bestKey(levelName), seconds);
   },
 };
+
+/** Niveles creados o abiertos desde un enlace. */
+export const library = new LevelLibrary(
+  () => read('misNiveles'),
+  (text) => write('misNiveles', text),
+);

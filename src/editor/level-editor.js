@@ -81,6 +81,14 @@ export class LevelEditor {
     this.#restore(this.#history.redo());
   }
 
+  /** Empieza a editar otro nivel, con el historial vacío. */
+  open(level) {
+    this.level = level;
+    this.deselect();
+    this.#history = new History(level);
+    this.#onChange();
+  }
+
   /** Cambia el nivel entero. "key" agrupa cambios seguidos en un solo paso de deshacer. */
   replace(level, key) {
     this.level = level;

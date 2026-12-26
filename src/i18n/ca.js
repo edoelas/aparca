@@ -81,7 +81,6 @@ export default {
   height: 'Alçada',
   undo: 'Desfer',
   redo: 'Refer',
-  newDone: 'Nivell buit. Si t\'has equivocat, prem ↶.',
   hintNone: 'Toca alguna cosa per seleccionar-la i arrossega-la per moure-la.',
   duplicate: 'Duplicar',
   hintStart: 'El teu cotxe. Gira\'l amb el tirador groc.',
@@ -108,4 +107,9 @@ export default {
   conePenalty: 'Segons per con',
   crashPenalty: 'Segons per xoc',
   keys: 'Condueix amb les fletxes o WASD. Reinicia amb R.',
+  ownLevels: 'Els meus nivells',
+  gameLevels: 'Nivells del joc',
+  editLevel: 'Edita',
+  confirmDelete: 'Esborrar?',
+  newDone: 'Nivell nou. L\'anterior és a \"Els meus nivells\".',
 };

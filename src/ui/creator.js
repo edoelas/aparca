@@ -7,7 +7,7 @@ import { $ } from './dom.js';
 import { initDraftCanvas } from './draft-canvas.js';
 import { errorText, t } from './i18n.js';
 import { downloadFile } from './platform.js';
-import { storage } from './storage.js';
+import { library, storage } from './storage.js';
 
 const SHARE_URL = 'https://edoelas.github.io/aparca/'; // dónde se sirve el juego
 
@@ -19,15 +19,18 @@ function loadDraft() {
   }
 }
 
+const isBlank = (level) => JSON.stringify(level) === JSON.stringify(blankLevel());
+
 const toFilename = (name) => {
   const clean = name.normalize('NFD').replace(/[^a-zA-Z0-9 _-]/g, '').trim();
   return `${clean.replace(/ +/g, '-') || 'nivel'}.json`;
 };
 
-/** @param onPlay recibe el nivel cuando se pulsa "Probar" */
+/** @param onPlay recibe el nivel y su id en "Mis niveles" cuando se pulsa "Probar" */
 export function initCreator({ onPlay, onClose }) {
   const editor = new LevelEditor(loadDraft(), saveDraft);
   const graphic = initDraftCanvas(editor);
+  let draftId = storage.getDraftId();
   let view = 'graphic'; // o 'json'
   let validJson = true;
   let link = '';
@@ -41,8 +44,22 @@ export function initCreator({ onPlay, onClose }) {
     showMessage('');
     showHistory();
     storage.setDraft(text);
+    // Un nivel vacío no se guarda en "Mis niveles" hasta que tenga algo
+    if (draftId || !isBlank(editor.level)) setDraftId(library.save(draftId, editor.level));
     const code = await encodeLevel(text);
     if (text === formatLevel(editor.level)) link = `${SHARE_URL}#${code}`;
+  }
+
+  function setDraftId(id) {
+    draftId = id;
+    storage.setDraftId(id);
+  }
+
+  /** Abre otro nivel en el editor. El anterior ya está guardado. */
+  function edit(id, level) {
+    setDraftId(id);
+    editor.open(structuredClone(level));
+    refresh();
   }
 
   function setView(name) {
@@ -103,15 +120,15 @@ export function initCreator({ onPlay, onClose }) {
   }
 
   function newDraft() {
-    editor.replace(blankLevel());
-    refresh();
-    showMessage(t('newDone')); // no pide confirmación porque se puede deshacer
+    const wasSaved = draftId !== null;
+    edit(null, blankLevel());
+    if (wasSaved) showMessage(t('newDone'));
   }
 
   function play() {
     if (!validJson) return;
     if (startIsBlocked(editor.level)) showMessage(errorText(new LevelError('errStartHit')));
-    else onPlay(structuredClone(editor.level));
+    else onPlay(structuredClone(editor.level), draftId);
   }
 
   async function download() {
@@ -155,6 +172,16 @@ export function initCreator({ onPlay, onClose }) {
   };
   return {
     open,
+    /** Abre en el editor uno de los niveles propios. */
+    openLevel(id) {
+      if (id !== draftId) edit(id, library.get(id).level);
+      open();
+    },
+    /** Borra un nivel propio, también si es el que está en el editor. */
+    remove(id) {
+      library.remove(id);
+      if (id === draftId) edit(null, blankLevel());
+    },
     /** Abre el panel con un mensaje de error. */
     openWithError(error) {
       open();

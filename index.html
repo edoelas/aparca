@@ -41,7 +41,14 @@
         <h2 data-t="levels"></h2>
         <button id="shut" data-aria="close">✕</button>
       </div>
-      <div id="grid"></div>
+      <div id="lists">
+        <section id="own">
+          <h3 data-t="ownLevels"></h3>
+          <div class="grid" id="ownGrid"></div>
+          <h3 data-t="gameLevels"></h3>
+        </section>
+        <div class="grid" id="grid"></div>
+      </div>
       <button id="openCreator" data-t="createLevel"></button>
     </div>
     <div id="creator" hidden role="dialog" data-aria="createLevel">

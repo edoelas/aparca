@@ -402,16 +402,47 @@ button:disabled {
 .bar h2 {
   font-size: 22px;
 }
-#grid {
+#lists {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  touch-action: pan-y;
+}
+#lists h3 {
+  margin: 4px 2px 8px;
+  font-size: 14px;
+  color: var(--dim);
+}
+.lvl .open {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  text-align: left;
+  background: none;
+  box-shadow: none;
+}
+.lvl .name {
+  overflow-wrap: anywhere;
+}
+.lvl .actions {
+  margin-top: auto;
+}
+.lvl .actions button {
+  flex: 1;
+  height: 34px;
+  padding: 0;
+}
+.lvl .actions .danger {
+  background: #d7263d;
+  color: #fff;
+}
+.grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
   gap: 12px;
   align-content: start;
   padding: 2px 2px 8px;
-  touch-action: pan-y;
 }
 .lvl {
   display: flex;

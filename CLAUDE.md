@@ -39,7 +39,8 @@ en `README.md`.
 
 - **Formato de los niveles**: las claves en español (`limites`, `coches`, `meta`…) y el código `n1-…`
   están en enlaces ya compartidos. Los campos nuevos deben ser opcionales.
-- **Claves de `localStorage`** (`mejor:<nivel>`, `borrador`, `idioma`, `tema`): guardan los récords.
+- **Claves de `localStorage`** (`mejor:<nivel>`, `misNiveles`, `borrador`, `borradorId`, `idioma`, `tema`):
+  guardan los récords y los niveles creados por cada jugador.
   Renombrar un nivel incluido borra su récord.
 - **La física** (`src/game/simulation.js`): cualquier ajuste cambia la dificultad y los tiempos de las
   medallas de todos los niveles. Si cambia, hay que repetir `npm run solve -- --all`.

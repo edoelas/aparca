@@ -81,7 +81,6 @@ export default {
   height: 'Alto',
   undo: 'Deshacer',
   redo: 'Rehacer',
-  newDone: 'Nivel vacío. Si te has equivocado, pulsa ↶.',
   hintNone: 'Toca algo para seleccionarlo y arrástralo para moverlo.',
   duplicate: 'Duplicar',
   hintStart: 'Tu coche. Gíralo con el tirador amarillo.',
@@ -108,4 +107,9 @@ export default {
   conePenalty: 'Segundos por cono',
   crashPenalty: 'Segundos por choque',
   keys: 'Conduce con las flechas o WASD. Reinicia con R.',
+  ownLevels: 'Mis niveles',
+  gameLevels: 'Niveles del juego',
+  editLevel: 'Editar',
+  confirmDelete: '¿Borrar?',
+  newDone: 'Nivel nuevo. El anterior está en \"Mis niveles\".',
 };
