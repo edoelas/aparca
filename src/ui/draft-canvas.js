@@ -1,4 +1,4 @@
-/* Pestaña gráfica del creador: herramientas, lienzo y campos de ajustes. */
+/* Vista de dibujo del creador: herramientas, lienzo y campos de ajustes. */
 import { centerOf, getElement } from '../editor/elements.js';
 import { findProblem } from '../editor/level-check.js';
 import { CAR } from '../game/car.js';
@@ -94,7 +94,7 @@ export function initDraftCanvas(editor) {
   const devicePixels = () => canvas.width / canvas.getBoundingClientRect().width;
 
   function render() {
-    if (!canvas.offsetParent) return; // la pestaña no está a la vista
+    if (!canvas.offsetParent) return; // el dibujo no está a la vista
     view = drawGame(canvas, createGame(editor.level), themeColors());
     editor.unit = devicePixels() / view[0];
     const ctx = canvas.getContext('2d');

@@ -77,7 +77,7 @@ test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async 
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');
-  await expect(page.locator('#json')).toBeVisible();
+  await expect(page.locator('#draft')).toBeVisible();
 });
 
 test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async ({ page }) => {
@@ -90,7 +90,8 @@ test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async (
   await page.reload();
   await page.locator('#edit').click();
   await page.locator('#openCreator').click();
-  await page.locator('#tabJson').click();
+  await page.locator('#settings summary').click();
+  await page.locator('#openJson').click();
   const level = JSON.parse(await page.locator('#json').inputValue());
   expect(level.nombre).toBe('Mi nivel');
   expect(level.coches).toHaveLength(1);
@@ -105,13 +106,14 @@ test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async (
   await expect(page.locator('#hud')).toHaveText(/^Mi nivel /);
 });
 
-test('un JSON incorrecto avisa y no deja probar ni cambiar de pestaña', async ({ page }) => {
+test('un JSON incorrecto avisa y no deja probar ni volver al dibujo', async ({ page }) => {
   await openCreator(page);
-  await page.locator('#tabJson').click();
+  await page.locator('#settings summary').click();
+  await page.locator('#openJson').click();
   await page.locator('#json').fill('{');
   await expect(page.locator('#err')).toHaveText(/^El texto no es JSON válido/);
   await page.locator('#apply').click();
-  await page.locator('#tabGraphic').click();
+  await page.locator('#closeJson').click();
   await expect(page.locator('#json')).toBeVisible();
 });
 
@@ -198,4 +200,18 @@ test('tras probar un borrador se vuelve al editor', async ({ page }) => {
   await page.locator('#close').click();
   await page.locator('.lvl').first().click();
   await expect(page.locator('#edit')).toHaveText('Niveles');
+});
+
+test('el editor siempre se abre por el dibujo, y el JSON va y vuelve', async ({ page }) => {
+  await openCreator(page);
+  await expect(page.locator('#openJson')).toBeHidden(); // está dentro de los ajustes
+  await page.locator('#settings summary').click();
+  await page.locator('#openJson').click();
+  await page.locator('#json').fill(formatLevel(solved));
+  await page.locator('#closeJson').click();
+  await expect(page.locator('#fName')).toHaveValue('Resuelto');
+  await page.locator('#openJson').click();
+  await page.locator('#close').click();
+  await page.locator('#openCreator').click();
+  await expect(page.locator('#draft')).toBeVisible();
 });

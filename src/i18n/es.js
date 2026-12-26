@@ -45,10 +45,8 @@ export default {
   createLevel: 'Crear nivel',
   goldDone: 'Oro conseguido',
   download: 'Descargar JSON',
-  downloadFail: 'No se pudo descargar: copia el texto de la pestaña JSON',
   test: 'Probar',
   newDraft: 'Nuevo',
-  graphic: 'Gráfico',
   car: 'Coche',
   cone: 'Cono',
   wall: 'Pared',
@@ -72,4 +70,7 @@ export default {
   warnGoal: 'La plaza está ocupada: puede que no se pueda aparcar.',
   warnSolved: 'El coche ya empieza aparcado.',
   backToEditor: 'Volver al editor',
+  editJson: 'Editar como JSON',
+  backToDrawing: 'Volver al dibujo',
+  downloadFail: 'No se pudo descargar: abre el JSON y copia el texto',
 };

@@ -53,10 +53,6 @@
           <button id="close" data-aria="close"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#close" /></svg></button>
         </div>
       </div>
-      <div class="tabs">
-        <button id="tabGraphic"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#draw" /></svg><span data-t="graphic"></span></button>
-        <button id="tabJson"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#code" /></svg><span>JSON</span></button>
-      </div>
       <div class="pane" id="paneGraphic">
         <div class="tools" id="tools">
           <button data-add="coches"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#car" /></svg><span data-t="car"></span></button>
@@ -85,7 +81,7 @@
               <span data-t="height"></span>
               <input id="fH" type="number" inputmode="numeric" min="120" max="1000" step="10" />
             </label>
-            <span></span>
+            <button id="openJson" data-aria="editJson"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#code" /></svg><span>JSON</span></button>
             <label>
               <span data-medal="oro"></span>
               <input id="fGold" type="number" inputmode="numeric" min="1" />
@@ -102,6 +98,7 @@
         </details>
       </div>
       <div class="pane" id="paneJson" hidden>
+        <button id="closeJson"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#draw" /></svg><span data-t="backToDrawing"></span></button>
         <textarea id="json" spellcheck="false" data-aria="json"></textarea>
         <button id="download"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#download" /></svg><span data-t="download"></span></button>
       </div>

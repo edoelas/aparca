@@ -1,4 +1,4 @@
-/* Panel "Crear nivel": pestañas, texto JSON y acciones sobre el borrador. */
+/* Panel "Crear nivel": el dibujo, el texto JSON (secundario) y las acciones sobre el borrador. */
 import { LevelEditor, blankLevel } from '../editor/level-editor.js';
 import { LevelError, formatLevel, parseLevel } from '../game/level.js';
 import { encodeLevel } from '../game/level-link.js';
@@ -28,7 +28,7 @@ const toFilename = (name) => {
 export function initCreator({ onPlay, onClose }) {
   const editor = new LevelEditor(loadDraft(), saveDraft);
   const graphic = initDraftCanvas(editor);
-  let tab = 'graphic';
+  let view = 'graphic'; // o 'json'
   let validJson = true;
   let link = '';
 
@@ -45,13 +45,11 @@ export function initCreator({ onPlay, onClose }) {
     if (text === formatLevel(editor.level)) link = `${SHARE_URL}#${code}`;
   }
 
-  function setTab(name) {
+  function setView(name) {
     if (name === 'graphic' && !validJson) return; // primero hay que corregir el JSON
-    tab = name;
+    view = name;
     $('paneGraphic').hidden = name !== 'graphic';
     $('paneJson').hidden = name !== 'json';
-    $('tabGraphic').setAttribute('aria-pressed', name === 'graphic');
-    $('tabJson').setAttribute('aria-pressed', name === 'json');
     if (name === 'json') {
       $('json').value = formatLevel(editor.level);
     } else {
@@ -76,10 +74,10 @@ export function initCreator({ onPlay, onClose }) {
     $('redo').disabled = !editor.canRedo;
   }
 
-  /** Muestra el borrador después de un cambio hecho fuera de la pestaña abierta. */
+  /** Muestra el borrador después de un cambio hecho fuera de la vista abierta. */
   function refresh() {
     validJson = true;
-    setTab(tab);
+    setView(view);
   }
 
   function undo() {
@@ -137,8 +135,8 @@ export function initCreator({ onPlay, onClose }) {
     }
   }
 
-  $('tabGraphic').onclick = () => setTab('graphic');
-  $('tabJson').onclick = () => setTab('json');
+  $('openJson').onclick = () => setView('json');
+  $('closeJson').onclick = () => setView('graphic');
   $('json').addEventListener('input', readJson);
   $('undo').onclick = undo;
   $('redo').onclick = redo;
@@ -152,15 +150,14 @@ export function initCreator({ onPlay, onClose }) {
   const open = () => {
     validJson = true;
     $('creator').hidden = false;
-    setTab(tab);
+    setView('graphic');
     saveDraft();
   };
   return {
     open,
-    /** Abre el panel por la pestaña JSON con un mensaje de error. */
+    /** Abre el panel con un mensaje de error. */
     openWithError(error) {
       open();
-      setTab('json');
       showMessage(errorText(error));
     },
     close: () => ($('creator').hidden = true),

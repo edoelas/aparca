@@ -45,10 +45,8 @@ export default {
   createLevel: 'Create level',
   goldDone: 'Gold achieved',
   download: 'Download JSON',
-  downloadFail: 'Download failed: copy the text in the JSON tab',
   test: 'Play',
   newDraft: 'New',
-  graphic: 'Visual',
   car: 'Car',
   cone: 'Cone',
   wall: 'Wall',
@@ -72,4 +70,7 @@ export default {
   warnGoal: 'The spot is taken: parking may be impossible.',
   warnSolved: 'The car already starts parked.',
   backToEditor: 'Back to editor',
+  editJson: 'Edit as JSON',
+  backToDrawing: 'Back to drawing',
+  downloadFail: 'Download failed: open the JSON and copy the text',
 };

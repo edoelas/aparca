@@ -279,12 +279,10 @@ input {
   -webkit-user-select: text;
   user-select: text;
 }
-.tabs,
 .tools {
   display: flex;
   gap: 6px;
 }
-.tabs button,
 .tools button {
   flex: 1;
   padding: 7px 2px;
@@ -375,6 +373,14 @@ summary {
   padding-top: 4px;
   font-weight: 400;
   font-size: 12px;
+}
+#openJson {
+  align-self: end;
+  font-size: 12px;
+  color: var(--dim);
+}
+#closeJson {
+  align-self: start;
 }
 .fields label:first-child {
   grid-column: 1/-1;
