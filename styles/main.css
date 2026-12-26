@@ -454,6 +454,19 @@ button:disabled {
   font-size: 14px;
   color: var(--dim);
 }
+#lists .city {
+  grid-column: 1 / -1;
+  margin: 10px 2px 0;
+  font-size: 18px;
+  color: var(--fg);
+}
+.city span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--dim);
+}
 .lvl .open {
   display: flex;
   flex-direction: column;
@@ -647,6 +660,10 @@ button:disabled {
   padding: 0;
   text-align: center;
   background: none;
+}
+#fCity button {
+  flex: 1;
+  min-height: 34px;
 }
 #creator .stepper button {
   background: none;

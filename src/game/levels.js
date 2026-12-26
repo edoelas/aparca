@@ -1,5 +1,6 @@
-/* Niveles incluidos en el juego, en el orden en que se juegan: de menor a mayor dificultad.
+/* Niveles incluidos en el juego, por ciudades y en el orden en que se juegan.
    Cada uno es un archivo de src/levels, con el mismo formato que descarga el editor. */
+import { CITIES, DEFAULT_CITY } from './cities.js';
 import { normalizeLevel } from './level.js';
 import primeraPlaza from '../levels/primera-plaza.json' with { type: 'json' };
 import enEspiga from '../levels/en-espiga.json' with { type: 'json' };
@@ -27,30 +28,44 @@ import maniobras from '../levels/maniobras.json' with { type: 'json' };
 import mediaVuelta from '../levels/media-vuelta.json' with { type: 'json' };
 import cajaDeCerillas from '../levels/caja-de-cerillas.json' with { type: 'json' };
 
-export const LEVELS = [
-  primeraPlaza,
-  enEspiga,
-  callejon,
-  bateria,
-  muros,
-  zigzag,
-  campoDeConos,
-  paralelo,
-  columnas,
-  garaje,
-  espigaInvertida,
-  rotonda,
-  entreCamiones,
-  enLinea,
-  laEse,
-  centroComercial,
-  espigaDoble,
-  muelle,
-  caracol,
-  encajonado,
-  laberinto,
-  paraleloJusto,
-  maniobras,
-  mediaVuelta,
-  cajaDeCerillas,
-].map(normalizeLevel);
+const BY_CITY = {
+  valencia: [
+    primeraPlaza,
+    enEspiga,
+    callejon,
+    bateria,
+    muros,
+    zigzag,
+    campoDeConos,
+    paralelo,
+    columnas,
+    garaje,
+    espigaInvertida,
+    rotonda,
+  ],
+  // Aquí aparecen las furgonetas y los camiones
+  barcelona: [
+    entreCamiones,
+    enLinea,
+    laEse,
+    centroComercial,
+    espigaDoble,
+    muelle,
+    caracol,
+    encajonado,
+    laberinto,
+    paraleloJusto,
+    maniobras,
+    mediaVuelta,
+    cajaDeCerillas,
+  ],
+};
+
+/** [{ city, levels }], con los niveles ya validados. */
+export const LEVELS_BY_CITY = CITIES.map((city) => ({ city, levels: BY_CITY[city].map(normalizeLevel) }));
+
+export const LEVELS = LEVELS_BY_CITY.flatMap(({ levels }) => levels);
+
+/** Ciudad de un nivel del juego o de uno propio. */
+export const cityOf = (level) =>
+  LEVELS_BY_CITY.find(({ levels }) => levels.includes(level))?.city ?? level.ciudad ?? DEFAULT_CITY;

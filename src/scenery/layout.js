@@ -1,31 +1,13 @@
-/* Reparte la decoración alrededor de un nivel. Cada celda se decide por separado a partir de una
-   semilla: el mismo nivel tiene siempre el mismo entorno, aunque cambie el tamaño de la pantalla. */
+/* Reparte el entorno de un nivel: parcelas, calles, farolas y piezas. Es igual para todas las ciudades;
+   lo que cambia de una a otra está en cities/. Cada parcela se decide por separado a partir de una
+   semilla: el mismo nivel tiene siempre el mismo entorno, aunque cambie el tamaño de la pantalla.
+   Escala: un coche mide 80 y equivale a unos 4 metros, así que un metro son 20 unidades. */
 import { bounds, clamp, isInside } from '../game/geometry.js';
 
-// Escala: un coche mide 80 y equivale a unos 4 metros, así que un metro son 20 unidades
-const HOUSE_CELL = 400; // parcela; los caminos van por sus bordes
-// Todas las casas miden lo mismo, para que la proporción con los coches sea igual en cada nivel
-const HOUSE = { long: 280, short: 180 };
-const HOUSE_CHANCE = 0.45;
-const HOUSE_GAP = 26; // hasta el nivel: deja sitio para la acera
-const LOT_MARGIN = 26; // del borde de la parcela al césped
-const GARDEN_CHANCE = 0.6; // en las parcelas sin casa
-const BORDERS = ['wood', 'hedge', null];
-const FEATURES = ['bed', 'pond', 'pergola'];
-const FEATURE_RADIUS = 46; // en el que cabe cualquiera de ellos
-export const PERGOLA = { w: 74, h: 52 };
-const STONE_STEP = 24;
-const CORNER_CHANCE = 0.6; // de que una esquina del jardín tenga plantas
-const GARDEN_PLANTS = ['bush', 'spiky', 'leafy', 'flowery'];
-export const PATH_WIDTH = 24;
-const PATH_CHANCE = 0.6;
-const LEVEL_GAP = 70; // del nivel a los bordes de su parcela
-const LAMP_OFFSET = PATH_WIDTH / 2 + 8;
 export const LAMP_RADIUS = 7;
+const LAMP_OFFSET = 8; // del borde de la calle a la farola
 const LAMP_GAP = 24;
-const TREE_CELL = 130;
-const TREE_CHANCE = 0.26;
-const PLANT_GAP = 14;
+const PLANT_GAP = 14; // de una planta al nivel
 
 /** Distancia de un punto al borde de un polígono, esté dentro o fuera. */
 export function distanceToEdge([x, y], polygon) {
@@ -68,43 +50,38 @@ function* cellsIn(area, origin, size) {
 
 /**
  * Reparte un eje en parcelas. El nivel ocupa las suyas, de la 0 a "count" - 1, y ningún borde exterior
- * lo cruza. "street" es el borde del nivel por el que pasa un camino.
+ * lo cruza. "street" es el borde del nivel por el que siempre pasa una calle.
  */
-function divide(start, length, from, to, streetFirst) {
-  const first = start - LEVEL_GAP;
-  const last = start + length + LEVEL_GAP;
-  const count = Math.max(1, Math.round((last - first) / HOUSE_CELL));
+function divide(start, length, from, to, { gap, cell }, streetFirst) {
+  const first = start - gap;
+  const last = start + length + gap;
+  const count = Math.max(1, Math.round((last - first) / cell));
   const at = (index) => {
-    if (index <= 0) return first + index * HOUSE_CELL;
-    if (index >= count) return last + (index - count) * HOUSE_CELL;
+    if (index <= 0) return first + index * cell;
+    if (index >= count) return last + (index - count) * cell;
     return first + ((last - first) * index) / count;
   };
   return {
     at,
     count,
     street: streetFirst ? 0 : count,
-    from: Math.min(0, Math.floor((from - first) / HOUSE_CELL) - 1),
-    to: count + Math.max(0, Math.ceil((to - last) / HOUSE_CELL) + 1),
+    from: Math.min(0, Math.floor((from - first) / cell) - 1),
+    to: count + Math.max(0, Math.ceil((to - last) / cell) + 1),
   };
 }
 
 function* lotsIn(columns, rows) {
   for (let row = rows.from; row < rows.to; row++) {
     for (let column = columns.from; column < columns.to; column++) {
-      yield {
-        column,
-        row,
-        left: columns.at(column),
-        right: columns.at(column + 1),
-        top: rows.at(row),
-        bottom: rows.at(row + 1),
-      };
+      const [left, top] = [columns.at(column), rows.at(row)];
+      const [w, h] = [columns.at(column + 1) - left, rows.at(row + 1) - top];
+      yield { column, row, left, top, w, h, x: left + w / 2, y: top + h / 2 };
     }
   }
 }
 
 /** El único camino que llega al nivel, desde la calle que pasa junto a su lado más largo. */
-function accessPath(limits, box, columns, rows) {
+function accessPath(limits, box, columns, rows, width) {
   const axis = box.h >= box.w ? 0 : 1; // 0: entra en horizontal
   const lines = axis === 0 ? columns : rows;
   const [start, length] = axis === 0 ? [box.x, box.w] : [box.y, box.h];
@@ -118,188 +95,135 @@ function accessPath(limits, box, columns, rows) {
   const [a, b] = touching.reduce((best, side) => (size(side) > size(best) ? side : best));
   const across = (a[1 - axis] + b[1 - axis]) / 2;
   const point = (along) => (axis === 0 ? [along, across] : [across, along]);
-  return { from: point(lines.at(lines.street)), to: point(edge), isMain: false };
+  return { from: point(lines.at(lines.street)), to: point(edge), isMain: false, width };
 }
 
-/** Grupos de tres plantas en las esquinas de un jardín: una grande y dos pequeñas a sus lados. */
-function cornerPlants({ x, y, w, h }, random) {
-  const plants = [];
-  for (const [cornerX, toRight] of [[x, 1], [x + w, -1]]) {
-    for (const [cornerY, toBottom] of [[y, 1], [y + h, -1]]) {
-      if (random() > CORNER_CHANCE) continue;
-      for (const [dx, dy, size] of [[38, 38, 19], [74, 32, 12], [32, 74, 12]]) {
-        plants.push({
-          x: cornerX + dx * toRight,
-          y: cornerY + dy * toBottom,
-          radius: size + random() * 3,
-          kind: GARDEN_PLANTS[Math.floor(random() * GARDEN_PLANTS.length)],
-          color: random(),
-        });
-      }
-    }
-  }
-  return plants;
-}
-
-/** Losas desde el borde de lo que hay en un jardín hasta el camino. */
-function stepsBetween([x, y], [toX, toY]) {
-  const distance = Math.hypot(toX - x, toY - y);
-  const [dx, dy] = [(toX - x) / distance, (toY - y) / distance];
-  const steps = [];
-  for (let at = FEATURE_RADIUS + 4; at < distance - PATH_WIDTH / 2 - 6; at += STONE_STEP) {
-    steps.push({ x: x + dx * at, y: y + dy * at });
-  }
-  return steps;
+/** ¿Se pisan un círculo y una pieza? A las plantas se les permite rozarse. */
+function overlaps({ x, y, radius }, piece) {
+  if (piece.radius) return Math.hypot(piece.x - x, piece.y - y) < (piece.radius + radius) * 0.9;
+  return Math.abs(piece.x - x) < piece.w / 2 + radius && Math.abs(piece.y - y) < piece.h / 2 + radius;
 }
 
 /**
  * @param area parte visible, en coordenadas del nivel
+ * @param city uno de los CITY_LOOKS
  * @returns
- *   houses: [{ x, y, w, h, color }] y plants: [{ x, y, radius, kind, color }], por su centro
- *   lawns: [{ x, y, w, h, border }], por su esquina; "border" es "wood", "hedge" o null
- *   features: [{ x, y, kind, color }], lo que hay en el centro de un jardín
- *   stones: [{ x, y }], losas que llevan hasta allí
- *   paths: [{ from, to, isMain }], de punto a punto; los que no son principales llevan a una casa o al nivel
+ *   grounds: suelos y pieces: lo demás, en el orden en que se dibujan (véase pieces/index.js)
+ *   paths: [{ from, to, width, isMain }], rectos; los que no son principales llevan a una pieza o al nivel
+ *   crossings: [[x, y]], donde se cruzan dos calles
  *   lamps: [{ x, y }]
- *   "color" va de 0 a 1
  */
-export function layoutScenery(limits, area, seed) {
+export function layoutScenery(limits, area, seed, city) {
+  const { street } = city;
   const box = bounds(limits);
-  const origin = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
   const isClear = (x, y, distance) =>
     !isInside([x, y], limits) && distanceToEdge([x, y], limits) > distance;
 
   const sideRandom = randomFor(seed + 4, 0, 0);
-  const columns = divide(box.x, box.w, area.x, area.x + area.w, sideRandom() < 0.5);
-  const rows = divide(box.y, box.h, area.y, area.y + area.h, sideRandom() < 0.5);
-  // El nivel hace esquina: solo tiene un camino a un lado y otro arriba o abajo
-  const hasPath = (lines, index) => {
+  const columns = divide(box.x, box.w, area.x, area.x + area.w, street, sideRandom() < 0.5);
+  const rows = divide(box.y, box.h, area.y, area.y + area.h, street, sideRandom() < 0.5);
+  // Salvo en ciudades con "isRing", el nivel solo tiene una calle a un lado y otra arriba o abajo
+  const hasStreet = (lines, index) => {
     if (index === lines.street) return true;
-    if (index >= 0 && index <= lines.count) return false;
-    return randomFor(seed + (lines === columns ? 2 : 3), index, 0)() < PATH_CHANCE;
+    if (index === 0 || index === lines.count) return Boolean(street.isRing);
+    if (index > 0 && index < lines.count) return false;
+    return randomFor(seed + (lines === columns ? 2 : 3), index, 0)() < street.chance;
   };
 
-  const [houses, lawns, features, stones, paths, posts] = [[], [], [], [], [], []];
-  const corners = []; // sitios para plantas, que se ocupan si al final están libres
+  const [grounds, pieces, plants, crossings, posts] = [[], [], [], [], []];
+  const paths = [accessPath(limits, box, columns, rows, street.access)];
+  const { gap, width } = street;
+  grounds.push({
+    kind: city.levelGround,
+    x: box.x + box.w / 2,
+    y: box.y + box.h / 2,
+    w: box.w + (gap - width / 2 - 10) * 2,
+    h: box.h + (gap - width / 2 - 10) * 2,
+  });
+
+  // Los monumentos van en las parcelas de al lado, a la altura del centro del nivel
+  const beyond = (lines) => (lines.street === 0 ? -1 : lines.count);
+  const middle = (lines) => lines.count >> 1;
+  const [beside, above] = seed % 2 ? city.landmarks : [...city.landmarks].reverse();
+  const landmarkFor = ({ column, row }) => {
+    if (column === beyond(columns) && row === middle(rows)) return beside;
+    return column === middle(columns) && row === beyond(rows) ? above : null;
+  };
+
   const addLamp = (x, y) => {
     if (isClear(x, y, LAMP_GAP)) posts.push({ x, y });
   };
-  paths.push(accessPath(limits, box, columns, rows));
-  lawns.push({
-    x: box.x - LEVEL_GAP + LOT_MARGIN,
-    y: box.y - LEVEL_GAP + LOT_MARGIN,
-    w: box.w + (LEVEL_GAP - LOT_MARGIN) * 2,
-    h: box.h + (LEVEL_GAP - LOT_MARGIN) * 2,
-    border: null,
-  });
-
-  for (const cell of lotsIn(columns, rows)) {
-    const { column, row, left, top, right, bottom } = cell;
-    const [width, height] = [right - left, bottom - top];
-    if (hasPath(rows, row)) {
-      paths.push({ from: [left, top], to: [right, top], isMain: true });
-      addLamp(left + width * 0.35, top + (column % 2 ? LAMP_OFFSET : -LAMP_OFFSET));
+  const side = width / 2 + LAMP_OFFSET;
+  for (const lot of lotsIn(columns, rows)) {
+    const { column, row, left, top, w, h } = lot;
+    if (hasStreet(rows, row)) {
+      paths.push({ from: [left, top], to: [left + w, top], width, isMain: true });
+      addLamp(left + w * 0.35, top + (column % 2 ? side : -side));
     }
-    if (hasPath(columns, column)) {
-      paths.push({ from: [left, top], to: [left, bottom], isMain: true });
-      addLamp(left + (row % 2 ? LAMP_OFFSET : -LAMP_OFFSET), top + height * 0.35);
+    if (hasStreet(columns, column)) {
+      paths.push({ from: [left, top], to: [left, top + h], width, isMain: true });
+      addLamp(left + (row % 2 ? side : -side), top + h * 0.35);
     }
+    if (hasStreet(rows, row) && hasStreet(columns, column)) crossings.push([left, top]);
     const isLevelLot = column >= 0 && column < columns.count && row >= 0 && row < rows.count;
     if (isLevelLot) continue;
 
     const random = randomFor(seed, column, row);
-    const lawn = {
-      x: left + LOT_MARGIN,
-      y: top + LOT_MARGIN,
-      w: width - LOT_MARGIN * 2,
-      h: height - LOT_MARGIN * 2,
-    };
-    // Del borde de algo centrado en (x, y) al camino más cercano, si la parcela da a alguno
-    const nearestExit = (x, y, w, h) =>
+    /** Punto de la calle más cercana en línea recta desde una pieza, si la parcela da a alguna. */
+    const nearestStreet = (piece) =>
       [
-        hasPath(rows, row) && { to: [x, top], distance: y - h / 2 - top },
-        hasPath(rows, row + 1) && { to: [x, bottom], distance: bottom - y - h / 2 },
-        hasPath(columns, column) && { to: [left, y], distance: x - w / 2 - left },
-        hasPath(columns, column + 1) && { to: [right, y], distance: right - x - w / 2 },
+        hasStreet(rows, row) && { to: [piece.x, top], distance: piece.y - piece.h / 2 - top },
+        hasStreet(rows, row + 1) && { to: [piece.x, top + h], distance: top + h - piece.y - piece.h / 2 },
+        hasStreet(columns, column) && { to: [left, piece.y], distance: piece.x - piece.w / 2 - left },
+        hasStreet(columns, column + 1) && { to: [left + w, piece.y], distance: left + w - piece.x - piece.w / 2 },
       ]
         .filter(Boolean)
         .sort((a, b) => a.distance - b.distance)[0]?.to;
-    const addLawn = () => {
-      lawns.push({ ...lawn, border: BORDERS[Math.floor(random() * BORDERS.length)] });
-      corners.push(...cornerPlants(lawn, random));
+    /** Lo que usan las ciudades para llenar una parcela. */
+    const kit = {
+      random,
+      pick: (list) => list[Math.floor(random() * list.length)],
+      ground: (piece) => grounds.push(piece),
+      place: (piece) => pieces.push(piece),
+      plant: (plant) => plants.push(plant), // solo se pone si al final su sitio está libre
+      nearestStreet,
+      connect(piece) {
+        const to = nearestStreet(piece);
+        if (to) paths.push({ from: [piece.x, piece.y], to, width: street.access, isMain: false });
+      },
     };
-    const addGarden = () => {
-      if (random() > GARDEN_CHANCE) return;
-      addLawn();
-      const feature = {
-        kind: FEATURES[Math.floor(random() * FEATURES.length)],
-        x: left + width * (0.3 + random() * 0.4),
-        y: top + height * (0.3 + random() * 0.4),
-        color: random(),
-      };
-      if (!isClear(feature.x, feature.y, FEATURE_RADIUS + PLANT_GAP)) return;
-      features.push(feature);
-      const exit = nearestExit(feature.x, feature.y, 0, 0);
-      if (exit) stones.push(...stepsBetween([feature.x, feature.y], exit));
-    };
-    if (random() > HOUSE_CHANCE) {
-      addGarden();
-      continue;
-    }
-    const isWide = random() < 0.5;
-    const [w, h] = isWide ? [HOUSE.long, HOUSE.short] : [HOUSE.short, HOUSE.long];
-    const margin = LOT_MARGIN + 14;
-    const x = left + margin + w / 2 + random() * (width - w - margin * 2);
-    const y = top + margin + h / 2 + random() * (height - h - margin * 2);
-    const fits = w + margin * 2 <= width && h + margin * 2 <= height;
-    if (!fits || !isClear(x, y, Math.hypot(w, h) / 2 + HOUSE_GAP)) {
-      addGarden();
-      continue;
-    }
-    houses.push({ x, y, w, h, color: random() });
-    addLawn();
-    const exit = nearestExit(x, y, w, h);
-    if (exit) paths.push({ from: [x, y], to: exit, isMain: false });
+    if (!landmarkFor(lot)?.(lot, kit)) city.fillLot(lot, kit);
   }
 
-  // Todos los caminos son horizontales o verticales
-  const touchesPath = (x, y, radius) =>
-    paths.some(({ from, to }) => {
-      const reach = radius + PATH_WIDTH / 2;
+  if (city.scatter) {
+    const { cell: size, chance, make } = city.scatter;
+    const origin = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+    for (const cell of cellsIn(area, origin, size)) {
+      const random = randomFor(seed + 1, cell.column, cell.row);
+      if (random() > chance) continue;
+      const plant = make(random);
+      const free = size - plant.radius * 2; // sin salirse de su celda, para que no se amontonen
+      const [x, y] = [cell.x + plant.radius + random() * free, cell.y + plant.radius + random() * free];
+      plants.push({ ...plant, x, y });
+    }
+  }
+
+  const touchesPath = ({ x, y, radius }) =>
+    paths.some(({ from, to, width: pathWidth }) => {
+      const reach = radius + pathWidth / 2;
       return (
         x > Math.min(from[0], to[0]) - reach && x < Math.max(from[0], to[0]) + reach &&
         y > Math.min(from[1], to[1]) - reach && y < Math.max(from[1], to[1]) + reach
       );
     });
-  const lamps = posts.filter(({ x, y }) => !touchesPath(x, y, LAMP_RADIUS));
-  const isNear = (list, x, y, distance) =>
-    list.some((item) => Math.hypot(item.x - x, item.y - y) < distance);
-
-  const plants = [];
-  const addPlant = (plant) => {
-    const { x, y, radius } = plant;
-    const onHouse = houses.some(
-      (house) =>
-        Math.abs(house.x - x) < house.w / 2 + radius && Math.abs(house.y - y) < house.h / 2 + radius,
-    );
+  const lamps = posts.filter((post) => !touchesPath({ ...post, radius: LAMP_RADIUS }));
+  for (const plant of plants) {
     const isFree =
-      !onHouse &&
-      !touchesPath(x, y, radius) &&
-      !isNear(features, x, y, radius + FEATURE_RADIUS) &&
-      !isNear(stones, x, y, radius + 10) &&
-      !isNear(lamps, x, y, radius + 10) &&
-      !plants.some((other) => Math.hypot(other.x - x, other.y - y) < (other.radius + radius) * 0.9);
-    if (isFree && isClear(x, y, radius + PLANT_GAP)) plants.push(plant);
-  };
-  corners.forEach(addPlant);
-  for (const cell of cellsIn(area, origin, TREE_CELL)) {
-    const random = randomFor(seed + 1, cell.column, cell.row);
-    if (random() > TREE_CHANCE) continue;
-    const radius = 34 + random() * 6;
-    // Sin salirse de su celda, para que no se amontonen
-    const x = cell.x + radius + random() * (TREE_CELL - radius * 2);
-    const y = cell.y + radius + random() * (TREE_CELL - radius * 2);
-    addPlant({ x, y, radius, kind: 'tree', color: random() });
+      isClear(plant.x, plant.y, plant.radius + PLANT_GAP) &&
+      !touchesPath(plant) &&
+      !lamps.some((lamp) => Math.hypot(lamp.x - plant.x, lamp.y - plant.y) < plant.radius + 10) &&
+      !pieces.some((piece) => overlaps(plant, piece));
+    if (isFree) pieces.push(plant);
   }
-  return { houses, plants, lawns, features, stones, paths, lamps };
+  return { grounds, pieces, paths, crossings, lamps };
 }

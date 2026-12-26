@@ -1,5 +1,5 @@
 /* Lista de niveles: los propios, si hay, y los del juego. */
-import { LEVELS } from '../game/levels.js';
+import { LEVELS_BY_CITY } from '../game/levels.js';
 import { nextGoal } from '../game/score.js';
 import { createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
@@ -59,8 +59,8 @@ function createDeleteButton(onDelete) {
 }
 
 /** Los lienzos toman su tamaño en pantalla, así que se dibujan ya colocados. */
-function showCards(container, cards, levels) {
-  container.replaceChildren(...cards);
+function showCards(container, cards, levels, children = cards) {
+  container.replaceChildren(...children);
   cards.forEach((card, i) => {
     drawGame(card.querySelector('canvas'), createGame(levels[i]), themeColors());
   });
@@ -97,13 +97,21 @@ export function initPicker({ onSelect, onSelectOwn, onEdit, onDelete, onClose, o
   return function openPicker({ index, id }) {
     $('levels').hidden = false;
     showOwn(id);
-    const cards = LEVELS.map((level, i) => {
-      const name = `${i + 1}. ${t('levelNames')[i]}`;
-      const content = describe(level, name, storage.getBest(level.nombre));
-      const card = createElement('button', i === index ? 'lvl current' : 'lvl', ...content);
-      card.onclick = () => onSelect(i);
-      return card;
-    });
-    showCards($('grid'), cards, LEVELS);
+    const [cards, shown, children] = [[], [], []];
+    for (const { city, levels } of LEVELS_BY_CITY) {
+      const [name, about] = t('cities')[city];
+      children.push(createElement('h3', 'city', name, createElement('span', '', about)));
+      for (const level of levels) {
+        const i = cards.length;
+        const title = `${i + 1}. ${t('levelNames')[i]}`;
+        const content = describe(level, title, storage.getBest(level.nombre));
+        const card = createElement('button', i === index ? 'lvl current' : 'lvl', ...content);
+        card.onclick = () => onSelect(i);
+        cards.push(card);
+        shown.push(level);
+        children.push(card);
+      }
+    }
+    showCards($('grid'), cards, shown, children);
   };
 }

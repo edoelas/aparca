@@ -1,14 +1,28 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
+import { CITIES } from '../../src/game/cities.js';
 import { bounds, isInside, rect } from '../../src/game/geometry.js';
 import { LEVELS } from '../../src/game/levels.js';
+import { BASE_COLORS } from '../../src/scenery/cities/base-colors.js';
+import { CITY_LOOKS } from '../../src/scenery/cities/index.js';
 import { distanceToEdge, layoutScenery, seedFrom } from '../../src/scenery/layout.js';
+import { PIECES } from '../../src/scenery/pieces/index.js';
 
 const around = (limits, margin) => {
   const { x, y, w, h } = bounds(limits);
   return { x: x - margin, y: y - margin, w: w + margin * 2, h: h + margin * 2 };
 };
+
+/** Cada nivel en cada ciudad: los niveles propios pueden usar cualquiera. */
+const layouts = CITIES.flatMap((city) =>
+  LEVELS.map(({ nombre, limites }) => ({
+    name: `${nombre} en ${city}`,
+    city,
+    limites,
+    ...layoutScenery(limites, around(limites, 900), seedFrom(nombre), CITY_LOOKS[city]),
+  })),
+);
 
 test('el entorno está separado del juego: solo lo importa main.js', async () => {
   const src = new URL('../../src/', import.meta.url);
@@ -20,6 +34,16 @@ test('el entorno está separado del juego: solo lo importa main.js', async () =>
   assert.deepEqual(users, ['main.js']);
 });
 
+test('todas las ciudades tienen aspecto, con los mismos colores en los dos temas', () => {
+  assert.deepEqual(Object.keys(CITY_LOOKS).sort(), [...CITIES].sort());
+  for (const { colors } of Object.values(CITY_LOOKS)) {
+    const { night, ...dark } = colors.dark;
+    assert.ok(night);
+    assert.deepEqual(Object.keys(dark).sort(), Object.keys(colors.light).sort());
+    for (const key of Object.keys(BASE_COLORS.dark)) assert.ok(key in colors.dark, key);
+  }
+});
+
 test('distanceToEdge mide al lado más cercano', () => {
   const square = rect(0, 0, 100, 100);
   assert.equal(distanceToEdge([50, 10], square), 10);
@@ -27,72 +51,74 @@ test('distanceToEdge mide al lado más cercano', () => {
 });
 
 test('nada invade el nivel, tampoco en los que tienen huecos', () => {
-  for (const { nombre, limites } of LEVELS) {
-    const layout = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
-    const { houses, plants, lawns, features, stones, lamps } = layout;
-    assert.ok(houses.length && plants.length > 10 && lawns.length && features.length && lamps.length, nombre);
-    for (const { x, y } of [...features, ...stones, ...lamps]) {
-      assert.ok(!isInside([x, y], limites));
-      assert.ok(distanceToEdge([x, y], limites) > 20);
+  for (const { name, limites, grounds, pieces, lamps } of layouts) {
+    assert.ok(pieces.length > 20 && lamps.length, name);
+    for (const { kind } of [...grounds, ...pieces]) assert.ok(PIECES[kind], kind);
+    const box = bounds(limites);
+    for (const { kind, x, y, radius, w, h } of pieces) {
+      if (radius) {
+        assert.ok(!isInside([x, y], limites), `${kind} en ${name}`);
+        assert.ok(distanceToEdge([x, y], limites) > radius, `${kind} en ${name}`);
+      } else {
+        const apart =
+          Math.abs(x - box.x - box.w / 2) > (w + box.w) / 2 || Math.abs(y - box.y - box.h / 2) > (h + box.h) / 2;
+        assert.ok(apart, `${kind} en ${name}`);
+      }
     }
-    for (const { x, y, w, h } of houses) {
-      assert.ok(!isInside([x, y], limites));
-      assert.ok(distanceToEdge([x, y], limites) > Math.hypot(w, h) / 2);
-    }
-    for (const { x, y, radius } of plants) {
-      assert.ok(!isInside([x, y], limites));
-      assert.ok(distanceToEdge([x, y], limites) > radius);
+    for (const { x, y } of lamps) assert.ok(distanceToEdge([x, y], limites) > 20, name);
+  }
+});
+
+test('las calles no atraviesan edificios, plantas ni farolas', () => {
+  for (const { name, paths, pieces, lamps } of layouts) {
+    const obstacles = [...pieces.filter(({ kind }) => kind !== 'stone'), ...lamps.map((lamp) => ({ ...lamp, radius: 7 }))];
+    for (const { from, to, width } of paths.filter((path) => path.isMain)) {
+      for (const { kind = 'farola', x, y, radius, w = radius * 2, h = radius * 2 } of obstacles) {
+        const [rx, ry] = [(w + width) / 2, (h + width) / 2];
+        const crossed = from[0] < x + rx && to[0] > x - rx && from[1] < y + ry && to[1] > y - ry;
+        const alongOnly = from[0] === to[0] ? Math.abs(x - from[0]) >= rx : Math.abs(y - from[1]) >= ry;
+        assert.ok(!crossed || alongOnly, `${kind} en ${name}`);
+      }
     }
   }
 });
 
-test('los caminos principales no atraviesan casas, plantas ni farolas', () => {
-  for (const { nombre, limites } of LEVELS) {
-    const layout = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
-    const obstacles = [
-      ...layout.houses,
-      ...layout.plants.map(({ x, y, radius }) => ({ x, y, w: radius * 2, h: radius * 2 })),
-      ...layout.lamps.map(({ x, y }) => ({ x, y, w: 14, h: 14 })),
-    ];
-    for (const { from, to } of layout.paths.filter((path) => path.isMain)) {
-      const crossed = obstacles.some(
-        ({ x, y, w, h }) =>
-          from[0] < x + w / 2 && to[0] > x - w / 2 && from[1] < y + h / 2 && to[1] > y - h / 2,
-      );
-      assert.ok(!crossed, nombre);
-    }
-  }
-});
-
-test('ningún camino cruza el nivel y solo uno llega hasta él', () => {
-  for (const { nombre, limites } of LEVELS) {
-    const { paths } = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
+test('ninguna calle cruza el nivel y solo un camino llega hasta él', () => {
+  for (const { name, limites, paths } of layouts) {
     const { x, y, w, h } = bounds(limites);
     const touching = paths.filter(
       ({ from, to }) =>
         Math.max(from[0], to[0]) >= x && Math.min(from[0], to[0]) <= x + w &&
         Math.max(from[1], to[1]) >= y && Math.min(from[1], to[1]) <= y + h,
     );
-    assert.equal(touching.length, 1, nombre);
-    assert.ok(distanceToEdge(touching[0].to, limites) < 1, nombre);
+    assert.equal(touching.length, 1, name);
+    assert.ok(distanceToEdge(touching[0].to, limites) < 1, name);
   }
 });
 
-test('las casas miden lo mismo en todos los niveles', () => {
-  const sizes = LEVELS.flatMap(({ nombre, limites }) =>
-    layoutScenery(limites, around(limites, 900), seedFrom(nombre)).houses.map(({ w, h }) =>
-      [w, h].sort().join('×'),
-    ),
-  );
-  assert.equal(new Set(sizes).size, 1);
+test('cada nivel tiene al lado un monumento de su ciudad', () => {
+  const landmarks = { valencia: ['hemisferic', 'church'], barcelona: ['basilica', 'mosaicPlaza'] };
+  for (const { name, city, pieces } of layouts) {
+    assert.ok(pieces.some(({ kind }) => landmarks[city].includes(kind)), name);
+  }
+});
+
+test('las casas y las barracas miden lo mismo en todos los niveles', () => {
+  for (const type of ['house', 'barraca']) {
+    const found = layouts.flatMap(({ pieces }) => pieces.filter(({ kind }) => kind === type));
+    assert.equal(new Set(found.map(({ w, h }) => [w, h].sort().join('×'))).size, 1, type);
+  }
 });
 
 test('el mismo nivel conserva su entorno al agrandar la pantalla', () => {
   const limits = rect(0, 0, 300, 400);
-  const small = layoutScenery(limits, around(limits, 200), 7);
-  const large = layoutScenery(limits, around(limits, 600), 7);
-  const contains = (list, item) => list.some((other) => other.x === item.x && other.y === item.y);
-  assert.ok(small.houses.every((house) => contains(large.houses, house)));
-  assert.ok(large.plants.length > small.plants.length);
-  assert.notDeepEqual(layoutScenery(limits, around(limits, 200), 8), small);
+  for (const city of Object.values(CITY_LOOKS)) {
+    const small = layoutScenery(limits, around(limits, 200), 7, city);
+    const large = layoutScenery(limits, around(limits, 1500), 7, city);
+    const buildings = ({ pieces }) => pieces.filter(({ kind }) => PIECES[kind].light === 'body');
+    const places = new Set(buildings(large).map(({ kind, x, y }) => `${kind} ${x} ${y}`));
+    assert.ok(buildings(small).every(({ kind, x, y }) => places.has(`${kind} ${x} ${y}`)));
+    assert.ok(large.pieces.length > small.pieces.length);
+    assert.notDeepEqual(layoutScenery(limits, around(limits, 200), 8, city), small);
+  }
 });

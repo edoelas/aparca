@@ -3,7 +3,7 @@ import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { rect } from '../../src/game/geometry.js';
 import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
-import { LEVELS } from '../../src/game/levels.js';
+import { LEVELS, cityOf } from '../../src/game/levels.js';
 import { createGame, isParked, obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
 import { placeCar } from '../../src/game/car.js';
 import { makeLevel } from './helpers.js';
@@ -50,6 +50,14 @@ test('solo los vehículos aparcados tienen tipo', () => {
   assert.deepEqual(level.coches, coches);
   assert.deepEqual(level.inicio, minimal.inicio);
   assert.deepEqual(parseLevel(formatLevel(level)), level);
+});
+
+test('la ciudad es opcional y una desconocida se ignora', () => {
+  assert.ok(!('ciudad' in normalizeLevel(minimal)));
+  assert.ok(!('ciudad' in normalizeLevel({ ...minimal, ciudad: 'atlantis' })));
+  assert.equal(normalizeLevel({ ...minimal, ciudad: 'barcelona' }).ciudad, 'barcelona');
+  assert.equal(cityOf(normalizeLevel(minimal)), 'valencia');
+  assert.equal(cityOf(LEVELS.at(-1)), 'barcelona');
 });
 
 test('un JSON mal escrito da errJson con el detalle', () => {

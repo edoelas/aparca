@@ -157,3 +157,13 @@ test('se elige el tipo de vehículo, se duplica con él y se puede deshacer', ()
   editor.undo();
   assert.equal(editor.level.coches[1].tipo, 'camion');
 });
+
+test('se elige la ciudad y se puede deshacer', () => {
+  assert.equal(editor.city, 'valencia');
+  editor.setCity('barcelona');
+  assert.equal(editor.level.ciudad, 'barcelona');
+  editor.setCity('valencia');
+  assert.ok(!('ciudad' in editor.level));
+  editor.undo();
+  assert.equal(editor.city, 'barcelona');
+});

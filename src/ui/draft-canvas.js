@@ -1,6 +1,7 @@
 /* Vista de dibujo del creador: herramientas, lienzo y campos de ajustes. */
 import { centerOf, dimensionsOf, getElement } from '../editor/elements.js';
 import { findProblem } from '../editor/level-check.js';
+import { CITIES } from '../game/cities.js';
 import { bounds, corners, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
@@ -139,6 +140,10 @@ export function initDraftCanvas(editor) {
     $('fW').value = w;
     $('fH').value = h;
     for (const control of [$('fW'), $('fH'), ...sizeButtons]) control.disabled = !editor.resizable;
+    for (const button of $('fCity').children) {
+      button.textContent = t('cities')[button.dataset.city][0];
+      button.setAttribute('aria-pressed', button.dataset.city === editor.city);
+    }
     $('settingsInfo').textContent = `${w} × ${h}`;
     $('fGold').value = tiempos.oro;
     $('fSilver').value = tiempos.plata;
@@ -187,6 +192,15 @@ export function initDraftCanvas(editor) {
   }
   $('oneWay').onclick = act(() => editor.toggleOneWay());
 
+  for (const city of CITIES) {
+    const button = document.createElement('button');
+    button.dataset.city = city;
+    button.onclick = () => {
+      editor.setCity(city);
+      fillFields();
+    };
+    $('fCity').append(button);
+  }
   $('fName').oninput = () => editor.rename($('fName').value);
   /** Al cambiar cualquiera de los campos, aplica todos y muestra los valores ya corregidos. */
   function bindFields(ids, apply) {

@@ -1,5 +1,6 @@
 /* Edición de un nivel, sin depender de la pantalla: recibe puntos en coordenadas del nivel.
    No hay modos: tocar selecciona, arrastrar mueve y los botones añaden. */
+import { DEFAULT_CITY } from '../game/cities.js';
 import { bounds, clamp, isRect, rect } from '../game/geometry.js';
 import { normalizeLevel } from '../game/level.js';
 import {
@@ -185,6 +186,17 @@ export class LevelEditor {
 
   toggleOneWay() {
     this.level.meta.unSentido = !this.level.meta.unSentido;
+    this.#commit();
+  }
+
+  get city() {
+    return this.level.ciudad ?? DEFAULT_CITY;
+  }
+
+  setCity(city) {
+    // La ciudad por defecto no se escribe: así los niveles anteriores no cambian
+    if (city === DEFAULT_CITY) delete this.level.ciudad;
+    else this.level.ciudad = city;
     this.#commit();
   }
 

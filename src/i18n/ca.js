@@ -120,7 +120,12 @@ export default {
   on: 'Activades',
   off: 'Desactivades',
   background: 'Fons',
-  decorated: 'Amb jardins',
   plain: 'Llis',
   shared: 'Enllaç del nivell copiat',
+  city: 'Ciutat',
+  decorated: 'Ciutat',
+  cities: {
+    valencia: ['València', 'Entre hortes i tarongers'],
+    barcelona: ['Barcelona', 'Novetat: furgonetes i camions'],
+  },
 };

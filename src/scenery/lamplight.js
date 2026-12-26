@@ -36,24 +36,25 @@ function blockLight(ctx, lamp, a, b) {
   ctx.fill();
 }
 
-function castShadows(ctx, lamp, houses, plants) {
-  for (const { x, y, w, h } of houses) {
+function castShadows(ctx, lamp, bodies, crowns) {
+  for (const { x, y, w, h, outline } of bodies) {
     if (Math.hypot(x - lamp.x, y - lamp.y) > REACH + Math.hypot(w, h) / 2) continue;
-    const [left, top, right, bottom] = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
-    const corners = [[left, top], [right, top], [right, bottom], [left, bottom]];
-    corners.forEach((corner, i) => blockLight(ctx, lamp, corner, corners[(i + 1) % 4]));
+    outline.forEach((corner, i) => blockLight(ctx, lamp, corner, outline[(i + 1) % outline.length]));
   }
-  for (const { x, y, radius, kind } of plants) {
+  for (const { x, y, radius } of crowns) {
     const distance = Math.hypot(x - lamp.x, y - lamp.y);
-    if (kind !== 'tree' || distance > REACH + radius) continue;
+    if (distance > REACH + radius) continue;
     // Por el centro de la copa: la mitad que mira a la farola queda iluminada
     const [nx, ny] = [(-(y - lamp.y) / distance) * radius, ((x - lamp.x) / distance) * radius];
     blockLight(ctx, lamp, [x + nx, y + ny], [x - nx, y - ny]);
   }
 }
 
-/** @param view transformación del nivel a píxeles de "target" */
-export function paintLight(target, view, { lamps, houses, plants }, { ambient, lamp: color }) {
+/**
+ * @param view transformación del nivel a píxeles de "target"
+ * @param scene bodies: edificios, con su "outline"; crowns: copas de árbol
+ */
+export function paintLight(target, view, { lamps, bodies, crowns }, { ambient, lamp: color }) {
   const { width, height } = target.canvas;
   const [w, h] = [Math.ceil(width * DETAIL), Math.ceil(height * DETAIL)];
   const map = layer(w, h);
@@ -71,7 +72,7 @@ export function paintLight(target, view, { lamps, houses, plants }, { ambient, l
     beam.fillRect(lamp.x - REACH, lamp.y - REACH, REACH * 2, REACH * 2);
     beam.globalCompositeOperation = 'destination-out';
     beam.fillStyle = '#000';
-    castShadows(beam, lamp, houses, plants);
+    castShadows(beam, lamp, bodies, crowns);
     beam.globalCompositeOperation = 'source-over';
     map.drawImage(beam.canvas, 0, 0);
   }

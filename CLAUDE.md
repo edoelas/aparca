@@ -27,11 +27,14 @@ en `README.md`.
   probarla en Node.
 - El entorno decorativo va entero en `src/scenery`, con sus colores y constantes. Solo lo importa
   `src/main.js`, que se lo pasa al dibujo como `drawBackground`: el juego tiene que funcionar igual sin él.
+- Lo propio de una ciudad va en `src/scenery/cities`; el reparto (`layout.js`) y los dibujos (`pieces`) son
+  comunes y no deben mencionar ninguna.
 - No añadas dependencias al juego. Las de desarrollo, solo si hay un motivo claro.
 - Comentarios y textos en español; nombres de variables y funciones en inglés.
 - Todo texto visible sale de `src/i18n/`, y cada clave nueva va en los tres idiomas (`es`, `en`, `ca`).
   Hay un test que lo comprueba.
-- Cada nivel incluido es un archivo de `src/levels/`. Los pasos para añadir uno están en `README.md`.
+- Cada nivel incluido es un archivo de `src/levels/`. Los pasos para añadir uno, o una ciudad, están
+  en `README.md`.
 - Los niveles pueden venir de un enlace ajeno: valídalos con `parseLevel` y no metas sus textos en
   `innerHTML`.
 - Si añades archivos que necesite la web fuera de `src/` y `styles/`, inclúyelos en

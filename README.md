@@ -27,7 +27,7 @@ Abrir `index.html` con doble clic no funciona, porque el navegador no carga mód
 | `src/levels/` | Un archivo JSON por cada nivel incluido |
 | `src/editor/` | Lógica del editor de niveles. Sin DOM |
 | `src/ui/` | Dibujo, mandos, paneles, idioma, tema y almacenamiento |
-| `src/scenery/` | Decoración que rodea el circuito: reparto, casas, jardines, plantas, luces y colores. No afecta al juego |
+| `src/scenery/` | Decoración que rodea el circuito. No afecta al juego. `cities/` tiene el aspecto de cada ciudad y `pieces/`, los dibujos que comparten |
 | `src/i18n/` | Textos de cada idioma |
 | `tests/unit/`, `tests/e2e/` | Tests de la lógica y del juego en el navegador |
 
@@ -47,11 +47,21 @@ la dirección en cuanto el nivel ha cargado.
 
 1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).
 2. Guarda el archivo en `src/levels/`.
-3. Impórtalo en `src/game/levels.js` y ponlo en la lista, en el orden en que se debe jugar.
+3. Impórtalo en `src/game/levels.js` y ponlo en la lista de su ciudad, en el orden en que se debe jugar.
 4. Añade su nombre a `levelNames`, en la misma posición, en los tres idiomas de `src/i18n/`.
 5. Ejecuta `npm run solve`: busca cómo superar el nivel sin choques, guarda la solución y propone los
    tiempos de las medallas.
 6. Pasa `npm test`: comprueba que el nivel es válido, que se puede empezar y que la plaza está libre.
+
+## Añadir una ciudad
+
+Los niveles incluidos se agrupan por ciudades, y cada una tiene su propio fondo.
+
+1. Añade su nombre a `src/game/cities.js` y sus niveles a `src/game/levels.js`.
+2. Crea su aspecto en `src/scenery/cities/` y regístralo en el `index.js` de esa carpeta, que explica qué
+   se puede configurar: calles, colores, monumentos y qué hay en cada parcela. El reparto es común.
+3. Si necesita dibujos nuevos, van en `src/scenery/pieces/`, para que los puedan usar las demás.
+4. Pon su nombre y su novedad en `cities`, en los tres idiomas de `src/i18n/`.
 
 ## Despliegue
 
@@ -62,6 +72,8 @@ Cada push a `main` ejecuta los tests y, si pasan, publica `index.html`, `src/` y
 En **Niveles → Crear nivel**. Los tres botones de arriba añaden un coche, un cono o una pared; al tocar un elemento se
 selecciona, y se arrastra para moverlo. Los tiradores amarillos lo giran o cambian su tamaño.
 Los coches aparcados pueden ser también furgonetas o camiones (`"tipo": "furgoneta"` o `"camion"` en el JSON).
+
+En los ajustes se elige la ciudad del fondo (`"ciudad"` en el JSON, opcional).
 
 Con teclado: flechas para mover, <kbd>R</kbd> para girar, <kbd>Supr</kbd> para borrar,
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacer y <kbd>Ctrl</kbd>+<kbd>Y</kbd> para rehacer.

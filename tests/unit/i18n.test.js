@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
+import { CITIES } from '../../src/game/cities.js';
 import { LEVELS } from '../../src/game/levels.js';
 import { MEDALS } from '../../src/game/score.js';
 import ca from '../../src/i18n/ca.js';
@@ -17,6 +18,7 @@ for (const [code, texts] of Object.entries({ ca, en, es })) {
   test(`"${code}" tiene todos los textos`, () => {
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(es).sort());
     assert.equal(texts.levelNames.length, LEVELS.length);
+    assert.deepEqual(Object.keys(texts.cities), CITIES);
     for (const medal of MEDALS) assert.equal(texts.medals[medal].length, 2);
   });
 }

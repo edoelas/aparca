@@ -120,7 +120,12 @@ export default {
   on: 'Activadas',
   off: 'Desactivadas',
   background: 'Fondo',
-  decorated: 'Con jardines',
   plain: 'Liso',
   shared: 'Enlace del nivel copiado',
+  city: 'Ciudad',
+  decorated: 'Ciudad',
+  cities: {
+    valencia: ['Valencia', 'Entre huertas y naranjos'],
+    barcelona: ['Barcelona', 'Novedad: furgonetas y camiones'],
+  },
 };

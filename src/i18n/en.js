@@ -120,7 +120,12 @@ export default {
   on: 'On',
   off: 'Off',
   background: 'Background',
-  decorated: 'Gardens',
   plain: 'Plain',
   shared: 'Level link copied',
+  city: 'City',
+  decorated: 'City',
+  cities: {
+    valencia: ['Valencia', 'Among orchards and orange trees'],
+    barcelona: ['Barcelona', 'New: vans and trucks'],
+  },
 };

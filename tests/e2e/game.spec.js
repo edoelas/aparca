@@ -99,6 +99,25 @@ test('se elige otro nivel de la lista', async ({ page }) => {
   await expect(page.locator('#hud')).toHaveText(/^Nivel 3 /);
 });
 
+test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async ({ page }) => {
+  await page.goto('');
+  await page.locator('#edit').click();
+  await expect(page.locator('#grid .city')).toHaveText([/^Valencia/, /^Barcelona/]);
+  await page.locator('#grid .lvl').nth(11).click();
+  await expect(page.locator('#toast')).toBeHidden();
+  await page.locator('#edit').click();
+  await page.locator('#grid .lvl').nth(12).click();
+  await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y camiones');
+});
+
+test('se elige la ciudad de un nivel propio', async ({ page }) => {
+  await openCreator(page);
+  await page.locator('#settings summary').click();
+  await page.getByRole('button', { name: 'Barcelona' }).click();
+  await expect(page.getByRole('button', { name: 'Barcelona' })).toHaveAttribute('aria-pressed', 'true');
+  expect((await readDraft(page)).ciudad).toBe('barcelona');
+});
+
 test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async ({ page }) => {
   await page.goto(`#${await encodeLevel(formatLevel(solved))}`);
   await expect(page.locator('#hud')).toHaveText(/^Resuelto /);
@@ -403,7 +422,7 @@ test('el fondo se puede dejar liso, y se recuerda', async ({ page }) => {
   await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
   await expect.poll(isDecorated).toBe(false);
   await page.locator('#openOptions').click();
-  await page.getByRole('button', { name: 'Con jardines' }).click();
+  await page.getByRole('button', { name: 'Ciudad' }).click();
   await expect.poll(isDecorated).toBe(true);
 });
 

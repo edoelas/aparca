@@ -1,7 +1,7 @@
 /* Punto de entrada: une la partida, los paneles y el bucle de dibujo. */
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
 import { decodeLevel, isLevelCode } from './game/level-link.js';
-import { LEVELS } from './game/levels.js';
+import { LEVELS, cityOf } from './game/levels.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import { Scenery } from './scenery/scenery.js';
@@ -22,6 +22,7 @@ import { drawGame } from './ui/renderer.js';
 import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
 import { initShare, prepareShare } from './ui/share.js';
 import { library, storage } from './ui/storage.js';
+import { showToast } from './ui/toast.js';
 import { initTheme, themeColors, themeName } from './ui/theme.js';
 
 const STEP = 1 / 120; // la física avanza a pasos fijos, sea cual sea la pantalla
@@ -57,6 +58,8 @@ function setDraftMode(active) {
 }
 
 function playBuiltin(index) {
+  const city = cityOf(LEVELS[index]);
+  if (game && city !== cityOf(game.level)) showToast(t('cities')[city].join(' · '));
   levelIndex = index;
   isCustom = false;
   setDraftMode(false);
@@ -180,7 +183,7 @@ function renderHud() {
 function startLoop() {
   let last = performance.now();
   let pending = 0;
-  const drawScenery = (ctx, view) => scenery.draw(ctx, game.level, view, themeName());
+  const drawScenery = (ctx, view) => scenery.draw(ctx, game.level, view, themeName(), cityOf(game.level));
   requestAnimationFrame(function frame(now) {
     const elapsed = Math.min(MAX_FRAME, Math.max(0, now - last) / 1000);
     pending += elapsed;

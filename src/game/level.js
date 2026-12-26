@@ -1,6 +1,7 @@
 /* Formato de los niveles. Las claves están en español porque forman parte de los JSON y enlaces
    ya compartidos: cambiarlas los rompería. */
 import { CAR, VEHICLES } from './car.js';
+import { CITIES } from './cities.js';
 
 /** Nivel no válido. "key" es la clave del texto traducido; "detail", un añadido sin traducir. */
 export class LevelError extends Error {
@@ -38,6 +39,8 @@ export function normalizeLevel(data) {
   need(isPolygon(data.limites), 'errLimits');
   const level = {
     nombre: String(data.nombre ?? ''),
+    // Una ciudad desconocida puede venir de una versión más nueva: se juega con la de siempre
+    ...(CITIES.includes(data.ciudad) && { ciudad: data.ciudad }),
     limites: data.limites,
     paredes: data.paredes ?? [],
     coches: data.coches ?? [],
