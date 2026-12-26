@@ -18,6 +18,10 @@ function write(key, value) {
   }
 }
 
+/** true o false, o null si no se ha elegido. */
+const readFlag = (key) => ({ si: true, no: false })[read(key)] ?? null;
+const writeFlag = (key, enabled) => write(key, enabled ? 'si' : 'no');
+
 const bestKey = (levelName) => `mejor:${levelName}`;
 
 export const storage = {
@@ -25,9 +29,11 @@ export const storage = {
   setTheme: (theme) => write('tema', theme),
   getLanguage: () => read('idioma'),
   setLanguage: (code) => write('idioma', code),
-  /** true o false, o null si no se ha elegido. */
-  getMotion: () => ({ si: true, no: false })[read('animaciones')] ?? null,
-  setMotion: (enabled) => write('animaciones', enabled ? 'si' : 'no'),
+  getMotion: () => readFlag('animaciones'),
+  setMotion: (enabled) => writeFlag('animaciones', enabled),
+  /** El entorno decorado alrededor del circuito. */
+  getScenery: () => readFlag('fondo'),
+  setScenery: (enabled) => writeFlag('fondo', enabled),
   getDraft: () => read('borrador'),
   setDraft: (text) => write('borrador', text),
   /** Id en "Mis niveles" del borrador abierto, o null si aún no está guardado. */

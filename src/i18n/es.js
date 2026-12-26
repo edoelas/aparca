@@ -119,4 +119,7 @@ export default {
   animations: 'Animaciones',
   on: 'Activadas',
   off: 'Desactivadas',
+  background: 'Fondo',
+  decorated: 'Con jardines',
+  plain: 'Liso',
 };

@@ -5,6 +5,7 @@ import { LEVELS } from './game/levels.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import { Scenery } from './scenery/scenery.js';
+import { hasScenery, initBackground } from './ui/background.js';
 import {
   centerControls, initControls, input, releaseControls, renderControls, updateControls,
 } from './ui/controls.js';
@@ -173,6 +174,7 @@ function renderHud() {
 function startLoop() {
   let last = performance.now();
   let pending = 0;
+  const drawScenery = (ctx, view) => scenery.draw(ctx, game.level, view, themeName());
   requestAnimationFrame(function frame(now) {
     const elapsed = Math.min(MAX_FRAME, Math.max(0, now - last) / 1000);
     pending += elapsed;
@@ -189,7 +191,7 @@ function startLoop() {
     drawGame($('c'), game, themeColors(), {
       effects,
       frame: $('c').parentElement,
-      drawBackground: (ctx, view) => scenery.draw(ctx, game.level, view, themeName()),
+      drawBackground: hasScenery() ? drawScenery : null,
     });
     requestAnimationFrame(frame);
   });
@@ -200,6 +202,7 @@ function startLoop() {
 function init() {
   initTheme();
   initMotion();
+  initBackground();
   initLanguage();
   initOptions();
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });

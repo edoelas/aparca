@@ -1,4 +1,5 @@
-/* Ventana de opciones: idioma, tema y animaciones. Cada cambio se aplica y se guarda al momento. */
+/* Ventana de opciones: idioma, tema, fondo y animaciones. Cada cambio se aplica y se guarda al momento. */
+import { hasScenery, setScenery } from './background.js';
 import { $ } from './dom.js';
 import { currentLanguage, setLanguage } from './i18n.js';
 import { hasMotion, setMotion } from './motion.js';
@@ -7,6 +8,7 @@ import { setTheme, themeName } from './theme.js';
 const GROUPS = {
   optLanguage: { get: currentLanguage, set: setLanguage },
   optTheme: { get: themeName, set: setTheme },
+  optScenery: { get: () => (hasScenery() ? 'on' : 'off'), set: (value) => setScenery(value === 'on') },
   optMotion: { get: () => (hasMotion() ? 'on' : 'off'), set: (value) => setMotion(value === 'on') },
 };
 

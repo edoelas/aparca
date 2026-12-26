@@ -348,6 +348,26 @@ test('las opciones pausan la partida y se cierran con Escape o tocando fuera', a
   await expect(page.locator('#options')).toBeHidden();
 });
 
+test('el fondo se puede dejar liso, y se recuerda', async ({ page }) => {
+  /** ¿Hay algo pintado en la franja superior, fuera del circuito? */
+  const isDecorated = () =>
+    page.locator('#c').evaluate((canvas) => {
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, 10);
+      return data.some((value) => value > 0);
+    });
+  await page.goto('');
+  await expect.poll(isDecorated).toBe(true);
+  await page.locator('#openOptions').click();
+  await page.getByRole('button', { name: 'Liso' }).click();
+  await expect.poll(isDecorated).toBe(false);
+  await page.reload();
+  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await expect.poll(isDecorated).toBe(false);
+  await page.locator('#openOptions').click();
+  await page.getByRole('button', { name: 'Con jardines' }).click();
+  await expect.poll(isDecorated).toBe(true);
+});
+
 test.describe('si el sistema pide menos movimiento', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
