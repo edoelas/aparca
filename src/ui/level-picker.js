@@ -75,7 +75,8 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
   const observer = new IntersectionObserver(
     (changes) => {
       for (const { target, isIntersecting } of changes) {
-        if (!isIntersecting) continue;
+        // El aviso puede llegar con la lista ya cerrada, y entonces no hay tamaño que tomar
+        if (!isIntersecting || !target.clientWidth) continue;
         drawings.get(target)?.();
         observer.unobserve(target);
       }
