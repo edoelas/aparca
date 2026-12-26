@@ -1,6 +1,6 @@
 /* Operaciones sobre los elementos de un nivel. Un elemento se identifica con { type, index? }, donde
    "type" es su clave en el nivel: coches, conos, paredes, inicio o meta. */
-import { CAR, parkedOutline } from '../game/car.js';
+import { parkedOutline, sizeOf } from '../game/car.js';
 import {
   bounds, clamp, corners, isInside, polygonsTouch, rect, toRadians,
 } from '../game/geometry.js';
@@ -62,7 +62,15 @@ function footprint(type, element, gap = 0) {
     return rect(element[0] - size / 2, element[1] - size / 2, size, size);
   }
   const angle = toRadians(element.dir);
-  return corners(element.x, element.y, angle, CAR.length + gap * 2, CAR.width + gap * 2);
+  const { length, width } = sizeOf(element);
+  return corners(element.x, element.y, angle, length + gap * 2, width + gap * 2);
+}
+
+/** Largo y ancho de la plaza o de un vehículo. */
+export function dimensionsOf(type, pose) {
+  if (type === 'meta') return { largo: pose.largo, ancho: pose.ancho };
+  const { length, width } = sizeOf(pose);
+  return { largo: length, ancho: width };
 }
 
 /** Coloca un elemento en el hueco libre más cercano a un punto, o en el propio punto si no hay. */

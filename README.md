@@ -58,6 +58,7 @@ Cada push a `main` ejecuta los tests y, si pasan, publica `index.html`, `src/` y
 
 En **Niveles → Crear nivel**. Los tres botones de arriba añaden un coche, un cono o una pared; al tocar un elemento se
 selecciona, y se arrastra para moverlo. Los tiradores amarillos lo giran o cambian su tamaño.
+Los coches aparcados pueden ser también furgonetas o camiones (`"tipo": "furgoneta"` o `"camion"` en el JSON).
 
 Con teclado: flechas para mover, <kbd>R</kbd> para girar, <kbd>Supr</kbd> para borrar,
 <kbd>Ctrl</kbd>+<kbd>Z</kbd> para deshacer y <kbd>Ctrl</kbd>+<kbd>Y</kbd> para rehacer.

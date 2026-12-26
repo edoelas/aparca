@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { carCenter } from '../../src/game/car.js';
+import { carCenter, placeCar } from '../../src/game/car.js';
 import { rect } from '../../src/game/geometry.js';
 import { scoreGame } from '../../src/game/score.js';
 import { PENALTY, createGame, isParked, obstaclesHit, stepGame } from '../../src/game/simulation.js';
@@ -130,4 +130,18 @@ test('no está aparcado si sobresale o está torcido', () => {
   assert.ok(at(305, 0));
   assert.ok(!at(315, 0));
   assert.ok(!at(300, 15, { ancho: 200, largo: 200 }));
+});
+
+test('cada tipo de vehículo choca con su propio tamaño', () => {
+  // El coche del jugador, mirando hacia arriba, llega hasta 40 por delante de su centro
+  const hits = (tipo, distance) => {
+    const other = { x: 300, y: 400 - distance, dir: 0, ...(tipo && { tipo }) };
+    const level = makeLevel({ coches: [other] });
+    return obstaclesHit(level, placeCar(level.inicio)).length > 0;
+  };
+  for (const [tipo, length] of [[undefined, 80], ['furgoneta', 112], ['camion', 180]]) {
+    const touching = 40 + length / 2;
+    assert.ok(hits(tipo, touching - 1), tipo);
+    assert.ok(!hits(tipo, touching + 1), tipo);
+  }
 });

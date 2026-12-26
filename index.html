@@ -73,6 +73,11 @@
         <div id="stage"><canvas id="draft"></canvas></div>
         <div class="context">
           <span id="hint"></span>
+          <div id="vehicle" role="group" data-aria="vehicle">
+            <button data-vehicle="coche" data-aria="sizeCar"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#car" /></svg></button>
+            <button data-vehicle="furgoneta" data-aria="sizeVan"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#van" /></svg></button>
+            <button data-vehicle="camion" data-aria="sizeTruck"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#truck" /></svg></button>
+          </div>
           <button id="oneWay"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#oneway" /></svg><span data-t="oneWay"></span></button>
           <button id="duplicate" data-aria="duplicate"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#duplicate" /></svg></button>
           <button id="remove" data-aria="erase"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#trash" /></svg></button>

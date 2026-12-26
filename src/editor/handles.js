@@ -2,7 +2,7 @@
    coloca en el primer lado que caiga dentro del nivel, para que siempre se pueda tocar. */
 import { CAR } from '../game/car.js';
 import { bounds, clamp, isRect, rect, toLocal, toRadians } from '../game/geometry.js';
-import { getElement } from './elements.js';
+import { dimensionsOf, getElement } from './elements.js';
 
 const ROTATE_GAP = 26; // píxeles entre el elemento y el tirador
 const RESIZE_GAP = 12;
@@ -29,7 +29,7 @@ function choose(level, options, preferred, pointOf) {
 }
 
 function rotateHandle(level, type, pose, unit, preferred) {
-  const { largo, ancho } = type === 'meta' ? pose : { largo: CAR.length, ancho: CAR.width };
+  const { largo, ancho } = dimensionsOf(type, pose);
   const place = choose(level, SIDES, preferred, (side) => {
     const distance = (side % 180 ? ancho : largo) / 2 + ROTATE_GAP * unit;
     const angle = toRadians(pose.dir + side);

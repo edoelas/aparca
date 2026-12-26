@@ -1,7 +1,17 @@
 import { toRadians } from './geometry.js';
 
-/** Medidas de cualquier coche, en unidades del nivel. */
+/** Medidas del coche del jugador, en unidades del nivel. */
 export const CAR = { length: 80, width: 40, wheelbase: 50, cornerRadius: 9, maxSteer: 0.62 };
+
+/** Vehículos que puede haber aparcados. Las claves forman parte del formato de los niveles. */
+export const VEHICLES = {
+  coche: { length: CAR.length, width: CAR.width, cornerRadius: CAR.cornerRadius },
+  furgoneta: { length: 112, width: 46, cornerRadius: 8 },
+  camion: { length: 180, width: 52, cornerRadius: 6 },
+};
+
+/** Medidas de un vehículo aparcado; sin "tipo", es un coche. */
+export const sizeOf = ({ tipo = 'coche' }) => VEHICLES[tipo];
 
 /** Coche en reposo sobre una posición de nivel. Su x, y es el eje trasero, no el centro. */
 export function placeCar({ x, y, dir }) {
@@ -23,14 +33,14 @@ export const carCenter = (car) => ({
 
 /**
  * Contorno exacto de la carrocería, con las esquinas redondeadas (las ruedas no cuentan).
- * "grow" lo agranda por cada lado.
+ * "grow" lo agranda por cada lado y "size" son sus medidas.
  */
-export function carOutline(x, y, angle, grow = 0) {
+export function carOutline(x, y, angle, grow = 0, size = CAR) {
   const c = Math.cos(angle);
   const s = Math.sin(angle);
-  const radius = CAR.cornerRadius + grow;
-  const hx = CAR.length / 2 - CAR.cornerRadius;
-  const hy = CAR.width / 2 - CAR.cornerRadius;
+  const radius = size.cornerRadius + grow;
+  const hx = size.length / 2 - size.cornerRadius;
+  const hy = size.width / 2 - size.cornerRadius;
   const points = [];
   [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([i, j], quarter) => {
     for (let k = 0; k <= 8; k++) {
@@ -43,5 +53,6 @@ export function carOutline(x, y, angle, grow = 0) {
   return points;
 }
 
-/** Contorno de un coche aparcado, tal como aparece en el nivel. */
-export const parkedOutline = ({ x, y, dir }, grow = 0) => carOutline(x, y, toRadians(dir), grow);
+/** Contorno de un vehículo aparcado, tal como aparece en el nivel. */
+export const parkedOutline = (pose, grow = 0) =>
+  carOutline(pose.x, pose.y, toRadians(pose.dir), grow, sizeOf(pose));

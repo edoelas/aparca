@@ -143,3 +143,17 @@ test('ordena los tiempos de las medallas', () => {
   editor.setTimes(['40', '', '20']);
   assert.deepEqual(editor.level.tiempos, { oro: 1, plata: 20, bronce: 40 });
 });
+
+test('se elige el tipo de vehículo, se duplica con él y se puede deshacer', () => {
+  editor.setVehicle('camion'); // sin nada seleccionado, no hace nada
+  editor.add('coches');
+  assert.equal(editor.vehicle, 'coche');
+  editor.setVehicle('camion');
+  assert.equal(editor.level.coches[0].tipo, 'camion');
+  editor.duplicate();
+  assert.equal(editor.vehicle, 'camion');
+  editor.setVehicle('coche');
+  assert.ok(!('tipo' in editor.level.coches[1]));
+  editor.undo();
+  assert.equal(editor.level.coches[1].tipo, 'camion');
+});

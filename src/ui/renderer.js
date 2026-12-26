@@ -1,14 +1,14 @@
 /* Dibuja una partida en un lienzo. */
-import { CAR, carCenter, carOutline, parkedOutline } from '../game/car.js';
+import { carCenter, carOutline, parkedOutline } from '../game/car.js';
 import { bounds, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, isParked } from '../game/simulation.js';
-import { LIGHT, tracePolygon } from './drawing.js';
+import { LIGHT, fillRoundRect, tracePolygon } from './drawing.js';
 import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
+import { VEHICLE_HEIGHT, drawVehicle } from './vehicles.js';
 
 const MARGIN = 8;
-const HEIGHT = { wall: 13, car: 10, cone: 18, fallenCone: 5 };
+const HEIGHT = { wall: 13, cone: 18, fallenCone: 5 };
 const SHADOW_OPACITY = 0.22;
-const DARK = '#171a20';
 const GOAL_COLOR = '#00ff7b';
 const WAVE_TIME = 0.8;
 const CONE_COLOR = '#ff7a1a';
@@ -19,13 +19,6 @@ const shadows = shadowLayer.getContext('2d');
 
 function fillPolygon(ctx, polygon) {
   tracePolygon(ctx, polygon);
-  ctx.fill();
-}
-
-function fillRoundRect(ctx, x, y, w, h, radius, color) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, radius);
-  ctx.fillStyle = color;
   ctx.fill();
 }
 
@@ -82,32 +75,12 @@ function drawShadows(game, view, effects) {
   shadows.fillStyle = '#0b0e16';
   castShadow(level.limites, HEIGHT.wall, false); // el borde solo proyecta hacia dentro
   level.paredes.forEach((wall) => castShadow(wall, HEIGHT.wall));
-  level.coches.forEach((other) => castShadow(parkedOutline(other), HEIGHT.car));
-  castShadow(carOutline(x, y, angle), HEIGHT.car);
+  level.coches.forEach((other) => castShadow(parkedOutline(other), VEHICLE_HEIGHT[other.tipo ?? 'coche']));
+  castShadow(carOutline(x, y, angle), VEHICLE_HEIGHT.coche);
   level.conos.forEach((cone, i) => {
     if (fallenCones.has(i)) castShadow(fallenOutline(fallenCone(cone, i, effects)), HEIGHT.fallenCone);
     else castConeShadow(cone);
   });
-}
-
-/** "steer" solo se indica en el coche del jugador, el único con ruedas visibles. */
-function drawCar(ctx, { x, y, angle }, color, steer) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(angle);
-  if (steer !== undefined) {
-    for (const wheelY of [-20, 20]) {
-      ctx.save();
-      ctx.translate(25, wheelY);
-      ctx.rotate(steer);
-      fillRoundRect(ctx, -9, -4, 18, 8, 2, DARK);
-      ctx.restore();
-    }
-  }
-  const { length, width, cornerRadius } = CAR;
-  fillRoundRect(ctx, -length / 2, -width / 2, length, width, cornerRadius, color);
-  fillRoundRect(ctx, 6, -15, 12, 30, 3, DARK);
-  ctx.restore();
 }
 
 function drawCone(ctx, [x, y]) {
@@ -270,9 +243,9 @@ export function drawGame(
   });
   level.coches.forEach((other, i) => {
     const color = other.color ?? CAR_COLORS[i % CAR_COLORS.length];
-    drawCar(ctx, { x: other.x, y: other.y, angle: toRadians(other.dir) }, color);
+    drawVehicle(ctx, { ...other, angle: toRadians(other.dir) }, color);
   });
-  drawCar(ctx, carCenter(car), PLAYER_COLOR, car.steer);
+  drawVehicle(ctx, carCenter(car), PLAYER_COLOR, car.steer);
 
   if (flash > 0) {
     // Aviso de choque

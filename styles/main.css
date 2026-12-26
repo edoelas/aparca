@@ -401,6 +401,26 @@ button[aria-pressed='true'] {
   display: flex;
   gap: 8px;
 }
+/* Tres opciones unidas en un solo control */
+#vehicle {
+  display: flex;
+  border-radius: 10px;
+  box-shadow: 0 3px 0 var(--edge);
+}
+#vehicle button {
+  padding: 7px 9px;
+  border-radius: 0;
+  box-shadow: none;
+}
+#vehicle button:active {
+  transform: none;
+}
+#vehicle button:first-child {
+  border-radius: 10px 0 0 10px;
+}
+#vehicle button:last-child {
+  border-radius: 0 10px 10px 0;
+}
 button:disabled {
   opacity: 0.35;
   cursor: default;

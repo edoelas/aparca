@@ -1,6 +1,6 @@
 /* Formato de los niveles. Las claves están en español porque forman parte de los JSON y enlaces
    ya compartidos: cambiarlas los rompería. */
-import { CAR } from './car.js';
+import { CAR, VEHICLES } from './car.js';
 
 /** Nivel no válido. "key" es la clave del texto traducido; "detail", un añadido sin traducir. */
 export class LevelError extends Error {
@@ -20,7 +20,14 @@ const isPoint = (p) => Array.isArray(p) && p.length === 2 && p.every(isNumber);
 const isPolygon = (p) => Array.isArray(p) && p.length >= 3 && p.every(isPoint);
 const isLine = (l) => Array.isArray(l) && l.length === 4 && l.every(isNumber);
 const isPose = (p) => Boolean(p) && isNumber(p.x) && isNumber(p.y) && isNumber(p.dir);
+const isVehicle = (v) => isPose(v) && (v.tipo === undefined || Object.hasOwn(VEHICLES, v.tipo));
 const isListOf = (list, check) => Array.isArray(list) && list.every(check);
+
+/** El coche del jugador y la plaza no tienen tipo: siempre son para un coche. */
+function withoutType(pose) {
+  const { tipo, ...rest } = pose ?? {};
+  return rest;
+}
 
 /**
  * Valida un nivel y completa los campos opcionales. Los campos desconocidos se descartan, como las
@@ -36,14 +43,14 @@ export function normalizeLevel(data) {
     coches: data.coches ?? [],
     conos: data.conos ?? [],
     tiempos: data.tiempos ?? { oro: 20, plata: 30, bronce: 45 },
-    inicio: data.inicio,
-    meta: data.meta,
+    inicio: withoutType(data.inicio),
+    meta: withoutType(data.meta),
     lineas: data.lineas ?? [],
   };
   const { oro, plata, bronce } = level.tiempos;
   need([oro, plata, bronce].every(isNumber) && oro <= plata && plata <= bronce, 'errTimes');
   need(isListOf(level.paredes, isPolygon), 'errWalls');
-  need(isListOf(level.coches, isPose), 'errCars');
+  need(isListOf(level.coches, isVehicle), 'errCars');
   need(isListOf(level.conos, isPoint), 'errCones');
   need(isListOf(level.lineas, isLine), 'errLines');
   need(isPose(level.inicio), 'errStart');

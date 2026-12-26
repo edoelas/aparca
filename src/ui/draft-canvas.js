@@ -1,7 +1,6 @@
 /* Vista de dibujo del creador: herramientas, lienzo y campos de ajustes. */
-import { centerOf, getElement } from '../editor/elements.js';
+import { centerOf, dimensionsOf, getElement } from '../editor/elements.js';
 import { findProblem } from '../editor/level-check.js';
-import { CAR } from '../game/car.js';
 import { bounds, corners, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
@@ -39,8 +38,7 @@ function drawGrid(ctx, limits, unit) {
 function strokeSelection(ctx, editor) {
   const { selection, selectedPose: pose, level } = editor;
   if (pose) {
-    const { largo, ancho } =
-      selection.type === 'meta' ? pose : { largo: CAR.length, ancho: CAR.width };
+    const { largo, ancho } = dimensionsOf(selection.type, pose);
     tracePolygon(ctx, corners(pose.x, pose.y, toRadians(pose.dir), largo + 8, ancho + 8));
     ctx.stroke();
   } else if (selection?.type === 'paredes') {
@@ -123,6 +121,10 @@ export function initDraftCanvas(editor) {
     const { selection, level, canRemove } = editor;
     $('oneWay').hidden = selection?.type !== 'meta';
     $('oneWay').setAttribute('aria-pressed', Boolean(level.meta.unSentido));
+    $('vehicle').hidden = !editor.vehicle;
+    for (const button of $('vehicle').children) {
+      button.setAttribute('aria-pressed', button.dataset.vehicle === editor.vehicle);
+    }
     $('duplicate').hidden = $('remove').hidden = !canRemove;
     $('hint').textContent = problem
       ? `⚠ ${t(problem.key)}`
@@ -180,6 +182,9 @@ export function initDraftCanvas(editor) {
     e.preventDefault();
     render();
   });
+  for (const button of $('vehicle').children) {
+    button.onclick = act(() => editor.setVehicle(button.dataset.vehicle));
+  }
   $('oneWay').onclick = act(() => editor.toggleOneWay());
 
   $('fName').oninput = () => editor.rename($('fName').value);

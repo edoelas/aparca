@@ -26,6 +26,7 @@ const invalid = {
   errTimes: { ...minimal, tiempos: { oro: 30, plata: 20, bronce: 45 } },
   errWalls: { ...minimal, paredes: [[0, 0]] },
   errCars: { ...minimal, coches: [{ x: 1, y: 2 }] },
+  errCars2: { ...minimal, coches: [{ x: 1, y: 2, dir: 0, tipo: 'toString' }] },
   errCones: { ...minimal, conos: [[1]] },
   errLines: { ...minimal, lineas: [[1, 2, 3]] },
   errStart: { ...minimal, inicio: undefined },
@@ -33,13 +34,22 @@ const invalid = {
 };
 for (const [key, data] of Object.entries(invalid)) {
   test(`rechaza un nivel con ${key}`, () => {
-    assert.throws(() => normalizeLevel(data), (e) => e instanceof LevelError && e.key === key);
+    assert.throws(() => normalizeLevel(data), (e) => e instanceof LevelError && e.key === key.replace(/\d/, ''));
   });
 }
 
 test('las penalizaciones de los niveles antiguos se ignoran', () => {
   const old = normalizeLevel({ ...minimal, penalizacion: 50, choque: 'x' });
   assert.deepEqual(old, normalizeLevel(minimal));
+});
+
+test('solo los vehículos aparcados tienen tipo', () => {
+  const coches = [{ x: 1, y: 2, dir: 0, tipo: 'camion' }, { x: 1, y: 2, dir: 0, tipo: 'furgoneta' }];
+  const inicio = { ...minimal.inicio, tipo: 'camion' };
+  const level = normalizeLevel({ ...minimal, coches, inicio });
+  assert.deepEqual(level.coches, coches);
+  assert.deepEqual(level.inicio, minimal.inicio);
+  assert.deepEqual(parseLevel(formatLevel(level)), level);
 });
 
 test('un JSON mal escrito da errJson con el detalle', () => {

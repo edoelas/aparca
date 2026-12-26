@@ -170,6 +170,19 @@ export class LevelEditor {
     this.#commit();
   }
 
+  /** Tipo del vehículo aparcado que está seleccionado, o null. */
+  get vehicle() {
+    return this.selection?.type === 'coches' ? (this.selectedPose.tipo ?? 'coche') : null;
+  }
+
+  setVehicle(tipo) {
+    if (!this.vehicle) return;
+    // El coche es lo normal y no se escribe: así los niveles sin otros vehículos no cambian
+    if (tipo === 'coche') delete this.selectedPose.tipo;
+    else this.selectedPose.tipo = tipo;
+    this.#commit();
+  }
+
   toggleOneWay() {
     this.level.meta.unSentido = !this.level.meta.unSentido;
     this.#commit();

@@ -200,6 +200,16 @@ test('añade, arrastra, duplica y borra sin elegir modos', async ({ page }) => {
   await expect(page.locator('#remove')).toBeHidden();
 });
 
+test('un coche se convierte en furgoneta o camión', async ({ page }) => {
+  await openCreator(page);
+  await expect(page.locator('#vehicle')).toBeHidden();
+  await page.locator('[data-add=coches]').click();
+  await expect(page.getByRole('button', { name: 'Coche', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Camión' }).click();
+  await expect(page.getByRole('button', { name: 'Camión' })).toHaveAttribute('aria-pressed', 'true');
+  expect((await readDraft(page)).coches[0].tipo).toBe('camion');
+});
+
 test('avisa mientras se edita si la salida queda bloqueada', async ({ page }) => {
   const blocked = { ...solved, inicio: { x: 5, y: 240, dir: 0 } };
   await page.goto('');

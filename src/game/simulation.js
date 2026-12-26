@@ -1,5 +1,5 @@
 /* Reglas del juego. No sabe nada de la pantalla: recibe los mandos y avanza el estado. */
-import { CAR, carCenter, carOutline, parkedOutline, placeCar } from './car.js';
+import { CAR, carCenter, carOutline, parkedOutline, placeCar, sizeOf } from './car.js';
 import { edgesCross, isInside, polygonsTouch, toLocal, toRadians } from './geometry.js';
 
 export const CONE_RADIUS = 8;
@@ -20,6 +20,8 @@ const PARKED_ANGLE = 0.14; // seno del desvío máximo respecto a la plaza
 const CONFIRM_TIME = 0.6; // segundos quieto en la plaza para ganar
 
 const BORDER = -1; // identificador del borde en obstaclesHit
+
+const reachOf = ({ length, width }) => Math.hypot(length, width) / 2;
 
 export const createGame = (level) => ({
   level,
@@ -48,7 +50,8 @@ export function obstaclesHit(level, car, grow = 0) {
   });
   level.coches.forEach((other, i) => {
     // Si están lejos no hace falta comparar contornos
-    const near = Math.hypot(other.x - x, other.y - y) < 95;
+    const reach = reachOf(CAR) + reachOf(sizeOf(other)) + grow;
+    const near = Math.hypot(other.x - x, other.y - y) < reach;
     if (near && polygonsTouch(outline, parkedOutline(other))) hits.push(level.paredes.length + i);
   });
   return hits;

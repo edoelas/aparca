@@ -5,7 +5,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
-import { CAR, carCenter, placeCar } from '../src/game/car.js';
+import { CAR, carCenter, placeCar, sizeOf } from '../src/game/car.js';
 import {
   bounds, corners, edgesCross, isInside, isRect, polygonsTouch, rect, toLocal, toRadians,
 } from '../src/game/geometry.js';
@@ -101,7 +101,10 @@ const isConvex = (shape) => {
 const obstaclesOf = (level) =>
   [
     ...level.paredes,
-    ...level.coches.map((c) => corners(c.x, c.y, toRadians(c.dir), CAR.length, CAR.width)),
+    ...level.coches.map((c) => {
+      const { length, width } = sizeOf(c);
+      return corners(c.x, c.y, toRadians(c.dir), length, width);
+    }),
   ].map((shape) => {
     const { x, y, w, h } = bounds(shape);
     return { shape, x: x + w / 2, y: y + h / 2, radius: Math.hypot(w, h) / 2, touch: isConvex(shape) ? convexTouch : polygonsTouch };
