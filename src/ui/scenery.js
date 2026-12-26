@@ -1,12 +1,12 @@
 /* Dibuja el entorno del nivel: acera, casas, jardines, caminos y farolas. Se pinta una sola vez en un lienzo aparte
    y se reutiliza hasta que cambia el nivel, el tamaño o el tema. */
+import { paintLight } from './lamplight.js';
 import { LIGHT, tracePolygon } from './drawing.js';
-import { BED_RADIUS, PATH_WIDTH, layoutScenery, seedFrom } from './scenery-layout.js';
+import { BED_RADIUS, LAMP_RADIUS, PATH_WIDTH, layoutScenery, seedFrom } from './scenery-layout.js';
 
 const PAVEMENT = 9;
 const HEIGHT = { house: 26, tree: 16, bush: 5 };
 const CHIMNEY = 16;
-const LAMP_REACH = 125;
 const pickFrom = (list, value) => list[Math.floor(value * list.length)];
 
 function drawHouse(ctx, { x, y, w, h, color }, colors) {
@@ -58,18 +58,9 @@ function drawBed(ctx, { x, y, color }, colors) {
   }
 }
 
-/** Luz de una farola sobre el suelo. */
-function drawGlow(ctx, { x, y }, colors) {
-  const glow = ctx.createRadialGradient(x, y, 0, x, y, LAMP_REACH);
-  glow.addColorStop(0, `rgba(${colors.lamp},0.27)`);
-  glow.addColorStop(0.4, `rgba(${colors.lamp},0.1)`);
-  glow.addColorStop(1, `rgba(${colors.lamp},0)`);
-  fillCircle(ctx, x, y, LAMP_REACH, glow);
-}
-
-function drawLamp(ctx, { x, y }, colors) {
-  fillCircle(ctx, x, y, 7, colors.pavement);
-  fillCircle(ctx, x, y, 4.5, `rgb(${colors.lamp})`);
+function drawLamp(ctx, { x, y }, { post, bulb }) {
+  fillCircle(ctx, x, y, LAMP_RADIUS, post);
+  fillCircle(ctx, x, y, 4.5, bulb);
 }
 
 function drawPlant(ctx, { x, y, radius, color }, colors) {
@@ -121,6 +112,8 @@ export class Scenery {
     const area = { x: -left / scale, y: -top / scale, w: width / scale, h: height / scale };
     const seed = seedFrom(level.nombre);
     const { houses, plants, lawns, beds, paths, lamps } = layoutScenery(level.limites, area, seed);
+    ctx.fillStyle = colors.ground;
+    ctx.fillRect(0, 0, width, height);
     ctx.setTransform(...view);
 
     for (const lawn of lawns) drawLawn(ctx, lawn, colors);
@@ -131,11 +124,8 @@ export class Scenery {
     ctx.lineCap = 'round';
     for (const house of houses) drawHouseShadow(ctx, house);
     for (const plant of plants) drawPlantShadow(ctx, plant);
-    // Las farolas son solo del tema oscuro
-    if (colors.lamp) for (const lamp of lamps) drawGlow(ctx, lamp, colors);
     for (const house of houses) drawHouse(ctx, house, colors);
     for (const plant of plants) drawPlant(ctx, plant, colors);
-    if (colors.lamp) for (const lamp of lamps) drawLamp(ctx, lamp, colors);
 
     // Acera: la mitad interior del trazo queda debajo del suelo
     tracePolygon(ctx, level.limites);
@@ -143,5 +133,10 @@ export class Scenery {
     ctx.lineWidth = PAVEMENT * 2;
     ctx.strokeStyle = colors.pavement;
     ctx.stroke();
+
+    if (colors.night) {
+      paintLight(ctx, view, { lamps, houses, plants }, colors.night);
+      for (const lamp of lamps) drawLamp(ctx, lamp, colors.night);
+    }
   }
 }

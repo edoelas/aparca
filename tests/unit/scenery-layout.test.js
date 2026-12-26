@@ -35,12 +35,13 @@ test('nada invade el nivel, tampoco en los que tienen huecos', () => {
   }
 });
 
-test('los caminos principales no atraviesan casas ni plantas', () => {
+test('los caminos principales no atraviesan casas, plantas ni farolas', () => {
   for (const { nombre, limites } of LEVELS) {
     const layout = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
     const obstacles = [
       ...layout.houses,
       ...layout.plants.map(({ x, y, radius }) => ({ x, y, w: radius * 2, h: radius * 2 })),
+      ...layout.lamps.map(({ x, y }) => ({ x, y, w: 14, h: 14 })),
     ];
     for (const { from, to } of layout.paths.filter((path) => path.isMain)) {
       const crossed = obstacles.some(
@@ -50,6 +51,29 @@ test('los caminos principales no atraviesan casas ni plantas', () => {
       assert.ok(!crossed, nombre);
     }
   }
+});
+
+test('ningún camino cruza el nivel y solo uno llega hasta él', () => {
+  for (const { nombre, limites } of LEVELS) {
+    const { paths } = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
+    const { x, y, w, h } = bounds(limites);
+    const touching = paths.filter(
+      ({ from, to }) =>
+        Math.max(from[0], to[0]) >= x && Math.min(from[0], to[0]) <= x + w &&
+        Math.max(from[1], to[1]) >= y && Math.min(from[1], to[1]) <= y + h,
+    );
+    assert.equal(touching.length, 1, nombre);
+    assert.ok(distanceToEdge(touching[0].to, limites) < 1, nombre);
+  }
+});
+
+test('las casas miden lo mismo en todos los niveles', () => {
+  const sizes = LEVELS.flatMap(({ nombre, limites }) =>
+    layoutScenery(limites, around(limites, 900), seedFrom(nombre)).houses.map(({ w, h }) =>
+      [w, h].sort().join('×'),
+    ),
+  );
+  assert.equal(new Set(sizes).size, 1);
 });
 
 test('el mismo nivel conserva su entorno al agrandar la pantalla', () => {
