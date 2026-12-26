@@ -128,4 +128,7 @@ export default {
     valencia: ['València', 'Entre hortes i tarongers'],
     barcelona: ['Barcelona', 'Novetat: furgonetes i camions'],
   },
+  fps: 'Comptador d\'FPS',
+  shown: 'Visible',
+  concealed: 'Ocult',
 };

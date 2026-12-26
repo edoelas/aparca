@@ -444,6 +444,19 @@ test('las paredes forman parte de la ciudad, y con el fondo liso son lisas', asy
   await expect.poll(wallColors).toBe(1);
 });
 
+test('el contador de FPS está oculto hasta que se activa, y se recuerda', async ({ page }) => {
+  await page.goto('');
+  await expect(page.locator('#hud')).toHaveText('Nivel 1 · 0.0 s');
+  await expect(page.locator('#fps')).toBeHidden();
+  await page.locator('#openOptions').click();
+  await page.locator('#optFps [data-value=on]').click();
+  await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
+  await page.reload();
+  await expect(page.locator('#fps')).toHaveText(/^[1-9]\d* FPS$/);
+  const [time, fps] = [await page.locator('#hud').boundingBox(), await page.locator('#fps').boundingBox()];
+  expect(fps.y).toBeGreaterThanOrEqual(time.y + time.height);
+});
+
 test.describe('si el sistema pide menos movimiento', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } });
 

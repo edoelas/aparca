@@ -12,6 +12,7 @@ import {
 import { initCreator } from './ui/creator.js';
 import { $ } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
+import { countFrame, initFps } from './ui/fps.js';
 import { initLanguage, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { hasMotion, initMotion } from './ui/motion.js';
@@ -195,6 +196,7 @@ function startLoop() {
       effects.update(game, elapsed);
       if (score && (!hasMotion() || effects.celebration > CELEBRATION_TIME)) showScore();
     }
+    countFrame(now);
     renderHud();
     renderControls();
     drawGame($('c'), game, themeColors(), {
@@ -212,6 +214,7 @@ function init() {
   initTheme();
   initMotion();
   initBackground();
+  initFps();
   initLanguage();
   initOptions();
   initShare();

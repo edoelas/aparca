@@ -62,6 +62,14 @@ header {
   align-items: center;
   gap: 6px;
 }
+#fps {
+  flex-basis: 100%; /* siempre en su propia línea */
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+#fps[hidden] {
+  display: none;
+}
 /* Un halo del color del fondo, para que se lean encima del entorno */
 #status,
 #keys {

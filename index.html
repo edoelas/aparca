@@ -17,6 +17,7 @@
       <div id="status">
         <span id="hud"></span>
         <span id="medal"><i class="disc"></i><span></span></span>
+        <span id="fps" hidden></span>
       </div>
       <button id="share" class="square" data-aria="copyLink"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#link" /></svg></button>
       <button id="openOptions" class="square" data-aria="options"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#settings" /></svg></button>
@@ -62,6 +63,11 @@
         <div class="segmented" id="optMotion" role="group" data-aria="animations">
           <button data-value="on" data-t="on"></button>
           <button data-value="off" data-t="off"></button>
+        </div>
+        <span data-t="fps"></span>
+        <div class="segmented" id="optFps" role="group" data-aria="fps">
+          <button data-value="on" data-t="shown"></button>
+          <button data-value="off" data-t="concealed"></button>
         </div>
       </div>
     </div>

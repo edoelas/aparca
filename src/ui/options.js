@@ -1,6 +1,7 @@
-/* Ventana de opciones: idioma, tema, fondo y animaciones. Cada cambio se aplica y se guarda al momento. */
+/* Ventana de opciones: idioma, tema, fondo, animaciones y contador de FPS. Cada cambio se aplica y se guarda al momento. */
 import { hasScenery, setScenery } from './background.js';
 import { $ } from './dom.js';
+import { hasFps, setFps } from './fps.js';
 import { currentLanguage, setLanguage } from './i18n.js';
 import { hasMotion, setMotion } from './motion.js';
 import { setTheme, themeName } from './theme.js';
@@ -10,6 +11,7 @@ const GROUPS = {
   optTheme: { get: themeName, set: setTheme },
   optScenery: { get: () => (hasScenery() ? 'on' : 'off'), set: (value) => setScenery(value === 'on') },
   optMotion: { get: () => (hasMotion() ? 'on' : 'off'), set: (value) => setMotion(value === 'on') },
+  optFps: { get: () => (hasFps() ? 'on' : 'off'), set: (value) => setFps(value === 'on') },
 };
 
 function refresh() {

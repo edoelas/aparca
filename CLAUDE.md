@@ -47,7 +47,7 @@ en `README.md`.
 - **Penalizaciones** (`PENALTY`, en `src/game/simulation.js`): iguales en todos los niveles, para no
   confundir. No se configuran por nivel.
 - **Claves de `localStorage`** (`mejor:<nivel>`, `misNiveles`, `borrador`, `borradorId`, `idioma`, `tema`,
-  `animaciones`, `fondo`): guardan los récords, los niveles creados y las opciones de cada jugador.
+  `animaciones`, `fondo`, `fps`): guardan los récords, los niveles creados y las opciones de cada jugador.
   Renombrar un nivel incluido borra su récord.
 - **La física** (`src/game/simulation.js`): cualquier ajuste cambia la dificultad y los tiempos de las
   medallas de todos los niveles. Si cambia, hay que repetir `npm run solve -- --all`.

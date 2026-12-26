@@ -34,6 +34,9 @@ export const storage = {
   /** El entorno decorado alrededor del circuito. */
   getScenery: () => readFlag('fondo'),
   setScenery: (enabled) => writeFlag('fondo', enabled),
+  /** El contador de fotogramas por segundo. */
+  getFps: () => readFlag('fps'),
+  setFps: (enabled) => writeFlag('fps', enabled),
   getDraft: () => read('borrador'),
   setDraft: (text) => write('borrador', text),
   /** Id en "Mis niveles" del borrador abierto, o null si aún no está guardado. */

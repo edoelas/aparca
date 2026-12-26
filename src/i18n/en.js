@@ -128,4 +128,7 @@ export default {
     valencia: ['Valencia', 'Among orchards and orange trees'],
     barcelona: ['Barcelona', 'New: vans and trucks'],
   },
+  fps: 'FPS counter',
+  shown: 'Shown',
+  concealed: 'Hidden',
 };
