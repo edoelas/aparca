@@ -17,8 +17,13 @@ test('distanceToEdge mide al lado más cercano', () => {
 
 test('nada invade el nivel, tampoco en los que tienen huecos', () => {
   for (const { nombre, limites } of LEVELS) {
-    const { houses, plants } = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
-    assert.ok(houses.length && plants.length > 10, nombre);
+    const layout = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
+    const { houses, plants, lawns, beds, lamps } = layout;
+    assert.ok(houses.length && plants.length > 10 && lawns.length && lamps.length, nombre);
+    for (const { x, y } of [...beds, ...lamps]) {
+      assert.ok(!isInside([x, y], limites));
+      assert.ok(distanceToEdge([x, y], limites) > 20);
+    }
     for (const { x, y, w, h } of houses) {
       assert.ok(!isInside([x, y], limites));
       assert.ok(distanceToEdge([x, y], limites) > Math.hypot(w, h) / 2);
@@ -26,6 +31,23 @@ test('nada invade el nivel, tampoco en los que tienen huecos', () => {
     for (const { x, y, radius } of plants) {
       assert.ok(!isInside([x, y], limites));
       assert.ok(distanceToEdge([x, y], limites) > radius);
+    }
+  }
+});
+
+test('los caminos principales no atraviesan casas ni plantas', () => {
+  for (const { nombre, limites } of LEVELS) {
+    const layout = layoutScenery(limites, around(limites, 900), seedFrom(nombre));
+    const obstacles = [
+      ...layout.houses,
+      ...layout.plants.map(({ x, y, radius }) => ({ x, y, w: radius * 2, h: radius * 2 })),
+    ];
+    for (const { from, to } of layout.paths.filter((path) => path.isMain)) {
+      const crossed = obstacles.some(
+        ({ x, y, w, h }) =>
+          from[0] < x + w / 2 && to[0] > x - w / 2 && from[1] < y + h / 2 && to[1] > y - h / 2,
+      );
+      assert.ok(!crossed, nombre);
     }
   }
 });

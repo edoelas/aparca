@@ -1,11 +1,12 @@
-/* Dibuja el entorno del nivel: acera, casas y vegetación. Se pinta una sola vez en un lienzo aparte
+/* Dibuja el entorno del nivel: acera, casas, jardines, caminos y farolas. Se pinta una sola vez en un lienzo aparte
    y se reutiliza hasta que cambia el nivel, el tamaño o el tema. */
 import { LIGHT, tracePolygon } from './drawing.js';
-import { layoutScenery, seedFrom } from './scenery-layout.js';
+import { BED_RADIUS, PATH_WIDTH, layoutScenery, seedFrom } from './scenery-layout.js';
 
 const PAVEMENT = 9;
 const HEIGHT = { house: 26, tree: 16, bush: 5 };
 const CHIMNEY = 16;
+const LAMP_REACH = 125;
 const pickFrom = (list, value) => list[Math.floor(value * list.length)];
 
 function drawHouse(ctx, { x, y, w, h, color }, colors) {
@@ -22,16 +23,59 @@ function drawHouse(ctx, { x, y, w, h, color }, colors) {
   else ctx.fillRect(x - w * 0.32, top + h * 0.2, CHIMNEY, CHIMNEY);
 }
 
+function fillCircle(ctx, x, y, radius, fill) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, 7);
+  ctx.fillStyle = fill;
+  ctx.fill();
+}
+
+function drawLawn(ctx, { x, y, w, h }, colors) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 18);
+  ctx.fillStyle = colors.lawn;
+  ctx.fill();
+}
+
+function drawPath(ctx, { from, to, isMain }, colors) {
+  ctx.beginPath();
+  ctx.moveTo(...from);
+  ctx.lineTo(...to);
+  ctx.lineCap = 'square'; // para que los cruces no queden mellados
+  ctx.lineWidth = isMain ? PATH_WIDTH : PATH_WIDTH * 0.6;
+  ctx.strokeStyle = colors.path;
+  ctx.stroke();
+}
+
+/** Parterre redondo: una flor en el centro y un anillo alrededor. */
+function drawBed(ctx, { x, y, color }, colors) {
+  const flower = pickFrom(colors.flowers, color);
+  fillCircle(ctx, x, y, BED_RADIUS, colors.soil);
+  fillCircle(ctx, x, y, 6, flower);
+  for (let i = 0; i < 7; i++) {
+    const angle = (i / 7) * Math.PI * 2 + color;
+    fillCircle(ctx, x + Math.cos(angle) * 19, y + Math.sin(angle) * 19, 5, flower);
+  }
+}
+
+/** Luz de una farola sobre el suelo. */
+function drawGlow(ctx, { x, y }, colors) {
+  const glow = ctx.createRadialGradient(x, y, 0, x, y, LAMP_REACH);
+  glow.addColorStop(0, `rgba(${colors.lamp},0.27)`);
+  glow.addColorStop(0.4, `rgba(${colors.lamp},0.1)`);
+  glow.addColorStop(1, `rgba(${colors.lamp},0)`);
+  fillCircle(ctx, x, y, LAMP_REACH, glow);
+}
+
+function drawLamp(ctx, { x, y }, colors) {
+  fillCircle(ctx, x, y, 7, colors.pavement);
+  fillCircle(ctx, x, y, 4.5, `rgb(${colors.lamp})`);
+}
+
 function drawPlant(ctx, { x, y, radius, color }, colors) {
   const [dark, light] = pickFrom(colors.leaves, color);
-  const circle = (cx, cy, r, fill) => {
-    ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, 7);
-    ctx.fillStyle = fill;
-    ctx.fill();
-  };
-  circle(x, y, radius, dark);
-  circle(x - radius * 0.22, y - radius * 0.28, radius * 0.62, light); // copa, hacia la luz
+  fillCircle(ctx, x, y, radius, dark);
+  fillCircle(ctx, x - radius * 0.22, y - radius * 0.28, radius * 0.62, light); // copa, hacia la luz
 }
 
 /** Área que barre el tejado al desplazarse en la dirección de la luz. */
@@ -61,7 +105,7 @@ export class Scenery {
 
   /** Lienzo con el entorno, del mismo tamaño que el del juego. */
   paint(level, width, height, view, colors) {
-    const key = [level, width, height, colors];
+    const key = [level, width, height, colors, ...view];
     if (!this.#key?.every((value, i) => value === key[i])) {
       this.#key = key;
       this.#canvas.width = width;
@@ -75,15 +119,23 @@ export class Scenery {
     const ctx = this.#canvas.getContext('2d');
     const [scale, , , , left, top] = view;
     const area = { x: -left / scale, y: -top / scale, w: width / scale, h: height / scale };
-    const { houses, plants } = layoutScenery(level.limites, area, seedFrom(level.nombre));
+    const seed = seedFrom(level.nombre);
+    const { houses, plants, lawns, beds, paths, lamps } = layoutScenery(level.limites, area, seed);
     ctx.setTransform(...view);
+
+    for (const lawn of lawns) drawLawn(ctx, lawn, colors);
+    for (const path of paths) drawPath(ctx, path, colors);
+    for (const bed of beds) drawBed(ctx, bed, colors);
 
     ctx.fillStyle = ctx.strokeStyle = colors.shadow;
     ctx.lineCap = 'round';
     for (const house of houses) drawHouseShadow(ctx, house);
     for (const plant of plants) drawPlantShadow(ctx, plant);
+    // Las farolas son solo del tema oscuro
+    if (colors.lamp) for (const lamp of lamps) drawGlow(ctx, lamp, colors);
     for (const house of houses) drawHouse(ctx, house, colors);
     for (const plant of plants) drawPlant(ctx, plant, colors);
+    if (colors.lamp) for (const lamp of lamps) drawLamp(ctx, lamp, colors);
 
     // Acera: la mitad interior del trazo queda debajo del suelo
     tracePolygon(ctx, level.limites);
