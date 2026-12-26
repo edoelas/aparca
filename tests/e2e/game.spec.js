@@ -83,7 +83,7 @@ test('un enlace dañado abre el creador con el error', async ({ page }) => {
 test('se crea un nivel, se guarda el borrador, se descarga y se prueba', async ({ page }) => {
   await openCreator(page);
   await page.locator('[data-add=coches]').click();
-  await page.locator('#rotR').click();
+  await page.keyboard.press('r');
   await page.locator('#settings summary').click();
   await page.locator('#fName').fill('Mi nivel');
 

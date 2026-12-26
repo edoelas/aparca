@@ -1,4 +1,5 @@
 /* Pestaña gráfica del creador: herramientas, lienzo y campos de ajustes. */
+import { centerOf, getElement } from '../editor/elements.js';
 import { CAR } from '../game/car.js';
 import { bounds, corners, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, createGame } from '../game/simulation.js';
@@ -8,7 +9,7 @@ import { drawGame, tracePolygon } from './renderer.js';
 import { themeColors } from './theme.js';
 
 const ROTATION = 15;
-const HINTS = { inicio: 'hintStart', meta: 'hintGoal', coches: 'hintDrag', conos: 'hintDrag', paredes: 'hintDrag' };
+const HINTS = { inicio: 'hintStart', meta: 'hintGoal', coches: 'hintCar', conos: 'hintCone', paredes: 'hintWall' };
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 function strokeSelection(ctx, editor) {
@@ -26,6 +27,40 @@ function strokeSelection(ctx, editor) {
     ctx.arc(...level.conos[selection.index], CONE_RADIUS + 5, 0, 7);
     ctx.stroke();
   }
+}
+
+/** Tirador redondo, del mismo tamaño en cualquier pantalla: una flecha curva o una doble. */
+function drawHandle(ctx, { kind, point }, center, unit) {
+  ctx.save();
+  ctx.translate(...point);
+  ctx.scale(unit, unit);
+  ctx.beginPath();
+  ctx.arc(0, 0, 11, 0, 7);
+  ctx.fillStyle = '#ffd400';
+  ctx.fill();
+  ctx.strokeStyle = '#171a20';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.beginPath();
+  if (kind === 'rotate') {
+    ctx.arc(0, 0, 5, -0.4, 4.4);
+    ctx.moveTo(1.5, -3.5);
+    ctx.lineTo(5, -2);
+    ctx.lineTo(6.5, -5.5);
+  } else {
+    // Doble flecha en la diagonal de la esquina
+    ctx.scale(Math.sign((point[0] - center[0]) * (point[1] - center[1])) || 1, 1);
+    ctx.moveTo(-5, -0.5);
+    ctx.lineTo(-5, -5);
+    ctx.lineTo(-0.5, -5);
+    ctx.moveTo(5, 0.5);
+    ctx.lineTo(5, 5);
+    ctx.lineTo(0.5, 5);
+    ctx.moveTo(-5, -5);
+    ctx.lineTo(5, 5);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 export function initDraftCanvas(editor) {
@@ -46,9 +81,13 @@ export function initDraftCanvas(editor) {
     ctx.setLineDash([7, 5]);
     strokeSelection(ctx, editor);
     ctx.setLineDash([]);
+    for (const handle of editor.handles) {
+      const { type } = editor.selection;
+      const center = centerOf(type, getElement(editor.level, editor.selection));
+      drawHandle(ctx, handle, center, editor.unit);
+    }
 
-    const { selectedPose, selection, level, canRemove } = editor;
-    $('rotL').hidden = $('rotR').hidden = !selectedPose;
+    const { selection, level, canRemove } = editor;
     $('oneWay').hidden = selection?.type !== 'meta';
     $('oneWay').setAttribute('aria-pressed', Boolean(level.meta.unSentido));
     $('duplicate').hidden = $('remove').hidden = !canRemove;
@@ -99,12 +138,11 @@ export function initDraftCanvas(editor) {
     if (!canvas.offsetParent || e.target.matches('input, textarea, select')) return;
     if (e.key === 'Delete' || e.key === 'Backspace') editor.remove();
     else if (ARROWS[e.key] && editor.selection) editor.nudge(...ARROWS[e.key]);
+    else if (e.key === 'r' && !e.ctrlKey && !e.metaKey) editor.rotate(ROTATION);
     else return;
     e.preventDefault();
     render();
   });
-  $('rotL').onclick = act(() => editor.rotate(-ROTATION));
-  $('rotR').onclick = act(() => editor.rotate(ROTATION));
   $('oneWay').onclick = act(() => editor.toggleOneWay());
 
   $('fName').oninput = () => editor.rename($('fName').value);

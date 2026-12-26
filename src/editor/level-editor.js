@@ -5,6 +5,7 @@ import { normalizeLevel } from '../game/level.js';
 import {
   NEW_ELEMENTS, centerOf, getElement, keepInside, moveBy, pickElement, placeInFreeSpot, setElement,
 } from './elements.js';
+import { applyHandle, handlesFor, pickHandle } from './handles.js';
 import { History } from './history.js';
 
 const GRID = 5;
@@ -47,6 +48,11 @@ export class LevelEditor {
       : null;
   }
 
+  /** Tiradores para girar o cambiar el tamaño de la selección. */
+  get handles() {
+    return handlesFor(this.level, this.selection, this.unit, this.#drag?.handle);
+  }
+
   /** La salida y la meta son únicas: ni se borran ni se duplican. */
   get canRemove() {
     return this.selection?.index !== undefined;
@@ -85,10 +91,14 @@ export class LevelEditor {
   /* ---------- Puntero ---------- */
 
   press(point) {
-    const picked = pickElement(this.level, point, Math.max(9, 14 * this.unit));
+    const handle = pickHandle(this.handles, point, this.unit);
+    const picked = handle
+      ? this.selection
+      : pickElement(this.level, point, Math.max(9, 14 * this.unit));
     this.selection = picked;
     this.#drag = picked && {
       from: point,
+      handle,
       original: getElement(this.level, picked),
       moved: false,
     };
@@ -96,13 +106,15 @@ export class LevelEditor {
 
   drag([x, y]) {
     if (!this.#drag) return;
-    const { from, original } = this.#drag;
+    const { from, handle, original } = this.#drag;
     const [dx, dy] = [x - from[0], y - from[1]];
     if (!this.#drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD * this.unit) return;
     this.#drag.moved = true;
     const { type } = this.selection;
-    const moved = moveBy(type, original, snap(dx), snap(dy));
-    setElement(this.level, this.selection, keepInside(this.level, type, moved));
+    const changed = handle
+      ? applyHandle(this.level, type, original, handle, from, [x, y])
+      : keepInside(this.level, type, moveBy(type, original, snap(dx), snap(dy)));
+    setElement(this.level, this.selection, changed);
   }
 
   release() {
