@@ -3,7 +3,7 @@ import { LEVELS_BY_CITY } from '../game/levels.js';
 import { nextGoal } from '../game/score.js';
 import { createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
-import { levelName, t } from './i18n.js';
+import { levelName, ownName, t } from './i18n.js';
 import { hasMotion } from './motion.js';
 import { MEDAL_COLORS } from './palette.js';
 import { drawGame } from './renderer.js';
@@ -104,9 +104,10 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     const entries = library.list();
     $('own').hidden = !entries.length;
     const cards = entries.map(({ id, level, best }) => {
-      const open = createElement('button', 'open', ...describe(level, level.nombre || t('custom'), best));
+      const open = createElement('button', 'open', ...describe(level, ownName(level, id), best));
       open.onclick = () => onSelectOwn(id);
       const edit = createIconButton('draw', 'editLevel', () => onEdit(id));
+      edit.append(createElement('span', '', t('editLevel')));
       const remove = createDeleteButton(() => {
         onDelete(id);
         showOwn(currentId);

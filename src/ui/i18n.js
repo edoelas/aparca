@@ -14,6 +14,9 @@ export const currentLanguage = () => current;
 
 export const t = (key) => LANGUAGES[current][key];
 
+/** Nombre de un nivel propio. Si no se le ha puesto, uno con su número, para distinguirlo de los demás. */
+export const ownName = ({ nombre }, id) => nombre || [t('custom'), id].filter(Boolean).join(' ');
+
 /** Nombre traducido de un nivel del juego. En español es el del propio nivel. */
 export const levelName = ({ nombre }) => levelNames[nombre]?.[current] ?? nombre;
 

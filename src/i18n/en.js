@@ -9,7 +9,6 @@ export default {
   copyLink: 'Copy link',
   close: 'Close',
   result: 'Result',
-  custom: 'Custom',
   again: 'Retry',
   next: 'Next level',
   toStart: 'Back to the start',
@@ -118,4 +117,5 @@ export default {
   hintGoals: 'Another spot: one more car to park.',
   warnStartGoal: 'A spot covers the start: the next car won\'t fit.',
   errGoals: '"plazas" must be a list of up to 11 spots, with the same data as "meta"',
+  custom: 'My level',
 };

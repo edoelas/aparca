@@ -358,6 +358,13 @@ test('los botones de una tarjeta o ventana se distinguen de ella, en los dos tem
   }
 });
 
+test('un nivel propio sin nombre lleva su número', async ({ page }) => {
+  await page.goto(`#${await encodeLevel(formatLevel({ ...solved, nombre: '' }))}`);
+  await expect(page.locator('#levelTitle')).toHaveText('Mi nivel 1');
+  await page.locator('#next').click();
+  await expect(page.locator('#ownGrid .name')).toHaveText('Mi nivel 1');
+});
+
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');

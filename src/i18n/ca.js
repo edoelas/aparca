@@ -9,7 +9,6 @@ export default {
   copyLink: 'Copia l’enllaç',
   close: 'Tanca',
   result: 'Resultat',
-  custom: 'Personalitzat',
   again: 'Repeteix',
   next: 'Nivell següent',
   toStart: 'Torna al principi',
@@ -118,4 +117,5 @@ export default {
   hintGoals: 'Una altra plaça: hi haurà un cotxe més per aparcar.',
   warnStartGoal: 'Una plaça tapa la sortida: el cotxe següent no hi cabrà.',
   errGoals: '"plazas" ha de ser una llista d\'11 places com a màxim, amb les dades de "meta"',
+  custom: 'El meu nivell',
 };

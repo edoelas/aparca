@@ -14,7 +14,7 @@ import { $ } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
 import { countFrame, initFps } from './ui/fps.js';
 import { currentGhost, finishGhost, initGhost, recordGhost, startGhost } from './ui/ghost.js';
-import { initLanguage, levelName, t } from './ui/i18n.js';
+import { initLanguage, levelName, ownName, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { hasMotion, initMotion } from './ui/motion.js';
 import { closeOptions, initOptions, isOptionsOpen, openOptions } from './ui/options.js';
@@ -210,7 +210,7 @@ function update(dt) {
 
 function renderHud() {
   const builtinTitle = `${levelIndex + 1}. ${levelName(LEVELS[levelIndex])}`;
-  $('levelTitle').textContent = isCustom ? game.level.nombre || t('custom') : builtinTitle;
+  $('levelTitle').textContent = isCustom ? ownName(game.level, customId) : builtinTitle;
   const penalty = game.penalty ? ` +${game.penalty} s` : '';
   $('hud').textContent = `${game.time.toFixed(1)} s${penalty}`;
 

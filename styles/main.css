@@ -622,13 +622,28 @@ button:disabled {
   margin-top: auto;
 }
 .lvl .actions button {
+  display: flex;
   flex: 1;
-  height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
   padding: 0;
 }
-.lvl .actions .danger {
+/* Borrar es más estrecho, para no pulsarlo sin querer */
+.lvl .actions button:last-child {
+  flex: 0 0 44px;
+  background: var(--erase);
+  color: var(--on-erase);
+}
+/* Al pedir confirmación crece, y a editar le queda el icono */
+.lvl .actions .danger:last-child {
+  flex: 1;
   background: #d7263d;
   color: #fff;
+}
+.lvl .actions:has(.danger) span {
+  display: none;
 }
 .grid {
   display: grid;
@@ -663,7 +678,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 400;
   color: var(--dim);
 }

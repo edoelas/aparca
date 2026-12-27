@@ -9,7 +9,6 @@ export default {
   copyLink: 'Copiar enlace',
   close: 'Cerrar',
   result: 'Resultado',
-  custom: 'Personalizado',
   again: 'Repetir',
   next: 'Siguiente nivel',
   toStart: 'Volver al principio',
@@ -118,4 +117,5 @@ export default {
   hintGoals: 'Otra plaza: habrá un coche más que aparcar.',
   warnStartGoal: 'Una plaza tapa la salida: el siguiente coche no cabrá.',
   errGoals: '"plazas" debe ser una lista de 11 plazas como mucho, con los datos de "meta"',
+  custom: 'Mi nivel',
 };
