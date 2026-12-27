@@ -44,6 +44,9 @@ export const storage = {
   /** El entorno decorado alrededor del circuito. */
   getScenery: () => readFlag('fondo'),
   setScenery: (enabled) => writeFlag('fondo', enabled),
+  /** La cámara que gira con el coche. */
+  getTurningCamera: () => readFlag('camara'),
+  setTurningCamera: (enabled) => writeFlag('camara', enabled),
   /** El contador de fotogramas por segundo. */
   getFps: () => readFlag('fps'),
   setFps: (enabled) => writeFlag('fps', enabled),

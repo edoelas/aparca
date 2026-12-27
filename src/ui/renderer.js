@@ -1,4 +1,5 @@
 /* Dibuja una partida en un lienzo. */
+import { cameraReach, cameraView } from '../game/camera.js';
 import { carCenter, carOutline, parkedOutline } from '../game/car.js';
 import { bounds, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, parkedGoal } from '../game/simulation.js';
@@ -192,9 +193,9 @@ function tracePolygons(ctx, polygons) {
 }
 
 /** Las paredes dejan ver el fondo: el entorno, que las dibuja a su manera, o el color liso. */
-function drawWalls(ctx, walls, view, color, drawBackground) {
+function drawWalls(ctx, walls, color, paintBackground) {
   tracePolygons(ctx, walls);
-  if (!drawBackground) {
+  if (!paintBackground) {
     ctx.fillStyle = color;
     ctx.fill();
     return;
@@ -202,12 +203,15 @@ function drawWalls(ctx, walls, view, color, drawBackground) {
   ctx.save();
   ctx.clip();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  drawBackground(ctx, view);
+  paintBackground();
   ctx.restore();
 }
 
-/** Ajusta los lienzos a su tamaño en pantalla y devuelve la transformación que encaja el nivel. */
-function fitView(canvas, level, frame) {
+/**
+ * Ajusta los lienzos a su tamaño en pantalla y encaja el nivel. Devuelve la transformación y, si la
+ * cámara gira, la zona del nivel que puede llegar a verse.
+ */
+function fitView(canvas, level, frame, camera) {
   const box = canvas.getBoundingClientRect();
   const ratio = Math.min(devicePixelRatio || 1, 2);
   const width = Math.round(box.width * ratio);
@@ -220,14 +224,21 @@ function fitView(canvas, level, frame) {
   }
   const inner = frame.getBoundingClientRect();
   const area = bounds(level.limites);
-  const [x, y] = [area.x - MARGIN, area.y - MARGIN];
-  const [w, h] = [area.w + MARGIN * 2, area.h + MARGIN * 2];
-  const scale = Math.min(inner.width / w, inner.height / h) * ratio;
-  return [
+  const outer = { x: area.x - MARGIN, y: area.y - MARGIN, w: area.w + MARGIN * 2, h: area.h + MARGIN * 2 };
+  const screen = {
+    x: (inner.left - box.left) * ratio,
+    y: (inner.top - box.top) * ratio,
+    w: inner.width * ratio,
+    h: inner.height * ratio,
+  };
+  if (camera) return { view: cameraView(outer, screen, camera), reach: cameraReach(outer, screen, canvas) };
+  const scale = Math.min(screen.w / outer.w, screen.h / outer.h);
+  const view = [
     scale, 0, 0, scale,
-    (inner.left - box.left + inner.width / 2) * ratio - (x + w / 2) * scale,
-    (inner.top - box.top + inner.height / 2) * ratio - (y + h / 2) * scale,
+    screen.x + screen.w / 2 - (outer.x + outer.w / 2) * scale,
+    screen.y + screen.h / 2 - (outer.y + outer.h / 2) * scale,
   ];
+  return { view, reach: null };
 }
 
 /**
@@ -236,22 +247,25 @@ function fitView(canvas, level, frame) {
  * @param effects animaciones de la partida; no hacen falta para un dibujo fijo
  * @param ghost posición del fantasma, si se ve
  * @param frame elemento en cuyo hueco se encaja el nivel, si el lienzo es más grande
- * @param drawBackground recibe el contexto y la transformación; sin él, el fondo queda liso
+ * @param camera punto y ángulo a los que mira la cámara que gira; sin ella, el nivel se ve fijo y entero
+ * @param drawBackground recibe el contexto, la transformación y, si la cámara gira, la zona del nivel que
+ *   puede llegar a verse; sin él, el fondo queda liso
  */
 export function drawGame(
   canvas,
   game,
   colors,
-  { effects = null, ghost = null, drawBackground = null, frame = canvas } = {},
+  { effects = null, ghost = null, camera = null, drawBackground = null, frame = canvas } = {},
 ) {
   const ctx = canvas.getContext('2d');
   const { level, scene, goals, taken, car, fallenCones, flash } = game;
-  const view = fitView(canvas, level, frame);
+  const { view, reach } = fitView(canvas, level, frame, camera);
+  const paintBackground = drawBackground && (() => drawBackground(ctx, view, reach));
   drawShadows(game, view, effects);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  drawBackground?.(ctx, view);
+  paintBackground?.();
   ctx.setTransform(...view);
   ctx.fillStyle = colors.floor;
   fillPolygon(ctx, level.limites);
@@ -271,7 +285,7 @@ export function drawGame(
   ctx.drawImage(shadowLayer, 0, 0);
   ctx.restore();
 
-  if (level.paredes.length) drawWalls(ctx, level.paredes, view, colors.background, drawBackground);
+  if (level.paredes.length) drawWalls(ctx, level.paredes, colors.background, paintBackground);
   level.conos.forEach((cone, i) => {
     if (fallenCones.has(i)) drawFallenCone(ctx, fallenCone(cone, i, effects));
     else drawCone(ctx, cone);

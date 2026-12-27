@@ -1,5 +1,6 @@
-/* Ventana de opciones: idioma, tema, fondo, animaciones, fantasma y contador de FPS. Cada cambio se aplica y se guarda al momento. */
+/* Ventana de opciones: idioma, tema, fondo, cámara, animaciones, fantasma y contador de FPS. Cada cambio se aplica y se guarda al momento. */
 import { hasScenery, setScenery } from './background.js';
+import { hasTurningCamera, setTurningCamera } from './camera.js';
 import { $ } from './dom.js';
 import { hasFps, setFps } from './fps.js';
 import { hasGhost, setGhost } from './ghost.js';
@@ -11,6 +12,10 @@ const GROUPS = {
   optLanguage: { get: currentLanguage, set: setLanguage },
   optTheme: { get: themeName, set: setTheme },
   optScenery: { get: () => (hasScenery() ? 'on' : 'off'), set: (value) => setScenery(value === 'on') },
+  optCamera: {
+    get: () => (hasTurningCamera() ? 'on' : 'off'),
+    set: (value) => setTurningCamera(value === 'on'),
+  },
   optMotion: { get: () => (hasMotion() ? 'on' : 'off'), set: (value) => setMotion(value === 'on') },
   optGhost: { get: () => (hasGhost() ? 'on' : 'off'), set: (value) => setGhost(value === 'on') },
   optFps: { get: () => (hasFps() ? 'on' : 'off'), set: (value) => setFps(value === 'on') },

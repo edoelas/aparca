@@ -297,7 +297,7 @@ test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar
       for (let i = 0; i < data.length; i += 4) if (data[i] > data[i + 1] + 25) return true;
       return false;
     });
-  expect(await isGhostParked()).toBe(false);
+  await expect.poll(isGhostParked).toBe(false); // hasta el siguiente fotograma se ve el final de la partida
   await page.keyboard.down('ArrowDown');
   await page.waitForTimeout(100);
   await page.keyboard.up('ArrowDown');
@@ -782,6 +782,59 @@ test('las paredes forman parte de la ciudad, y con el fondo liso son lisas', asy
   await page.locator('#openOptions').click();
   await page.getByRole('button', { name: 'Liso' }).click();
   await expect.poll(wallColors).toBe(1);
+});
+
+test('la cámara puede girar con el coche, y se recuerda', async ({ page }) => {
+  /** ¿Se ve el coche del jugador más alto que ancho? */
+  const isUpright = () =>
+    page.locator('#c').evaluate(async (canvas) => {
+      const { PLAYER_COLOR } = await import('/src/ui/palette.js');
+      const [r, g, b] = PLAYER_COLOR.match(/\w\w/g).map((hex) => parseInt(hex, 16));
+      const { width, height } = canvas;
+      const { data } = canvas.getContext('2d').getImageData(0, 0, width, height);
+      const [xs, ys] = [[], []];
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] !== r || data[i + 1] !== g || data[i + 2] !== b) continue;
+        xs.push((i / 4) % width);
+        ys.push(Math.floor(i / 4 / width));
+      }
+      const spread = (list) => list.reduce((max, n) => Math.max(max, n), 0) - list.reduce((min, n) => Math.min(min, n), 1e9);
+      return spread(ys) > spread(xs);
+    });
+  await page.addInitScript(() => localStorage.setItem('fondo', 'no'));
+  const level = { ...solved, inicio: { x: 150, y: 240, dir: 90 } }; // tumbado
+  await page.goto(`#${await encodeLevel(formatLevel(level))}`);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
+  await expect.poll(isUpright).toBe(false);
+  await page.locator('#openOptions').click();
+  await page.getByRole('button', { name: 'Gira con el coche' }).click();
+  await expect.poll(isUpright).toBe(true);
+  await page.reload();
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
+  await expect.poll(isUpright).toBe(true);
+});
+
+test('al girar la cámara no se vuelve a pintar el entorno', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('camara', 'si');
+    window.resizes = 0;
+    const width = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, 'width');
+    Object.defineProperty(HTMLCanvasElement.prototype, 'width', {
+      ...width,
+      set(value) {
+        window.resizes++;
+        width.set.call(this, value);
+      },
+    });
+  });
+  await page.goto(`#${await encodeLevel(formatLevel(solved))}`);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
+  await page.keyboard.down('ArrowUp');
+  await page.keyboard.down('ArrowRight');
+  await expect(page.locator('#hud')).toHaveText(/^0\.[3-9]/);
+  const before = await page.evaluate(() => window.resizes);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => window.resizes)).toBe(before);
 });
 
 test('el contador de FPS está oculto hasta que se activa, y se recuerda', async ({ page }) => {

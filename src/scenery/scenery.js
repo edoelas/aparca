@@ -11,6 +11,7 @@ import { drawWalls } from './walls.js';
 
 const PAVEMENT = 9;
 const SHOWCASE_SCALE = 0.35;
+const MAX_SIDE = 3400; // píxeles del lienzo cuando la cámara gira: los móviles no admiten mucho más
 
 function drawLamp(ctx, { x, y }, { post, bulb }) {
   fillCircle(ctx, x, y, LAMP_RADIUS, post);
@@ -71,9 +72,26 @@ export class Scenery {
    * @param view transformación del nivel a píxeles
    * @param theme "dark" o "light"
    * @param city nombre de la ciudad
+   * @param reach si la cámara gira, zona del nivel que puede llegar a verse: se pinta entera y sin girar
    */
-  draw(target, level, view, theme, city) {
-    const { width, height } = target.canvas;
+  draw(target, level, view, theme, city, reach = null) {
+    if (!reach) {
+      this.#prepare(level, target.canvas, view, theme, city);
+      target.drawImage(this.#canvas, 0, 0);
+      return;
+    }
+    // La escala no se saca de "view": al girar varía por el redondeo y obligaría a repintar sin parar
+    const scale = Math.min(reach.scale, MAX_SIDE / reach.w, MAX_SIDE / reach.h);
+    const size = { width: Math.ceil(reach.w * scale), height: Math.ceil(reach.h * scale) };
+    this.#prepare(level, size, [scale, 0, 0, scale, -reach.x * scale, -reach.y * scale], theme, city);
+    target.save();
+    target.setTransform(...view);
+    target.drawImage(this.#canvas, reach.x, reach.y, size.width / scale, size.height / scale);
+    target.restore();
+  }
+
+  /** Vuelve a pintar el lienzo guardado, solo si ha cambiado algo. */
+  #prepare(level, { width, height }, view, theme, city) {
     const key = [level, width, height, theme, city, ...view];
     if (!this.#key?.every((value, i) => value === key[i])) {
       this.#key = key;
@@ -81,6 +99,5 @@ export class Scenery {
       this.#canvas.height = height;
       paint(this.#canvas.getContext('2d'), level, view, CITY_LOOKS[city], theme, seedFrom(level.nombre));
     }
-    target.drawImage(this.#canvas, 0, 0);
   }
 }

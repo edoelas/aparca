@@ -1,4 +1,6 @@
 /* Punto de entrada: une la partida, los paneles y el bucle de dibujo. */
+import { CarCamera } from './game/camera.js';
+import { carCenter } from './game/car.js';
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
 import { decodeLevel, decodeReplay, isLevelCode, splitLink } from './game/level-link.js';
 import { LEVELS, cityOf } from './game/levels.js';
@@ -8,6 +10,7 @@ import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import { Scenery, drawCity } from './scenery/scenery.js';
 import { hasScenery, initBackground } from './ui/background.js';
+import { hasTurningCamera, initCamera } from './ui/camera.js';
 import {
   centerControls, initControls, input, releaseControls, renderControls, updateControls,
 } from './ui/controls.js';
@@ -41,6 +44,7 @@ const CELEBRATION_TIME = 1.1; // segundos que se ve antes de mostrar el resultad
 
 const effects = new Effects({ isStill: () => !hasMotion() });
 const scenery = new Scenery();
+const camera = new CarCamera();
 
 let game;
 let score = null; // se rellena al aparcar, hasta que se muestra el resultado
@@ -63,6 +67,7 @@ function play(level) {
   resetReplay();
   startGhost(ghostId(), level);
   effects.reset();
+  camera.reset();
   score = null;
   centerControls();
   hideResult();
@@ -307,7 +312,8 @@ function renderHud() {
 function startLoop() {
   let last = performance.now();
   let pending = 0;
-  const drawScenery = (ctx, view) => scenery.draw(ctx, game.level, view, themeName(), cityOf(game.level));
+  const drawScenery = (ctx, view, reach) =>
+    scenery.draw(ctx, game.level, view, themeName(), cityOf(game.level), reach);
   requestAnimationFrame(function frame(now) {
     const elapsed = Math.min(MAX_FRAME, Math.max(0, now - last) / 1000);
     pending += elapsed;
@@ -325,6 +331,7 @@ function startLoop() {
     drawGame($('c'), game, themeColors(), {
       effects,
       ghost: isWatching() ? null : currentGhost(game),
+      camera: hasTurningCamera() ? camera.follow(carCenter(game.car), elapsed, !hasMotion()) : null,
       frame: $('c').parentElement,
       drawBackground: hasScenery() ? drawScenery : null,
     });
@@ -338,6 +345,7 @@ function init() {
   initTheme();
   initMotion();
   initBackground();
+  initCamera();
   initFps();
   initGhost();
   initLanguage();
