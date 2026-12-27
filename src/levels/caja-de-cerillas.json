@@ -9,7 +9,7 @@
   "paredes": [],
   "coches": [],
   "conos": [],
-  "tiempos": {"oro":29,"plata":44,"bronce":67},
+  "tiempos": {"oro":5,"plata":7,"bronce":10},
   "inicio": {"x":40,"y":130,"dir":0},
   "meta": {"x":125,"y":165,"dir":90,"ancho":54,"largo":104,"unSentido":true},
   "lineas": []
