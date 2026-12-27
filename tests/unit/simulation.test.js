@@ -133,7 +133,18 @@ test('no está aparcado si sobresale o está torcido', () => {
     isParked(createGame(makeLevel({ inicio: { x, y: 400, dir }, meta: { ...meta, ...size } })));
   assert.ok(at(305, 0));
   assert.ok(!at(315, 0));
-  assert.ok(!at(300, 15, { ancho: 200, largo: 200 }));
+  assert.ok(!at(300, 35, { ancho: 200, largo: 200 }));
+});
+
+test('si el coche está entero dentro de la plaza, cuenta aunque esté algo torcido', () => {
+  const isParkedAt = (dir, extra) => {
+    const meta = { x: 300, y: 400, dir: 0, ancho: 60, largo: 104, ...extra };
+    return isParked(createGame(makeLevel({ inicio: { x: 300, y: 400, dir }, meta })));
+  };
+  for (const dir of [-19, -10, 10, 19, 170, 199]) assert.ok(isParkedAt(dir), `a ${dir}°`);
+  for (const dir of [-22, 22]) assert.ok(!isParkedAt(dir), `a ${dir}° sobresale`);
+  assert.ok(isParkedAt(15, { unSentido: true }));
+  assert.ok(!isParkedAt(195, { unSentido: true }));
 });
 
 test('cada tipo de vehículo choca con su propio tamaño', () => {

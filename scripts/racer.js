@@ -130,7 +130,7 @@ function roll(car, distance, steer) {
 function parkedPoses(goal, fits) {
   const poses = [];
   const reach = Math.hypot(goal.largo, goal.ancho) / 2;
-  for (let turn = -2; turn <= 2; turn++) {
+  for (let turn = -8; turn <= 8; turn++) {
     for (const side of [0, 180]) {
       const dir = goal.dir + side + turn * 3.5;
       for (let u = -reach; u <= reach; u += 4) {

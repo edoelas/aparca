@@ -11,6 +11,7 @@ const MARGIN = 8;
 const HEIGHT = { wall: 13, cone: 18, fallenCone: 5 };
 const SHADOW_OPACITY = 0.22;
 const GOAL_COLOR = '#00ff7b';
+const GOAL_LINE = 3;
 const WAVE_TIME = 0.8;
 const GHOST_OPACITY = 0.38;
 const CONE_COLOR = '#ff7a1a';
@@ -138,10 +139,12 @@ function drawGoal(ctx, meta, parked) {
   ctx.translate(x, y);
   ctx.rotate(toRadians(dir));
   const fill = `rgba(0,255,120,${parked ? 0.6 : 0.25})`;
-  fillRoundRect(ctx, -largo / 2 + 4, -ancho / 2 + 4, largo - 8, ancho - 8, 8, fill);
+  // La línea acaba justo en el límite de la plaza: si el coche no la sobrepasa, está dentro
+  const [w, h] = [largo - GOAL_LINE, ancho - GOAL_LINE];
+  fillRoundRect(ctx, -w / 2, -h / 2, w, h, 8, fill);
   ctx.setLineDash([9, 6]);
   ctx.strokeStyle = GOAL_COLOR;
-  ctx.lineWidth = 3;
+  ctx.lineWidth = GOAL_LINE;
   ctx.stroke();
   ctx.setLineDash([]);
   if (unSentido) {

@@ -18,7 +18,9 @@ const BOUNCE = 0.25; // parte de la velocidad que se conserva, hacia atrás, al 
 const CONTACT_MARGIN = 3; // hay que separarse esto para que un nuevo golpe cuente
 /** Por debajo de esta velocidad, el coche cuenta como parado. */
 export const PARKED_SPEED = 4;
-const PARKED_ANGLE = 0.14; // seno del desvío máximo respecto a la plaza
+// Coseno del desvío máximo respecto a la plaza, 30°. En una plaza normal no cabe tan girado: lo que manda es
+// que esté dentro, que es lo que se ve. Solo evita que en una enorme valga aparcar cruzado.
+const PARKED_ANGLE = Math.cos(Math.PI / 6);
 const CONFIRM_TIME = 0.6; // segundos quieto en la plaza para darlo por aparcado
 
 const BORDER = -1; // identificador del borde en obstaclesHit
@@ -79,9 +81,9 @@ function fitsIn(meta, car) {
     const [u, v] = toLocal(p, meta, goalAngle);
     return Math.abs(u) <= meta.largo / 2 && Math.abs(v) <= meta.ancho / 2;
   });
-  const aligned = Math.abs(Math.sin(angle - goalAngle)) < PARKED_ANGLE;
+  const facing = Math.cos(angle - goalAngle);
   // unSentido: el morro debe mirar hacia "dir"
-  return fits && aligned && (!meta.unSentido || Math.cos(angle - goalAngle) > 0);
+  return fits && (meta.unSentido ? facing : Math.abs(facing)) >= PARKED_ANGLE;
 }
 
 /** Plaza libre en la que está el coche, o undefined. */
