@@ -9,7 +9,7 @@ const CHECK = 61n; // el primer carácter detecta códigos mal copiados
 
 // Lo que hace falta para seguir, en tanto por ciento para no arrastrar decimales
 const LEVEL_RATE = 170; // 1,7 puntos por cada nivel anterior
-const CITY_RATE = 80; // el 80 % de los puntos posibles en los niveles anteriores
+const CITY_RATE = 65; // el 65 % de los puntos posibles en los niveles anteriores
 
 /** Bronce, 1; plata, 2; oro, 3; sin medalla, 0. */
 export const pointsOf = (medal) => (MEDALS.includes(medal) ? MEDALS.length - MEDALS.indexOf(medal) : 0);

@@ -15,11 +15,11 @@ test('bronce da 1 punto, plata 2 y oro 3', () => {
   assert.equal(totalPoints({ [names[0]]: 'oro', [names[1]]: 'bronce', 'Otro nivel': 'oro' }), 4);
 });
 
-test('cada nivel pide 1,7 puntos por nivel anterior, y cada ciudad el 80 % de los posibles', () => {
+test('cada nivel pide 1,7 puntos por nivel anterior, y cada ciudad el 65 % de los posibles', () => {
   assert.deepEqual(REQUIRED.slice(0, 6), [0, 1, 3, 5, 6, 8]);
   for (const { city, levels } of LEVELS_BY_CITY) {
     const previous = LEVELS.indexOf(levels[0]);
-    assert.equal(REQUIRED[previous], Math.floor((previous * 3 * 8) / 10), city);
+    assert.equal(REQUIRED[previous], Math.floor((previous * 3 * 65) / 100), city);
   }
 });
 
@@ -55,4 +55,8 @@ test('todos los niveles tienen su sitio en el código, que no se puede mover', (
   assert.equal(new Set(codeOrder).size, codeOrder.length);
   // Códigos ya repartidos: si fallan, se ha cambiado el orden de progress-order.json
   assert.deepEqual(decodeProgress('p1-C1iMXCjnI2N1SKBUbmF'), { 'Todo recto': 'oro', 'El callejón': 'plata', 'Noche de estreno': 'bronce' });
+});
+
+test('con plata en todo se llega hasta el final', () => {
+  names.forEach((name, i) => assert.ok(isUnlocked(i, allWith('plata', i)), name));
 });
