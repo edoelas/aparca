@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
+import { CITIES } from '../../src/game/cities.js';
 import { isInside, polygonsTouch, rect } from '../../src/game/geometry.js';
 import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
-import { LEVELS, LEVELS_BY_CITY, LEVEL_GROUPS, cityOf, groupOf } from '../../src/game/levels.js';
+import { LEVELS, LEVEL_GROUPS, cityOf, groupOf } from '../../src/game/levels.js';
 import { goalsOf } from '../../src/game/goals.js';
 import { createGame, isParked, obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
 import { parkedOutline, placeCar } from '../../src/game/car.js';
@@ -58,7 +59,7 @@ test('la ciudad es opcional y una desconocida se ignora', () => {
   assert.ok(!('ciudad' in normalizeLevel({ ...minimal, ciudad: 'atlantis' })));
   assert.equal(normalizeLevel({ ...minimal, ciudad: 'barcelona' }).ciudad, 'barcelona');
   assert.equal(cityOf(normalizeLevel(minimal)), 'valencia');
-  assert.equal(cityOf(LEVELS_BY_CITY[2].levels[0]), 'barcelona');
+  assert.equal(cityOf(LEVEL_GROUPS[2].levels[0]), 'barcelona');
 });
 
 test('un JSON mal escrito da errJson con el detalle', () => {
@@ -90,14 +91,16 @@ test('los vehículos aparcados caben en su nivel, sin pisarse', () => {
   }
 });
 
-test('cada ciudad tiene 20 niveles, y Castellón, los 5 del tutorial', () => {
-  for (const { city, levels } of LEVELS_BY_CITY) assert.equal(levels.length, city === 'castellon' ? 5 : 20, city);
+test('todas las ciudades tienen niveles, y van antes que los demás grupos', () => {
+  assert.deepEqual(LEVEL_GROUPS.slice(0, CITIES.length).map(({ id }) => id), CITIES);
+  assert.ok(LEVEL_GROUPS.every(({ levels }) => levels.length));
 });
 
 test('el tutorial va al principio y solo tiene paredes y coches', () => {
-  const [{ city, levels }] = LEVELS_BY_CITY;
-  assert.equal(city, 'castellon');
-  for (const { conos, coches, nombre } of levels) {
+  const [{ id, levels }] = LEVEL_GROUPS;
+  assert.equal(id, 'castellon');
+  for (const { conos, coches, meta, nombre } of levels) {
+    assert.ok(!meta.unSentido, nombre); // aparcar con dirección llega más adelante
     assert.equal(conos.length, 0, nombre);
     assert.ok(coches.every(({ tipo }) => !tipo), nombre);
   }
@@ -118,6 +121,6 @@ test('startIsBlocked detecta una salida sobre un obstáculo', () => {
 
 test('todos los archivos de niveles están en el juego', async () => {
   const files = await readdir(new URL('../../src/levels/', import.meta.url));
-  assert.equal(files.filter((file) => file.endsWith('.json')).length, LEVELS.length);
+  assert.equal(files.length - 1, LEVELS.length); // sin contar index.json
   assert.equal(new Set(LEVELS.map((level) => level.nombre)).size, LEVELS.length); // guardan el récord
 });

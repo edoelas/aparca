@@ -7,17 +7,18 @@ import { MEDALS } from '../../src/game/score.js';
 import ca from '../../src/i18n/ca.js';
 import en from '../../src/i18n/en.js';
 import es from '../../src/i18n/es.js';
+import levelNames from '../../src/i18n/level-names.json' with { type: 'json' };
 
 const root = new URL('../../', import.meta.url);
 
-test('los nombres de los niveles siguen el orden del juego', () => {
-  assert.deepEqual(es.levelNames, LEVELS.map((level) => level.nombre));
+test('cada nivel tiene su nombre en inglés y en catalán', () => {
+  assert.deepEqual(Object.keys(levelNames).sort(), LEVELS.map((level) => level.nombre).sort());
+  for (const [name, { en: english, ca: catalan }] of Object.entries(levelNames)) assert.ok(english && catalan, name);
 });
 
 for (const [code, texts] of Object.entries({ ca, en, es })) {
   test(`"${code}" tiene todos los textos`, () => {
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(es).sort());
-    assert.equal(texts.levelNames.length, LEVELS.length);
     assert.deepEqual(Object.keys(texts.cities), CITIES);
     assert.equal(texts.valet.length, 2);
     for (const medal of MEDALS) assert.equal(texts.medals[medal].length, 2);

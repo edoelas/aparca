@@ -9,6 +9,7 @@ en `README.md`.
 - `npm run test:unit`: tests de lógica, unos segundos (conducen todos los niveles)
 - `npm run test:e2e`: tests en el Chrome instalado, unos 10 segundos
 - `npm test`: todos
+- `npm run add-level -- <archivo> <grupo> "<inglés>" "<catalán>"`: añade al juego un nivel descargado del editor
 - `npm run solve`: busca cómo superar los niveles nuevos o cambiados y guarda la solución para los tests
 
 ## Forma de trabajar
@@ -35,7 +36,8 @@ en `README.md`.
 - Comentarios y textos en español; nombres de variables y funciones en inglés.
 - Todo texto visible sale de `src/i18n/`, y cada clave nueva va en los tres idiomas (`es`, `en`, `ca`).
   Hay un test que lo comprueba.
-- Cada nivel incluido es un archivo de `src/levels/`. Los pasos para añadir uno, o una ciudad, están
+- Cada nivel incluido es un archivo de `src/levels/`; el orden está en `src/levels/index.json` y los nombres
+  traducidos, en `src/i18n/level-names.json`. Los pasos para añadir uno, o una ciudad, están
   en `README.md`.
 - Los niveles pueden venir de un enlace ajeno: valídalos con `parseLevel` y no metas sus textos en
   `innerHTML`.

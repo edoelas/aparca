@@ -4,7 +4,7 @@ import { LEVEL_GROUPS } from '../game/levels.js';
 import { nextGoal } from '../game/score.js';
 import { createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
-import { groupText, t } from './i18n.js';
+import { groupText, levelName, t } from './i18n.js';
 import { hasMotion } from './motion.js';
 import { MEDAL_COLORS } from './palette.js';
 import { drawGame } from './renderer.js';
@@ -160,7 +160,7 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     const boxes = LEVEL_GROUPS.map(({ id: group, levels }) => {
       const cards = levels.map((level) => {
         const i = next++;
-        const title = `${i + 1}. ${t('levelNames')[i]}`;
+        const title = `${i + 1}. ${levelName(level)}`;
         const content = describe(level, title, storage.getBest(level.nombre));
         const card = createElement('button', i === index ? 'lvl current' : 'lvl', ...content);
         card.onclick = () => onSelect(i);

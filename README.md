@@ -46,20 +46,28 @@ la dirección en cuanto el nivel ha cargado. Si se recarga la página, se sigue 
 ## Añadir un nivel al juego
 
 1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).
-2. Guarda el archivo en `src/levels/`.
-3. Impórtalo en `src/game/levels.js` y ponlo en la lista de su ciudad, en el orden en que se debe jugar.
-   Los que tienen varias plazas van en `VALET_LEVELS`, el grupo de aparcacoches.
-4. Añade su nombre a `levelNames`, en la misma posición, en los tres idiomas de `src/i18n/`.
-5. Ejecuta `npm run solve`: busca cómo superar el nivel sin choques, guarda la solución y propone los
-   tiempos de las medallas.
-6. Pasa `npm test`: comprueba que el nivel es válido, que se puede empezar y que la plaza está libre.
+2. Ejecuta, con el grupo (`castellon`, `valencia`, `barcelona` o `valet`) y su nombre en inglés y en catalán:
+
+   ```sh
+   npm run add-level -- ~/Downloads/Mi-nivel.json valencia "My level" "El meu nivell"
+   ```
+
+Comprueba que el nivel es válido y que se puede superar, calcula los tiempos de las medallas y lo pone al final
+de su grupo. Si algo falla, lo explica y no cambia nada.
+
+Después, si hace falta:
+
+- **Cambiar el orden o el grupo**: mueve su línea en `src/levels/index.json`.
+- **Cambiar los tiempos**: `"tiempos"`, en su archivo de `src/levels/`.
+- **Cambiar el recorrido**: edita su archivo y ejecuta `npm run solve`, que busca otra vez cómo superarlo.
+- **Quitarlo**: borra su archivo, su línea de `src/levels/index.json` y la de `src/i18n/level-names.json`.
 
 ## Añadir una ciudad
 
 Los niveles incluidos se agrupan por ciudades, y cada una tiene su propio fondo. Castellón es el tutorial: sus
-cinco niveles enseñan una maniobra cada uno y solo llevan paredes y coches.
+niveles enseñan las maniobras básicas y solo llevan paredes y coches.
 
-1. Añade su nombre a `src/game/cities.js` y sus niveles a `src/game/levels.js`.
+1. Añade su nombre a `src/game/cities.js` y sus niveles a `src/levels/index.json`, en el mismo orden.
 2. Crea su aspecto en `src/scenery/cities/` y regístralo en el `index.js` de esa carpeta, que explica qué
    se puede configurar: calles, colores, monumentos y qué hay en cada parcela. El reparto es común.
 3. Si necesita dibujos nuevos, van en `src/scenery/pieces/`, para que los puedan usar las demás. Las formas

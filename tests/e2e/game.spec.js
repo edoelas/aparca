@@ -1,8 +1,22 @@
-import { expect, test } from '@playwright/test';
+import { expect, test as base } from '@playwright/test';
 import { formatLevel, normalizeLevel } from '../../src/game/level.js';
 import { encodeLevel } from '../../src/game/level-link.js';
 import { LEVELS } from '../../src/game/levels.js';
 import { rect } from '../../src/game/geometry.js';
+
+/** Los niveles se cargan justo después que la página: hasta entonces, los botones no responden. */
+const test = base.extend({
+  page: async ({ page }, use) => {
+    for (const method of ['goto', 'reload']) {
+      const load = page[method].bind(page);
+      page[method] = async (...args) => {
+        await load(...args);
+        if (page.url() !== 'about:blank') await page.locator('#levelTitle:not(:empty)').waitFor();
+      };
+    }
+    await use(page);
+  },
+});
 
 let errors;
 test.beforeEach(({ page }) => {
@@ -107,7 +121,7 @@ test('se elige otro nivel de la lista', async ({ page }) => {
   await expect(page.locator('#cities .lvl')).toHaveCount(LEVELS.length);
   await page.locator('#cities .lvl').nth(2).click();
   await expect(page.locator('#levels')).toBeHidden();
-  await expect(page.locator('#levelTitle')).toHaveText('3. Primera batería');
+  await expect(page.locator('#levelTitle')).toHaveText('3. Un pequeño desvío');
 });
 
 test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento', async ({ page }) => {
@@ -151,13 +165,13 @@ test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async 
   await page.goto('');
   await page.locator('#edit').click();
   await expect(page.locator('.city .label')).toHaveText([/^Castellón/, /^Valencia/, /^Barcelona/, /^Aparcacoches/]);
-  await page.locator('#cities .lvl').nth(4).click();
+  await page.locator('#cities .lvl').nth(1).click();
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
-  await page.locator('#cities .lvl').nth(24).click();
+  await page.locator('.city').nth(1).locator('.lvl').first().click();
   await expect(page.locator('#toast')).toHaveText('Valencia · Entre huertas y naranjos');
   await page.locator('#edit').click();
-  await page.locator('#cities .lvl').nth(25).click();
+  await page.locator('.city').nth(2).locator('.lvl').first().click();
   await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y camiones');
 });
 
@@ -196,7 +210,7 @@ test('el enlace de un nivel del juego lo abre sin copiarlo en los propios', asyn
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').nth(2).click();
   await shareAndOpen(page);
-  await expect(page.locator('#levelTitle')).toHaveText('3. Primera batería');
+  await expect(page.locator('#levelTitle')).toHaveText('3. Un pequeño desvío');
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
   await expect(page.locator('#ownGrid .lvl')).toHaveCount(0);
@@ -319,7 +333,7 @@ test('al recargar la página se sigue en el nivel del enlace, con su reto', asyn
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').nth(2).click();
   await page.reload();
-  await expect(title).toHaveText('3. Primera batería');
+  await expect(title).toHaveText('3. Un pequeño desvío');
   await expect(page.locator('#rival')).toBeHidden();
 });
 

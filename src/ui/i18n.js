@@ -3,6 +3,7 @@
 import ca from '../i18n/ca.js';
 import en from '../i18n/en.js';
 import es from '../i18n/es.js';
+import levelNames from '../i18n/level-names.json' with { type: 'json' };
 import { LevelError } from '../game/level.js';
 import { storage } from './storage.js';
 
@@ -12,6 +13,9 @@ let current = 'es';
 export const currentLanguage = () => current;
 
 export const t = (key) => LANGUAGES[current][key];
+
+/** Nombre traducido de un nivel del juego. En español es el del propio nivel. */
+export const levelName = ({ nombre }) => levelNames[nombre]?.[current] ?? nombre;
 
 /** Nombre y frase de un grupo de niveles: una ciudad u otro. */
 export const groupText = (id) => t('cities')[id] ?? t(id);

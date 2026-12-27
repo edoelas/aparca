@@ -1,0 +1,60 @@
+{
+  "castellon": [
+    "todo-recto",
+    "primera-plaza",
+    "pequeno-desvio",
+    "primera-bateria",
+    "primera-espiga-invertida",
+    "primer-paralelo"
+  ],
+  "valencia": [
+    "en-espiga",
+    "callejon",
+    "bateria",
+    "muros",
+    "zigzag",
+    "campo-de-conos",
+    "paralelo",
+    "columnas",
+    "garaje",
+    "espiga-invertida",
+    "rotonda",
+    "tres-en-raya",
+    "patio-de-naranjos",
+    "la-acequia",
+    "doble-fila",
+    "eslalon-marcha-atras",
+    "el-embudo",
+    "dos-manzanas",
+    "la-herradura"
+  ],
+  "barcelona": [
+    "entre-camiones",
+    "en-linea",
+    "la-ese",
+    "centro-comercial",
+    "espiga-doble",
+    "muelle",
+    "caracol",
+    "encajonado",
+    "laberinto",
+    "paralelo-justo",
+    "maniobras",
+    "media-vuelta",
+    "caja-de-cerillas",
+    "flota-de-reparto",
+    "furgonetas-en-espiga",
+    "carga-y-descarga",
+    "el-chaflan",
+    "supermanzana",
+    "callejon-de-servicio",
+    "hora-punta"
+  ],
+  "valet": [
+    "dos-de-una-vez",
+    "fondo-de-saco",
+    "cordon-completo",
+    "patio-de-vecinos",
+    "noche-de-estreno"
+  ]
+}
