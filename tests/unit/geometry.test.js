@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  bounds, clamp, corners, isInside, isRect, polygonsTouch, rect, toLocal, toRadians,
+  bounds, clamp, convexHull, corners, isInside, isRect, polygonsTouch, rect, toLocal, toRadians,
 } from '../../src/game/geometry.js';
 
 const near = (actual, expected) =>
@@ -43,4 +43,11 @@ test('bounds e isRect', () => {
   assert.ok(isRect(rect(5, 6, 7, 8)));
   assert.ok(!isRect([[0, 0], [10, 0], [12, 10], [0, 10]]));
   assert.ok(!isRect([[0, 0], [10, 0], [10, 10]]));
+});
+
+test('la envolvente convexa descarta los puntos de dentro y los que están en mitad de un lado', () => {
+  const square = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  const hull = convexHull([...square, [5, 5], [5, 0], [3, 7]]);
+  assert.equal(hull.length, 4);
+  for (const corner of square) assert.ok(hull.some(([x, y]) => x === corner[0] && y === corner[1]));
 });

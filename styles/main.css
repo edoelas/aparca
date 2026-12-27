@@ -83,6 +83,16 @@ header {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+/* Si cambia de línea a mitad de partida, el circuito cambia de tamaño y hay que repintar la ciudad */
+#hud {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  #hud,
+  #medal {
+    flex-basis: 100%;
+  }
+}
 #medal {
   display: inline-flex;
   align-items: center;

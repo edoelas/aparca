@@ -25,6 +25,15 @@ export function placeCar({ x, y, dir }) {
   };
 }
 
+const JUMP = 30; // más distancia en un paso no es conducir: ha salido otro coche
+
+/** El coche entre dos pasos seguidos de la física, para dibujarlo; "t" va de 0 (antes) a 1 (después). */
+export function blendCars(before, after, t) {
+  if (Math.hypot(after.x - before.x, after.y - before.y) > JUMP) return after;
+  const mix = (key) => before[key] + (after[key] - before[key]) * t;
+  return { ...after, x: mix('x'), y: mix('y'), angle: mix('angle'), steer: mix('steer') };
+}
+
 export const carCenter = (car) => ({
   x: car.x + (Math.cos(car.angle) * CAR.wheelbase) / 2,
   y: car.y + (Math.sin(car.angle) * CAR.wheelbase) / 2,

@@ -29,6 +29,9 @@ export function finishGhost(id, level, total) {
   if (isBetterGhost(points, total, saved)) storage.setGhost(id, encodeGhost({ total, points }, level));
 }
 
-/** Posición del fantasma en este momento de la partida, o null si no hay que dibujarlo. */
-export const currentGhost = (game) =>
-  visible && saved && game.started ? ghostAt(saved.points, game.time) : null;
+/**
+ * Posición del fantasma en este momento de la partida, o null si no hay que dibujarlo.
+ * @param lag segundos que lo dibujado va por detrás de la partida
+ */
+export const currentGhost = (game, lag = 0) =>
+  visible && saved && game.started ? ghostAt(saved.points, Math.max(0, game.time - lag)) : null;

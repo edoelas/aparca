@@ -1,6 +1,6 @@
 /* Punto de entrada: une la partida, los paneles y el bucle de dibujo. */
 import { CarCamera } from './game/camera.js';
-import { carCenter } from './game/car.js';
+import { blendCars, carCenter } from './game/car.js';
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
 import { decodeLevel, decodeReplay, isLevelCode, splitLink } from './game/level-link.js';
 import { LEVELS, cityOf } from './game/levels.js';
@@ -15,7 +15,7 @@ import {
   centerControls, initControls, input, releaseControls, renderControls, updateControls,
 } from './ui/controls.js';
 import { initCreator } from './ui/creator.js';
-import { $ } from './ui/dom.js';
+import { $, setText } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
 import { countFrame, initFps } from './ui/fps.js';
 import { currentGhost, finishGhost, initGhost, recordGhost, startGhost } from './ui/ghost.js';
@@ -47,6 +47,7 @@ const scenery = new Scenery();
 const camera = new CarCamera();
 
 let game;
+let previousCar; // el coche un paso antes, para dibujarlo en el punto exacto entre los dos
 let score = null; // se rellena al aparcar, hasta que se muestra el resultado
 let reward = []; // puntos y niveles conseguidos con ese resultado
 let levelIndex = 0;
@@ -63,6 +64,7 @@ const ghostId = () => (isCustom ? customId : game.level.nombre);
 
 function play(level) {
   game = createGame(level);
+  previousCar = { ...game.car };
   prepareShare(level);
   resetReplay();
   startGhost(ghostId(), level);
@@ -291,22 +293,22 @@ function update(dt) {
 function renderHud() {
   renderPoints();
   const builtinTitle = `${levelIndex + 1}. ${levelName(LEVELS[levelIndex])}`;
-  $('levelTitle').textContent = isCustom ? ownName(game.level, customId) : builtinTitle;
+  setText($('levelTitle'), isCustom ? ownName(game.level, customId) : builtinTitle);
   const penalty = game.penalty ? ` +${game.penalty} s` : '';
-  $('hud').textContent = `${game.time.toFixed(1)} s${penalty}`;
+  setText($('hud'), `${game.time.toFixed(1)} s${penalty}`);
 
   const total = game.goals.length;
   $('turn').hidden = total === 1;
   const turn = Math.min(game.taken.size + 1, total);
-  $('turn').textContent = t('carTurn').replace('{n}', turn).replace('{total}', total);
+  setText($('turn'), t('carTurn').replace('{n}', turn).replace('{total}', total));
 
   $('rival').hidden = challenge === null;
-  if (challenge !== null) $('rival').textContent = `${t('challengeTime')}: ${challenge.toFixed(1)} s`;
+  if (challenge !== null) setText($('rival'), `${t('challengeTime')}: ${challenge.toFixed(1)} s`);
 
   const { medal, left } = medalInReach(game);
   const [disc, text] = $('medal').children;
   disc.style.background = MEDAL_COLORS[medal] ?? NO_MEDAL_COLOR;
-  text.textContent = medal ? `${t('medals')[medal][0]} · ${left.toFixed(1)} s` : t('outOfTime');
+  setText(text, medal ? `${t('medals')[medal][0]} · ${left.toFixed(1)} s` : t('outOfTime'));
 }
 
 function startLoop() {
@@ -319,6 +321,7 @@ function startLoop() {
     pending += elapsed;
     last = now;
     for (; pending >= STEP; pending -= STEP) {
+      previousCar = { ...game.car };
       if (!game.won && !isPanelOpen()) update(STEP);
     }
     if (!isPanelOpen()) {
@@ -328,10 +331,14 @@ function startLoop() {
     countFrame(now);
     renderHud();
     renderControls();
+    // La pantalla casi nunca coincide con un paso de la física: se dibuja lo que toca entre los dos últimos.
+    // Sin esto, el coche iría a tirones en las pantallas que no son de 60 o 120 Hz.
+    const car = blendCars(previousCar, game.car, pending / STEP);
     drawGame($('c'), game, themeColors(), {
+      car,
       effects,
-      ghost: isWatching() ? null : currentGhost(game),
-      camera: hasTurningCamera() ? camera.follow(carCenter(game.car), elapsed, !hasMotion()) : null,
+      ghost: isWatching() ? null : currentGhost(game, STEP - pending),
+      camera: hasTurningCamera() ? camera.follow(carCenter(car), elapsed, !hasMotion()) : null,
       frame: $('c').parentElement,
       drawBackground: hasScenery() ? drawScenery : null,
     });

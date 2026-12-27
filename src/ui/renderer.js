@@ -1,7 +1,7 @@
 /* Dibuja una partida en un lienzo. */
 import { cameraReach, cameraView } from '../game/camera.js';
 import { carCenter, carOutline, parkedOutline } from '../game/car.js';
-import { bounds, toRadians } from '../game/geometry.js';
+import { bounds, convexHull, toRadians } from '../game/geometry.js';
 import { CONE_RADIUS, parkedGoal } from '../game/simulation.js';
 import { LIGHT, fillRoundRect, tracePolygon } from './drawing.js';
 import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
@@ -31,18 +31,42 @@ function fillCircle(ctx, x, y, radius, color) {
   ctx.fill();
 }
 
-/** Sombra proyectada: el área que barre la base al desplazarse según la altura. */
-function castShadow(polygon, height, solid = true) {
-  const [dx, dy] = [LIGHT.x * height, LIGHT.y * height];
-  const moved = polygon.map(([x, y]) => [x + dx, y + dy]);
-  if (solid) {
-    fillPolygon(shadows, polygon);
-    fillPolygon(shadows, moved);
-  }
-  polygon.forEach((a, i) => {
+const moveByLight = (polygon, height) =>
+  polygon.map(([x, y]) => [x + LIGHT.x * height, y + LIGHT.y * height]);
+
+/** Lo que barren los lados de una base al desplazarse según la altura. */
+function sweptSides(polygon, height) {
+  const moved = moveByLight(polygon, height);
+  return polygon.map((a, i) => {
     const j = (i + 1) % polygon.length;
-    fillPolygon(shadows, [a, polygon[j], moved[j], moved[i]]);
+    return [a, polygon[j], moved[j], moved[i]];
   });
+}
+
+/** Sombra de una base convexa: un solo polígono, mucho más rápido de pintar que lado a lado. */
+const convexShadow = (polygon, height) => convexHull([...polygon, ...moveByLight(polygon, height)]);
+
+const wallShadow = (wall) =>
+  convexHull(wall).length === wall.length
+    ? [convexShadow(wall, HEIGHT.wall)]
+    : [wall, moveByLight(wall, HEIGHT.wall), ...sweptSides(wall, HEIGHT.wall)];
+
+/** Sombras de lo que no se mueve, de cada partida. Solo cambian al aparcar un coche. */
+const stillShadows = new WeakMap();
+
+function stillShadowsOf(game) {
+  const { scene } = game;
+  let cached = stillShadows.get(game);
+  if (cached?.scene !== scene) {
+    const polygons = [
+      ...sweptSides(scene.limites, HEIGHT.wall), // el borde solo proyecta hacia dentro
+      ...scene.paredes.flatMap(wallShadow),
+      ...scene.coches.map((other) => convexShadow(parkedOutline(other), VEHICLE_HEIGHT[other.tipo ?? 'coche'])),
+    ];
+    cached = { scene, polygons };
+    stillShadows.set(game, cached);
+  }
+  return cached.polygons;
 }
 
 /** Silueta de un cono tumbado. */
@@ -68,20 +92,19 @@ function castConeShadow([x, y]) {
   ]);
 }
 
-function drawShadows(game, view, effects) {
-  const { scene: level, car, fallenCones } = game;
+function drawShadows(game, car, view, effects) {
+  const { level, fallenCones } = game;
   const { x, y, angle } = carCenter(car);
   shadows.setTransform(1, 0, 0, 1, 0, 0);
   shadows.clearRect(0, 0, shadowLayer.width, shadowLayer.height);
   shadows.setTransform(...view);
   shadows.fillStyle = '#0b0e16';
-  castShadow(level.limites, HEIGHT.wall, false); // el borde solo proyecta hacia dentro
-  level.paredes.forEach((wall) => castShadow(wall, HEIGHT.wall));
-  level.coches.forEach((other) => castShadow(parkedOutline(other), VEHICLE_HEIGHT[other.tipo ?? 'coche']));
-  castShadow(carOutline(x, y, angle), VEHICLE_HEIGHT.coche);
+  for (const polygon of stillShadowsOf(game)) fillPolygon(shadows, polygon);
+  fillPolygon(shadows, convexShadow(carOutline(x, y, angle), VEHICLE_HEIGHT.coche));
   level.conos.forEach((cone, i) => {
-    if (fallenCones.has(i)) castShadow(fallenOutline(fallenCone(cone, i, effects)), HEIGHT.fallenCone);
-    else castConeShadow(cone);
+    if (fallenCones.has(i)) {
+      fillPolygon(shadows, convexShadow(fallenOutline(fallenCone(cone, i, effects)), HEIGHT.fallenCone));
+    } else castConeShadow(cone);
   });
 }
 
@@ -244,6 +267,7 @@ function fitView(canvas, level, frame, camera) {
 /**
  * Dibuja la partida y devuelve la transformación usada (nivel → píxeles del lienzo).
  * @param colors uno de los THEMES
+ * @param car dónde se dibuja el coche del jugador, si no es exactamente donde va la partida
  * @param effects animaciones de la partida; no hacen falta para un dibujo fijo
  * @param ghost posición del fantasma, si se ve
  * @param frame elemento en cuyo hueco se encaja el nivel, si el lienzo es más grande
@@ -255,13 +279,15 @@ export function drawGame(
   canvas,
   game,
   colors,
-  { effects = null, ghost = null, camera = null, drawBackground = null, frame = canvas } = {},
+  {
+    car = game.car, effects = null, ghost = null, camera = null, drawBackground = null, frame = canvas,
+  } = {},
 ) {
   const ctx = canvas.getContext('2d');
-  const { level, scene, goals, taken, car, fallenCones, flash } = game;
+  const { level, scene, goals, taken, fallenCones, flash } = game;
   const { view, reach } = fitView(canvas, level, frame, camera);
   const paintBackground = drawBackground && (() => drawBackground(ctx, view, reach));
-  drawShadows(game, view, effects);
+  drawShadows(game, car, view, effects);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);

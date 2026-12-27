@@ -837,6 +837,18 @@ test('al girar la cámara no se vuelve a pintar el entorno', async ({ page }) =>
   expect(await page.evaluate(() => window.resizes)).toBe(before);
 });
 
+test('una penalización no cambia el tamaño del circuito', async ({ page }) => {
+  // Marcha atrás contra el borde: el tiempo pasa a llevar "+5 s"
+  await page.setViewportSize({ width: 390, height: 800 });
+  const level = { ...solved, inicio: { x: 160, y: 430, dir: 0 }, meta: { ...solved.meta, y: 80 } };
+  await page.goto(`#${await encodeLevel(formatLevel(level))}`);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
+  const before = await page.locator('main').boundingBox();
+  await page.keyboard.down('ArrowDown');
+  await expect(page.locator('#hud')).toHaveText(/\+\d+ s$/);
+  expect(await page.locator('main').boundingBox()).toEqual(before);
+});
+
 test('el contador de FPS está oculto hasta que se activa, y se recuerda', async ({ page }) => {
   await page.goto('');
   await expect(page.locator('#hud')).toHaveText('0.0 s');

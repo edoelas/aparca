@@ -26,6 +26,20 @@ export function bounds(polygon) {
   return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
 }
 
+/** Envolvente convexa de unos puntos, sin los que quedan en mitad de un lado. */
+export function convexHull(points) {
+  const sorted = points.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list) => {
+    const chain = [];
+    for (const point of list) {
+      while (chain.length > 1 && side(chain.at(-2), chain.at(-1), point) <= 0) chain.pop();
+      chain.push(point);
+    }
+    return chain.slice(0, -1); // el último es el primero de la otra mitad
+  };
+  return [...half(sorted), ...half(sorted.toReversed())];
+}
+
 /** ¿Es un rectángulo alineado con los ejes? */
 export const isRect = (polygon) =>
   polygon.length === 4 &&

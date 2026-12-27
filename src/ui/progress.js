@@ -5,7 +5,7 @@ import {
 } from '../game/progress.js';
 import { SHARE_URL } from '../game/level-link.js';
 import { medalFor } from '../game/score.js';
-import { $ } from './dom.js';
+import { $, setText } from './dom.js';
 import { levelName, t } from './i18n.js';
 import { copyText } from './share.js';
 import { storage } from './storage.js';
@@ -79,8 +79,8 @@ const copyProgress = () =>
   copyText(`${SHARE_URL}#${encodeProgress(medals)}`, fill('progressCopied', { n: getPoints() }));
 
 export function renderPoints() {
-  $('pointsCount').textContent = getPoints();
-  $('progressCount').textContent = fill('pointsOf', { n: getPoints(), total: MAX_POINTS });
+  setText($('pointsCount'), getPoints());
+  setText($('progressCount'), fill('pointsOf', { n: getPoints(), total: MAX_POINTS }));
 }
 
 export function initProgress() {
