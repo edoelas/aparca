@@ -67,6 +67,25 @@ export const storage = {
   },
 };
 
+/** Nivel abierto en esta pestaña, para seguir en él al recargar la página. Al cerrarla, se olvida. */
+export const openLevel = {
+  /** { name } de un nivel del juego o { id } de uno propio, con "challenge" si es un reto; o null. */
+  get() {
+    try {
+      return JSON.parse(sessionStorage.getItem('nivelAbierto'));
+    } catch {
+      return null;
+    }
+  },
+  set(value) {
+    try {
+      sessionStorage.setItem('nivelAbierto', JSON.stringify(value));
+    } catch {
+      // Sin almacenamiento disponible
+    }
+  },
+};
+
 /** Niveles creados o abiertos desde un enlace. */
 export const library = new LevelLibrary(
   () => read('misNiveles'),

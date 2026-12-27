@@ -41,7 +41,7 @@ no se ven en otros dispositivos y se pierden si se borran los datos del sitio. P
 enlace o descarga el JSON.
 
 El botón de enlace de la barra superior copia el nivel que se está jugando. Al abrir un enlace, su código se quita de
-la dirección en cuanto el nivel ha cargado.
+la dirección en cuanto el nivel ha cargado. Si se recarga la página, se sigue en el mismo nivel.
 
 ## Añadir un nivel al juego
 

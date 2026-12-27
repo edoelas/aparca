@@ -304,6 +304,22 @@ test('en un nivel con dos plazas se aparcan dos coches', async ({ page }) => {
   await expect(turn).toHaveText('Coche 1 de 2');
 });
 
+test('al recargar la página se sigue en el nivel del enlace, con su reto', async ({ page }) => {
+  await page.goto(`#${await encodeLevel(formatLevel(solved))}.r124`);
+  const title = page.locator('#levelTitle');
+  await expect(title).toHaveText('Resuelto');
+  await page.reload();
+  await expect(title).toHaveText('Resuelto');
+  await expect(page.locator('#rival')).toHaveText('Reto: 12.4 s');
+
+  // También con los niveles del juego, que ya no llevan el reto
+  await page.locator('#edit').click();
+  await page.locator('#cities .lvl').nth(2).click();
+  await page.reload();
+  await expect(title).toHaveText('3. El callejón');
+  await expect(page.locator('#rival')).toBeHidden();
+});
+
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');

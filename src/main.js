@@ -23,7 +23,7 @@ import { clearHash, startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
 import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
 import { copyLink, initShare, prepareShare } from './ui/share.js';
-import { library, storage } from './ui/storage.js';
+import { library, openLevel, storage } from './ui/storage.js';
 import { showToast } from './ui/toast.js';
 import { initTheme, themeColors, themeName } from './ui/theme.js';
 
@@ -65,6 +65,11 @@ function setDraftMode(active) {
   $('edit').textContent = t($('edit').dataset.t);
 }
 
+/** Apunta el nivel y el reto abiertos, para volver a ellos si se recarga la página. */
+function rememberLevel() {
+  openLevel.set({ ...(isCustom ? { id: customId } : { name: game.level.nombre }), challenge });
+}
+
 function playBuiltin(index) {
   const group = groupOf(LEVELS[index]);
   if (game && group !== groupOf(game.level)) showToast(groupText(group).join(' · '));
@@ -73,6 +78,7 @@ function playBuiltin(index) {
   challenge = null;
   setDraftMode(false);
   play(LEVELS[index]);
+  rememberLevel();
   closePanels();
 }
 
@@ -82,6 +88,7 @@ function playCustom(level, id, fromEditor = false) {
   customId = id;
   setDraftMode(fromEditor);
   play(level);
+  rememberLevel();
   closePanels();
 }
 
@@ -177,6 +184,7 @@ async function playFromHash() {
     else playCustom(level, library.add(level));
     if (rivalTime) {
       challenge = rivalTime;
+      rememberLevel();
       showToast(`${t('challengeTime')}: ${rivalTime.toFixed(1)} s`);
     }
     clearHash();
@@ -288,8 +296,21 @@ function init() {
   addEventListener('hashchange', playFromHash);
 }
 
-function start({ nivel = 0, custom }) {
-  playBuiltin(nivel);
+/** Sigue en el nivel que estaba abierto antes de recargar o, si no lo hay, empieza por el primero. */
+function resumeLevel() {
+  const last = openLevel.get();
+  const own = last?.id && library.get(last.id);
+  if (own) playCustom(own.level, own.id);
+  else playBuiltin(Math.max(0, LEVELS.findIndex(({ nombre }) => nombre === last?.name)));
+  if (Number.isFinite(last?.challenge) && (own || last.name)) {
+    challenge = last.challenge;
+    rememberLevel();
+  }
+}
+
+function start({ nivel, custom }) {
+  if (nivel === undefined) resumeLevel();
+  else playBuiltin(nivel);
   if (custom) {
     try {
       const level = parseLevel(custom);
