@@ -16,7 +16,8 @@ const ACCELERATION = 80;
 const BRAKING = 220;
 const BOUNCE = 0.25; // parte de la velocidad que se conserva, hacia atrás, al chocar
 const CONTACT_MARGIN = 3; // hay que separarse esto para que un nuevo golpe cuente
-const PARKED_SPEED = 4;
+/** Por debajo de esta velocidad, el coche cuenta como parado. */
+export const PARKED_SPEED = 4;
 const PARKED_ANGLE = 0.14; // seno del desvío máximo respecto a la plaza
 const CONFIRM_TIME = 0.6; // segundos quieto en la plaza para darlo por aparcado
 
@@ -113,6 +114,13 @@ function advance(car, dt) {
     y: car.y + Math.sin(heading) * distance,
     angle: car.angle + turn,
   };
+}
+
+/** El coche tras un paso sin obstáculos. No cambia el original. */
+export function rollCar(car, input, dt) {
+  const next = { ...car };
+  updateControls(next, input, dt);
+  return advance(next, dt);
 }
 
 /** Mueve el coche. Devuelve true si golpea un obstáculo nuevo. */

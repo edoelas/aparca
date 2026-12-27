@@ -73,6 +73,10 @@ Después, si hace falta:
 - **Cambiar el orden o la ciudad**: mueve su línea en `src/levels/index.json`.
 - **Cambiar los tiempos**: `"tiempos"`, en su archivo de `src/levels/`.
 - **Cambiar el recorrido**: edita su archivo y ejecuta `npm run solve`, que busca otra vez cómo superarlo.
+- **Ver cuánto se puede apurar**: `npm run best-times -- "Nombre del nivel"` busca la ruta más rápida, sin choques ni
+  conos, y compara su tiempo con las medallas. Sin nombre los mira todos, en unos minutos, y con `--seconds=120`
+  busca más rato. Es el mejor tiempo encontrado, no uno demostrado, y lo conduce un ordenador: el oro tiene que
+  dejar bastante margen. Guarda las rutas en `scripts/best-routes.json` y no cambia las medallas.
 - **Quitarlo**: borra su archivo, su línea de `src/levels/index.json` y la de `src/i18n/level-names.json`. Deja la
   de `src/game/progress-order.json`, que mantiene en su sitio las demás.
 

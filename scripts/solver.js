@@ -17,6 +17,7 @@ const ATTEMPTS = [
   { margin: 3, cell: 8, angles: 48, weight: 1.3 },
   { margin: 2, cell: 5, angles: 72, weight: 1.6 },
   { margin: 1.2, cell: 4, angles: 90, weight: 2 },
+  { margin: 0.3, cell: 1.5, angles: 240, weight: 1.5 }, // para huecos muy justos
 ];
 const TIME_LIMIT = 20_000;
 
@@ -93,20 +94,31 @@ const isConvex = (shape) => {
   return !(turns.includes(1) && turns.includes(-1));
 };
 
-/** Obstáculos del nivel, con las esquinas de los coches sin redondear. */
+/** Carrocería con las esquinas en chaflán: envuelve a la redondeada, casi sin que sobre nada. */
+function bodyOf(x, y, angle, { length, width, cornerRadius }, margin = 0) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const hx = length / 2 + margin;
+  const hy = width / 2 + margin;
+  const cut = (cornerRadius + margin) * (2 - Math.SQRT2);
+  return [
+    [hx - cut, hy], [cut - hx, hy], [-hx, hy - cut], [-hx, cut - hy],
+    [cut - hx, -hy], [hx - cut, -hy], [hx, cut - hy], [hx, hy - cut],
+  ].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c]);
+}
+
+/** Obstáculos del nivel, como formas sin curvas. */
 const obstaclesOf = (level) =>
   [
     ...level.paredes,
-    ...level.coches.map((c) => {
-      const { length, width } = sizeOf(c);
-      return corners(c.x, c.y, toRadians(c.dir), length, width);
-    }),
+    ...level.coches.map((c) => bodyOf(c.x, c.y, toRadians(c.dir), sizeOf(c))),
   ].map((shape) => {
     const { x, y, w, h } = bounds(shape);
     return { shape, x: x + w / 2, y: y + h / 2, radius: Math.hypot(w, h) / 2, touch: isConvex(shape) ? convexTouch : polygonsTouch };
   });
 
-function collisionTest(level, margin) {
+/** Función que dice si un coche toca algo, dejando ese margen alrededor. */
+export function collisionTest(level, margin) {
   const obstacles = obstaclesOf(level);
   const area = bounds(level.limites);
   const simpleLimits = isRect(level.limites);
@@ -117,16 +129,17 @@ function collisionTest(level, margin) {
   const reach = Math.hypot(CAR.length / 2 + margin, CAR.width / 2 + margin);
   return (car) => {
     const { x, y, angle } = carCenter(car);
-    const box = corners(x, y, angle, CAR.length + margin * 2, CAR.width + margin * 2);
+    const box = bodyOf(x, y, angle, CAR, margin);
     if (isOutside(box)) return true;
     for (const o of obstacles) {
       if (Math.hypot(o.x - x, o.y - y) < o.radius + reach && o.touch(box, o.shape)) return true;
     }
     return level.conos.some((cone) => {
+      if (Math.hypot(cone[0] - x, cone[1] - y) > reach + CONE_RADIUS) return false;
       const [u, v] = toLocal(cone, { x, y }, angle);
-      const du = Math.max(0, Math.abs(u) - CAR.length / 2);
-      const dv = Math.max(0, Math.abs(v) - CAR.width / 2);
-      return Math.hypot(du, dv) < CONE_RADIUS + margin;
+      const du = Math.max(0, Math.abs(u) - CAR.length / 2 + CAR.cornerRadius);
+      const dv = Math.max(0, Math.abs(v) - CAR.width / 2 + CAR.cornerRadius);
+      return Math.hypot(du, dv) < CONE_RADIUS + CAR.cornerRadius + margin;
     });
   };
 }

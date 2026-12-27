@@ -11,6 +11,7 @@ en `README.md`.
 - `npm test`: todos
 - `npm run add-level -- <archivo> <ciudad> "<inglés>" "<catalán>"`: añade al juego un nivel descargado del editor
 - `npm run solve`: busca cómo superar los niveles nuevos o cambiados y guarda la solución para los tests
+- `npm run best-times -- "<nivel>"`: busca el mejor tiempo posible y lo compara con las medallas; sin nombre, todos
 
 ## Forma de trabajar
 

@@ -11,6 +11,7 @@
     "start": "node scripts/serve.js",
     "add-level": "node scripts/add-level.js",
     "solve": "node scripts/solve-levels.js",
+    "best-times": "node scripts/best-times.js",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
     "test:e2e": "playwright test"
