@@ -43,6 +43,18 @@ enlace o descarga el JSON.
 El botón de enlace de la barra superior copia el nivel que se está jugando. Al abrir un enlace, su código se quita de
 la dirección en cuanto el nivel ha cargado. Si se recarga la página, se sigue en el mismo nivel.
 
+## Puntos y niveles bloqueados
+
+Cada nivel del juego da 1 punto con bronce, 2 con plata y 3 con oro. Los puntos no se gastan: al llegar a cierta
+cantidad se abren más niveles. Las dos reglas están al principio de `src/game/progress.js`:
+
+- **Un nivel** pide 1,7 puntos por cada nivel anterior.
+- **Una ciudad** pide el 80 % de los puntos posibles en los niveles anteriores.
+
+Al tocar los puntos se copia un enlace (`#p1-…`) con la medalla de cada nivel, para recuperar el progreso en otro
+navegador. Usa el orden de `src/game/progress-order.json`, al que solo se puede añadir por el final. Un nivel
+bloqueado se puede jugar si llega en un enlace.
+
 ## Añadir un nivel al juego
 
 1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).
@@ -60,7 +72,8 @@ Después, si hace falta:
 - **Cambiar el orden o la ciudad**: mueve su línea en `src/levels/index.json`.
 - **Cambiar los tiempos**: `"tiempos"`, en su archivo de `src/levels/`.
 - **Cambiar el recorrido**: edita su archivo y ejecuta `npm run solve`, que busca otra vez cómo superarlo.
-- **Quitarlo**: borra su archivo, su línea de `src/levels/index.json` y la de `src/i18n/level-names.json`.
+- **Quitarlo**: borra su archivo, su línea de `src/levels/index.json` y la de `src/i18n/level-names.json`. Deja la
+  de `src/game/progress-order.json`, que mantiene en su sitio las demás.
 
 ## Añadir una ciudad
 

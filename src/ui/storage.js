@@ -58,6 +58,15 @@ export const storage = {
   /** Id en "Mis niveles" del borrador abierto, o null si aún no está guardado. */
   getDraftId: () => Number(read('borradorId')) || null,
   setDraftId: (id) => write('borradorId', id ?? ''),
+  /** Medallas de los niveles incluidos: { nombre: medalla }. */
+  getMedals() {
+    try {
+      return JSON.parse(read('medallas')) ?? {};
+    } catch {
+      return {};
+    }
+  },
+  setMedals: (medals) => write('medallas', JSON.stringify(medals)),
   /** Mejor tiempo de un nivel incluido, o null. */
   getBest: (levelName) => Number(read(bestKey(levelName))) || null,
   /** Guarda el tiempo solo si mejora el anterior. */

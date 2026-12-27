@@ -55,10 +55,13 @@ en `README.md`.
 
 - **Formato de los niveles**: las claves en español (`limites`, `coches`, `meta`…) y el código `n1-…`
   están en enlaces ya compartidos. Los campos nuevos deben ser opcionales.
+- **Códigos de progreso** (`p1-…`): dependen de la posición de cada nivel en `src/game/progress-order.json`. No
+  quites ni muevas ninguno; los nuevos van al final (`add-level` lo hace solo).
 - **Penalizaciones** (`PENALTY`, en `src/game/simulation.js`): iguales en todos los niveles, para no
   confundir. No se configuran por nivel.
 - **Claves de `localStorage`** (`mejor:<nivel>`, `misNiveles`, `borrador`, `borradorId`, `idioma`, `tema`,
-  `animaciones`, `fondo`, `fps`, `verFantasma`, `fantasma:<nivel>`, `fantasmaPropio:<id>`): guardan los récords, los niveles creados y las opciones de cada jugador.
+  `animaciones`, `fondo`, `fps`, `verFantasma`, `fantasma:<nivel>`, `fantasmaPropio:<id>`,
+  `medallas`): guardan los récords, las medallas, los niveles creados y las opciones de cada jugador.
   Renombrar un nivel incluido borra su récord.
 - **La física** (`src/game/simulation.js`): cualquier ajuste cambia la dificultad y los tiempos de las
   medallas de todos los niveles. Si cambia, hay que repetir `npm run solve -- --all`.

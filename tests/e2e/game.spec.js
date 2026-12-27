@@ -1,12 +1,18 @@
 import { expect, test as base } from '@playwright/test';
 import { formatLevel, normalizeLevel } from '../../src/game/level.js';
 import { encodeLevel } from '../../src/game/level-link.js';
+import { encodeProgress } from '../../src/game/progress.js';
 import { LEVELS } from '../../src/game/levels.js';
 import { rect } from '../../src/game/geometry.js';
 
 /** Los niveles se cargan justo después que la página: hasta entonces, los botones no responden. */
 const test = base.extend({
-  page: async ({ page }, use) => {
+  medals: [Object.fromEntries(LEVELS.map(({ nombre }) => [nombre, 'oro'])), { option: true }], // todo abierto
+  page: async ({ page, medals }, use) => {
+    await page.addInitScript((text) => {
+      if (location.protocol === 'about:') return; // sin almacenamiento
+      if (!localStorage.getItem('medallas')) localStorage.setItem('medallas', text);
+    }, JSON.stringify(medals));
     for (const method of ['goto', 'reload']) {
       const load = page[method].bind(page);
       page[method] = async (...args) => {
@@ -169,10 +175,10 @@ test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async 
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
   await page.locator('.city').nth(1).locator('.lvl').first().click();
-  await expect(page.locator('#toast')).toHaveText('Valencia · Entre huertas y naranjos');
+  await expect(page.locator('#toast')).toHaveText('Valencia · Novedad: conos');
   await page.locator('#edit').click();
   await page.locator('.city').nth(2).locator('.lvl').first().click();
-  await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas');
+  await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y plazas con dirección');
 });
 
 test('se elige la ciudad de un nivel propio', async ({ page }) => {
@@ -379,7 +385,69 @@ test('en un móvil, los botones de las barras son cómodos de tocar y caben', as
   await page.locator('#close').click();
   await measure('#levels .bar button');
   await page.locator('#shut').click();
-  await measure('header button');
+  await measure('header > button');
+});
+
+test.describe('al empezar de cero', () => {
+  test.use({ medals: {} });
+
+  test('los niveles se abren al ganar medallas, y no se pierden al recargar', async ({ page }) => {
+    // El primer nivel se gana solo, con oro
+    const first = { ...solved, nombre: LEVELS[0].nombre };
+    await page.route('**/levels/todo-recto.json', (route) => route.fulfill({ json: JSON.parse(formatLevel(first)) }));
+    await page.goto('');
+    await expect(page.locator('#win .reward')).toHaveText(['+3 ★ · Tienes 3 ★', '¡Desbloqueas 2 niveles!']);
+    await page.locator('#next').click();
+    await expect(page.locator('#levelTitle')).toHaveText('2. Primera plaza');
+    await page.reload();
+    await expect(page.locator('#points')).toHaveText('★ 3');
+    await page.locator('#edit').click();
+    const cards = page.locator('#cities .lvl');
+    await expect(cards.nth(2)).not.toHaveClass(/locked/);
+    await cards.nth(3).click({ force: true });
+    await expect(page.locator('#toast')).toHaveText('Necesitas 5 ★ y tienes 3 ★');
+    await expect(page.locator('#levels')).toBeVisible();
+  });
+
+  test('sin puntos para el siguiente nivel, se vuelve a la lista', async ({ page }) => {
+    // Sin medalla posible: ya aparcado, pero con un cono encima
+    const first = { ...solved, nombre: LEVELS[0].nombre, conos: [[160, 240]], tiempos: { oro: 1, plata: 1, bronce: 1 } };
+    await page.route('**/levels/todo-recto.json', (route) => route.fulfill({ json: JSON.parse(formatLevel(first)) }));
+    await page.goto('');
+    await expect(page.locator('#win .reward')).toHaveText(['«2. Primera plaza» se abre con 1 ★']);
+    await expect(page.locator('#next')).toContainText('Niveles');
+    await page.keyboard.press('Space');
+    await expect(page.locator('#levels')).toBeVisible();
+  });
+
+  test('el enlace de progreso recupera las medallas', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const medals = Object.fromEntries(LEVELS.slice(0, 6).map(({ nombre }) => [nombre, 'oro']));
+    await page.goto(`#${encodeProgress(medals)}`);
+    await expect(page.locator('#toast')).toHaveText('Progreso recuperado: 18 ★');
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+    await page.locator('#points').click();
+    await expect(page.locator('#toast')).toHaveText('Enlace copiado con tus 18 ★');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`#${encodeProgress(medals)}`);
+    await page.locator('#edit').click();
+    await page.locator('.city').nth(1).locator('.lvl').first().click();
+    await expect(page.locator('#levelTitle')).toContainText('El callejón');
+    await page.evaluate(() => (location.hash = 'p1-zz'));
+    await expect(page.locator('#toast')).toHaveText('El código de progreso está dañado');
+    await expect(page.locator('#points')).toHaveText('★ 18');
+  });
+
+  test('los récords anteriores a los puntos también cuentan', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('mejor:Todo recto', '1'));
+    await page.goto('');
+    await expect(page.locator('#points')).toHaveText('★ 3');
+  });
+
+  test('un nivel bloqueado se puede jugar si llega en un enlace', async ({ page }) => {
+    await page.goto(`#${await encodeLevel(formatLevel(LEVELS.at(-1)))}`);
+    await expect(page.locator('#levelTitle')).toContainText(LEVELS.at(-1).nombre);
+    await expect(page.locator('#points')).toHaveText('★ 0');
+  });
 });
 
 test('un enlace dañado abre el creador con el error', async ({ page }) => {

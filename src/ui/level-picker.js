@@ -1,5 +1,6 @@
 /* Lista de niveles: los propios, si hay, y los del juego. */
 import { LEVELS_BY_CITY } from '../game/levels.js';
+import { REQUIRED, nextMedal } from '../game/progress.js';
 import { nextGoal } from '../game/score.js';
 import { createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
@@ -7,7 +8,8 @@ import { levelName, ownName, t } from './i18n.js';
 import { hasMotion } from './motion.js';
 import { MEDAL_COLORS } from './palette.js';
 import { drawGame } from './renderer.js';
-import { library, storage } from './storage.js';
+import { explainLock, getMedal, isOpen, renderPoints } from './progress.js';
+import { library } from './storage.js';
 import { themeColors } from './theme.js';
 
 const CONFIRM_MS = 3000;
@@ -19,9 +21,17 @@ function createElement(tag, className, ...children) {
   return element;
 }
 
-/** Dibujo, nombre y próxima medalla. El nombre puede venir de un enlace: va siempre como texto. */
-function describe(level, name, best) {
-  const goal = nextGoal(best, level.tiempos);
+const createIcon = (icon) => {
+  const holder = document.createElement('template');
+  holder.innerHTML = `<svg class="icon" aria-hidden="true"><use href="styles/icons.svg#${icon}" /></svg>`;
+  return holder.content.firstChild;
+};
+
+/** Candado con los puntos que hacen falta. */
+const createLock = (points) => createElement('span', 'mark', createIcon('lock'), `${points} ★`);
+
+/** Dibujo, nombre y próxima medalla (null si no queda ninguna). El nombre puede venir de un enlace: va siempre como texto. */
+function describe(level, name, goal) {
   const disc = createElement('i', '');
   disc.style.background = disc.style.borderColor = MEDAL_COLORS[goal ?? 'oro'];
   const target = goal ? `≤ ${level.tiempos[goal]} s` : `✓ ${t('goldDone')}`;
@@ -34,7 +44,7 @@ function describe(level, name, best) {
 
 function createIconButton(icon, label, onClick) {
   const button = createElement('button', '');
-  button.innerHTML = `<svg class="icon" aria-hidden="true"><use href="styles/icons.svg#${icon}" /></svg>`;
+  button.append(createIcon(icon));
   button.title = t(label);
   button.setAttribute('aria-label', t(label));
   button.onclick = onClick;
@@ -104,7 +114,7 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     const entries = library.list();
     $('own').hidden = !entries.length;
     const cards = entries.map(({ id, level, best }) => {
-      const open = createElement('button', 'open', ...describe(level, ownName(level, id), best));
+      const open = createElement('button', 'open', ...describe(level, ownName(level, id), nextGoal(best, level.tiempos)));
       open.onclick = () => onSelectOwn(id);
       const edit = createIconButton('draw', 'editLevel', () => onEdit(id));
       edit.append(createElement('span', '', t('editLevel')));
@@ -121,9 +131,9 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
   }
 
   /** Caja con los niveles de una ciudad, sobre su fondo. */
-  function createCity(city, levels, cards) {
+  function createCity(city, levels, cards, lock) {
     const [name, about] = t('cities')[city];
-    const label = createElement('h3', 'label', name, createElement('span', '', about));
+    const label = createElement('h3', 'label', name, createElement('span', '', about), ...(lock ? [lock] : []));
     const backdrop = createElement('canvas', 'backdrop');
     const banner = createElement('div', 'banner', label);
     const grid = createElement('div', 'grid', ...cards);
@@ -153,6 +163,7 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
   /** Abre la lista por el nivel que se está jugando: del juego (index) o propio (id). */
   return function openPicker({ index, id }) {
     $('levels').hidden = false;
+    renderPoints();
     showOwn(id);
     forgetDrawings($('cities'));
     let next = 0;
@@ -160,12 +171,18 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
       const cards = levels.map((level) => {
         const i = next++;
         const title = `${i + 1}. ${levelName(level)}`;
-        const content = describe(level, title, storage.getBest(level.nombre));
+        const content = describe(level, title, nextMedal(getMedal(level)));
         const card = createElement('button', i === index ? 'lvl current' : 'lvl', ...content);
-        card.onclick = () => onSelect(i);
+        card.onclick = () => (isOpen(i) ? onSelect(i) : explainLock(i));
+        if (!isOpen(i)) {
+          card.classList.add('locked');
+          card.setAttribute('aria-disabled', 'true');
+          card.lastChild.replaceWith(createLock(REQUIRED[i]));
+        }
         return card;
       });
-      return createCity(city, levels, cards);
+      const isLocked = cards.every((card) => card.classList.contains('locked'));
+      return createCity(city, levels, cards, isLocked && createLock(REQUIRED[next - levels.length]));
     });
     $('cities').replaceChildren(...boxes);
     $('cityNav').replaceChildren(...LEVELS_BY_CITY.map(({ city }, i) => createCityLink(city, boxes[i])));

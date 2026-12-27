@@ -30,11 +30,12 @@ function challengeText(total, challenge) {
 }
 
 /** Todo lo que se inserta son números ya validados o textos propios, nunca texto del nivel. */
-export function showResult(score, times, nextLabel, challenge = null) {
+export function showResult(score, times, nextLabel, challenge = null, reward = []) {
   $('msg').innerHTML = `${medalImage(score.medal)}
 <h2>${score.medal ? t('medals')[score.medal][1] : t('noMedal')}</h2>
 <div id="total">${score.total.toFixed(1)} s</div>
 ${challengeText(score.total, challenge)}
+${reward.map((line) => `<p class="reward">${line}</p>`).join('')}
 <table>
   <tr><td>${t('driving')}</td><td>${score.driving.toFixed(1)} s</td></tr>
   <tr><td>${t('cones')} × ${score.cones}</td><td>+${score.conePenalty} s</td></tr>

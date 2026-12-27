@@ -2,6 +2,7 @@
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
 import { decodeLevel, isLevelCode, splitChallenge } from './game/level-link.js';
 import { LEVELS, cityOf } from './game/levels.js';
+import { isProgressCode } from './game/progress.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import { Scenery, drawCity } from './scenery/scenery.js';
@@ -20,6 +21,9 @@ import { hasMotion, initMotion } from './ui/motion.js';
 import { closeOptions, initOptions, isOptionsOpen, openOptions } from './ui/options.js';
 import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
 import { clearHash, startApp } from './ui/platform.js';
+import {
+  describeReward, initProgress, isOpen, renderPoints, restoreProgress, winMedal,
+} from './ui/progress.js';
 import { drawGame } from './ui/renderer.js';
 import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
 import { copyLink, initShare, prepareShare } from './ui/share.js';
@@ -36,6 +40,7 @@ const scenery = new Scenery();
 
 let game;
 let score = null; // se rellena al aparcar, hasta que se muestra el resultado
+let reward = []; // puntos y niveles conseguidos con ese resultado
 let levelIndex = 0;
 let isCustom = false;
 let customId = null; // su id en "Mis niveles"
@@ -98,8 +103,13 @@ function finish(goal) {
   score = scoreGame(game);
   lastTotal = score.total;
   finishGhost(ghostId(), game.level, score.total);
-  if (isCustom) library.recordTime(customId, score.total);
-  else storage.recordTime(game.level.nombre, score.total);
+  if (isCustom) {
+    library.recordTime(customId, score.total);
+    reward = [];
+  } else {
+    storage.recordTime(game.level.nombre, score.total);
+    reward = describeReward(winMedal(game.level, score.medal), nextIndex());
+  }
   centerControls();
   effects.celebrate(goal, [MEDAL_COLORS[score.medal] ?? NO_MEDAL_COLOR, '#fff', '#00ff7b']);
 }
@@ -108,10 +118,13 @@ function finish(goal) {
 const getBest = () =>
   isCustom ? (library.get(customId)?.best ?? null) : storage.getBest(game.level.nombre);
 
+const nextIndex = () => (levelIndex + 1) % LEVELS.length;
+/** Tras un nivel propio, o si el siguiente está bloqueado, se vuelve al lugar desde el que se eligió. */
+const hasNext = () => !isCustom && isOpen(nextIndex());
+
 function showScore() {
-  const isLast = levelIndex === LEVELS.length - 1;
-  const nextBuiltin = isLast ? 'toStart' : 'next';
-  showResult(score, game.level.tiempos, t(isCustom ? $('edit').dataset.t : nextBuiltin), challenge);
+  const next = nextIndex() ? 'next' : 'toStart';
+  showResult(score, game.level.tiempos, t(hasNext() ? next : $('edit').dataset.t), challenge, reward);
   score = null;
 }
 
@@ -168,12 +181,18 @@ function showCreator(error) {
 /** Vuelve al lugar desde el que se eligió el nivel. */
 const goBack = () => (isDraft ? showCreator() : showLevels());
 
-const playNext = () =>
-  isCustom ? goBack() : playBuiltin((levelIndex + 1) % LEVELS.length);
+const playNext = () => (hasNext() ? playBuiltin(nextIndex()) : goBack());
 
-/** Carga el nivel que venga en la dirección de la página, si lo hay. */
+/** Carga el nivel o recupera el progreso que venga en la dirección de la página, si lo hay. */
 async function playFromHash() {
-  const { code, challenge: rivalTime } = splitChallenge(location.hash.slice(1));
+  const text = location.hash.slice(1);
+  if (isProgressCode(text)) {
+    restoreProgress(text);
+    clearHash();
+    if (isPickerOpen()) showLevels();
+    return;
+  }
+  const { code, challenge: rivalTime } = splitChallenge(text);
   if (!isLevelCode(code)) return;
   try {
     const level = parseLevel(await decodeLevel(code));
@@ -209,6 +228,7 @@ function update(dt) {
 }
 
 function renderHud() {
+  renderPoints();
   const builtinTitle = `${levelIndex + 1}. ${levelName(LEVELS[levelIndex])}`;
   $('levelTitle').textContent = isCustom ? ownName(game.level, customId) : builtinTitle;
   const penalty = game.penalty ? ` +${game.penalty} s` : '';
@@ -267,6 +287,7 @@ function init() {
   initLanguage();
   initOptions();
   initShare({ getBest });
+  initProgress();
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });
   initResult({
     onAgain: restart,

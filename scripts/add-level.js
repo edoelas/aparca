@@ -10,6 +10,7 @@ import es from '../src/i18n/es.js';
 import { readSolutions, saveSolutions, solve, suggestedTimes } from './solver.js';
 
 const ORDER = new URL('../src/levels/index.json', import.meta.url);
+const CODES = new URL('../src/game/progress-order.json', import.meta.url);
 const NAMES = new URL('../src/i18n/level-names.json', import.meta.url);
 
 const stop = (message) => {
@@ -48,6 +49,10 @@ level.tiempos = suggestedTimes(level, solution);
 const order = JSON.parse(await readFile(ORDER, 'utf8'));
 order[city].push(file);
 const names = Object.entries({ ...JSON.parse(await readFile(NAMES, 'utf8')), [nombre]: { en, ca } });
+// Siempre al final: el código de progreso depende de la posición
+const codes = JSON.parse(await readFile(CODES, 'utf8'));
+if (!codes.includes(nombre)) codes.push(nombre);
+await writeFile(CODES, `${JSON.stringify(codes, null, 2)}\n`);
 await writeFile(target, `${formatLevel(level)}\n`);
 await writeFile(ORDER, `${JSON.stringify(order, null, 2)}\n`);
 await writeFile(NAMES, `{\n${names.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(',\n')}\n}\n`);

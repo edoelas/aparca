@@ -91,6 +91,27 @@ header {
 #rival {
   flex-basis: 100%;
 }
+/* Parece un dato más, pero copia el progreso; la zona que responde es mayor que el texto */
+#points {
+  position: relative;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  text-shadow: inherit;
+}
+#points::after {
+  content: '';
+  position: absolute;
+  inset: -6px -10px -20px;
+}
+#points .icon {
+  width: 14px;
+  height: 14px;
+  margin-left: 5px;
+}
+.reward {
+  margin-bottom: 6px;
+}
 #challenge {
   flex-basis: 100%;
 }
@@ -132,7 +153,7 @@ button:active {
   --btn: var(--btn-inner);
 }
 /* Botones de las barras: cómodos de tocar */
-header button,
+header > button,
 .bar button,
 #creator .bar button {
   min-width: 44px;
@@ -508,6 +529,27 @@ button:disabled {
 .bar h2 {
   font-size: 22px;
 }
+/* Puntos conseguidos y cómo llevárselos a otro navegador */
+#progress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+#progress b {
+  display: block;
+  font-size: 16px;
+}
+#progress p span {
+  font-size: 13px;
+  color: var(--dim);
+}
+#progress button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
 /* La lista y, a su derecha, un botón por ciudad */
 #browser {
   flex: 1;
@@ -699,6 +741,23 @@ button:disabled {
   border-radius: 50%;
   border: 2px solid var(--line);
   flex: none;
+}
+/* Bloqueado: se adivina el circuito, pero apagado */
+.lvl.locked canvas {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.lvl.locked .name {
+  color: var(--dim);
+}
+.mark .icon {
+  width: 18px;
+  height: 18px;
+}
+.label .mark {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 #toast {

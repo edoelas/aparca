@@ -18,6 +18,7 @@
         <h1 id="levelTitle"></h1>
         <span id="hud"></span>
         <span id="medal"><i class="disc"></i><span></span></span>
+        <button id="points" data-aria="copyProgress">★ <span id="pointsCount"></span><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#link" /></svg></button>
         <span id="turn" hidden></span>
         <span id="rival" hidden></span>
         <span id="fps" hidden></span>
@@ -87,6 +88,10 @@
           <button id="openCreator" data-t="createLevel"></button>
           <button id="shut" class="square" data-aria="close"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#close" /></svg></button>
         </div>
+      </div>
+      <div id="progress">
+        <p><b id="progressCount"></b><span data-t="pointsRule"></span></p>
+        <button id="copyProgress"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#link" /></svg><span data-t="copyProgress"></span></button>
       </div>
       <div id="browser">
         <div id="lists">
