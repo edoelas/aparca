@@ -47,5 +47,7 @@
   "Fondo de saco": {"en":"Dead end","ca":"Cul-de-sac"},
   "Cordón completo": {"en":"Full kerb","ca":"Vorera completa"},
   "Patio de vecinos": {"en":"Shared courtyard","ca":"Pati de veïns"},
-  "Noche de estreno": {"en":"Opening night","ca":"Nit d'estrena"}
+  "Noche de estreno": {"en":"Opening night","ca":"Nit d'estrena"},
+  "Camino de conos": {"en":"Cone path","ca":"Camí de cons"},
+  "Espiral de conos": {"en":"Cone spiral","ca":"Espiral de cons"}
 }

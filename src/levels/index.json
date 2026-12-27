@@ -15,13 +15,15 @@
     "campo-de-conos",
     "paralelo",
     "columnas",
+    "camino-de-conos",
     "espiga-invertida",
     "rotonda",
     "tres-en-raya",
     "patio-de-naranjos",
     "doble-fila",
     "eslalon-marcha-atras",
-    "dos-manzanas"
+    "dos-manzanas",
+    "espiral-de-conos"
   ],
   "barcelona": [
     "flota-de-reparto",
