@@ -151,4 +151,5 @@ export default {
   challengeTime: 'Reto',
   challengeWon: '¡Reto superado!',
   challengeLost: 'Recorta {n} s más para superar el reto',
+  ghost: 'Fantasma de tu mejor intento',
 };

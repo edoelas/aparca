@@ -245,6 +245,40 @@ test('al compartir un nivel con récord, el enlace reta con ese tiempo', async (
   await expect(page.locator('#levelTitle')).toHaveText('1. Primera plaza');
 });
 
+test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar', async ({ page }) => {
+  // La plaza llega hasta la salida: basta con avanzar un poco
+  const near = { ...solved, inicio: { x: 160, y: 400, dir: 0 }, meta: { ...solved.meta, y: 200, largo: 300 } };
+  await page.goto(`#${await encodeLevel(formatLevel(near))}`);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
+  await page.keyboard.down('ArrowUp');
+  // Con el reloj de la partida, que en un equipo cargado va más lento que el real
+  await expect.poll(async () => parseFloat(await page.locator('#hud').textContent())).toBeGreaterThan(2);
+  await page.keyboard.up('ArrowUp');
+  await expect(page.locator('#win')).toBeVisible();
+  const ghosts = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('fantasma')));
+  expect(await ghosts()).toEqual(['fantasmaPropio:1']);
+
+  // El coche se queda en la salida, con el volante girado, y el fantasma aparece en la plaza
+  await page.keyboard.press('r');
+  /** ¿Hay rojo, aunque sea a medias, en el centro de la plaza? */
+  const isGhostParked = () =>
+    page.locator('#c').evaluate((canvas) => {
+      const box = canvas.parentElement.getBoundingClientRect();
+      const [x, y] = [box.x + box.width / 2, box.y + box.height * 0.5].map((at) => Math.round(at * devicePixelRatio));
+      const { data } = canvas.getContext('2d').getImageData(x - 4, y - 90, 8, 180);
+      for (let i = 0; i < data.length; i += 4) if (data[i] > data[i + 1] + 25) return true;
+      return false;
+    });
+  expect(await isGhostParked()).toBe(false);
+  await page.keyboard.down('ArrowDown');
+  await page.waitForTimeout(100);
+  await page.keyboard.up('ArrowDown');
+  await expect.poll(isGhostParked).toBe(true);
+  await page.locator('#openOptions').click();
+  await page.locator('#optGhost [data-value=off]').click();
+  await expect.poll(isGhostParked).toBe(false);
+});
+
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');

@@ -13,6 +13,7 @@ import { initCreator } from './ui/creator.js';
 import { $ } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
 import { countFrame, initFps } from './ui/fps.js';
+import { currentGhost, finishGhost, initGhost, recordGhost, startGhost } from './ui/ghost.js';
 import { initLanguage, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { hasMotion, initMotion } from './ui/motion.js';
@@ -44,9 +45,13 @@ let isDraft = false; // nivel propio que se está probando desde el editor
 
 /* ---------- Partida ---------- */
 
+/** Con qué se guarda el fantasma: el número de un nivel propio o el nombre de uno del juego. */
+const ghostId = () => (isCustom ? customId : game.level.nombre);
+
 function play(level) {
   game = createGame(level);
   prepareShare(level);
+  startGhost(ghostId(), level);
   effects.reset();
   score = null;
   centerControls();
@@ -85,6 +90,7 @@ const restart = () => play(game.level);
 function finish() {
   score = scoreGame(game);
   lastTotal = score.total;
+  finishGhost(ghostId(), game.level, score.total);
   if (isCustom) library.recordTime(customId, score.total);
   else storage.recordTime(game.level.nombre, score.total);
   centerControls();
@@ -118,7 +124,10 @@ const openPicker = initPicker({
     closePicker();
     creator.openLevel(id);
   },
-  onDelete: (id) => creator.remove(id),
+  onDelete(id) {
+    creator.remove(id);
+    storage.removeGhost(id);
+  },
   onClose: closePanels,
   onCreate: () => showCreator(),
 });
@@ -181,6 +190,7 @@ async function playFromHash() {
 function update(dt) {
   updateControls(dt);
   const { crashed, cones, won } = stepGame(game, input, dt);
+  recordGhost(game);
   if (crashed) navigator.vibrate?.(80);
   if (cones) navigator.vibrate?.(40);
   if (won) finish();
@@ -221,6 +231,7 @@ function startLoop() {
     renderControls();
     drawGame($('c'), game, themeColors(), {
       effects,
+      ghost: currentGhost(game),
       frame: $('c').parentElement,
       drawBackground: hasScenery() ? drawScenery : null,
     });
@@ -235,6 +246,7 @@ function init() {
   initMotion();
   initBackground();
   initFps();
+  initGhost();
   initLanguage();
   initOptions();
   initShare({ getBest });

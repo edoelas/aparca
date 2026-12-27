@@ -151,4 +151,5 @@ export default {
   challengeTime: 'Challenge',
   challengeWon: 'Challenge beaten!',
   challengeLost: 'Shave off {n} s more to beat the challenge',
+  ghost: 'Ghost of your best run',
 };

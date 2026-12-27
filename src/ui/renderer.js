@@ -11,6 +11,7 @@ const HEIGHT = { wall: 13, cone: 18, fallenCone: 5 };
 const SHADOW_OPACITY = 0.22;
 const GOAL_COLOR = '#00ff7b';
 const WAVE_TIME = 0.8;
+const GHOST_OPACITY = 0.38;
 const CONE_COLOR = '#ff7a1a';
 
 // Las sombras se pintan opacas en una capa aparte, así los solapes no se oscurecen
@@ -231,6 +232,7 @@ function fitView(canvas, level, frame) {
  * Dibuja la partida y devuelve la transformación usada (nivel → píxeles del lienzo).
  * @param colors uno de los THEMES
  * @param effects animaciones de la partida; no hacen falta para un dibujo fijo
+ * @param ghost posición del fantasma, si se ve
  * @param frame elemento en cuyo hueco se encaja el nivel, si el lienzo es más grande
  * @param drawBackground recibe el contexto y la transformación; sin él, el fondo queda liso
  */
@@ -238,7 +240,7 @@ export function drawGame(
   canvas,
   game,
   colors,
-  { effects = null, drawBackground = null, frame = canvas } = {},
+  { effects = null, ghost = null, drawBackground = null, frame = canvas } = {},
 ) {
   const ctx = canvas.getContext('2d');
   const { level, car, fallenCones, flash } = game;
@@ -272,6 +274,11 @@ export function drawGame(
     const color = other.color ?? CAR_COLORS[i % CAR_COLORS.length];
     drawVehicle(ctx, { ...other, angle: toRadians(other.dir) }, color);
   });
+  if (ghost) {
+    ctx.globalAlpha = GHOST_OPACITY;
+    drawVehicle(ctx, ghost, PLAYER_COLOR);
+    ctx.globalAlpha = 1;
+  }
   drawVehicle(ctx, carCenter(car), PLAYER_COLOR, car.steer);
 
   if (flash > 0) {

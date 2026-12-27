@@ -18,10 +18,20 @@ function write(key, value) {
   }
 }
 
+function remove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Sin almacenamiento disponible
+  }
+}
+
 /** true o false, o null si no se ha elegido. */
 const readFlag = (key) => ({ si: true, no: false })[read(key)] ?? null;
 const writeFlag = (key, enabled) => write(key, enabled ? 'si' : 'no');
 
+/** "id" es el nombre de un nivel del juego, o el número de uno propio. */
+const ghostKey = (id) => (typeof id === 'number' ? `fantasmaPropio:${id}` : `fantasma:${id}`);
 const bestKey = (levelName) => `mejor:${levelName}`;
 
 export const storage = {
@@ -37,6 +47,12 @@ export const storage = {
   /** El contador de fotogramas por segundo. */
   getFps: () => readFlag('fps'),
   setFps: (enabled) => writeFlag('fps', enabled),
+  /** El recorrido del mejor intento, que se repite al volver a jugar. */
+  getGhostVisible: () => readFlag('verFantasma'),
+  setGhostVisible: (enabled) => writeFlag('verFantasma', enabled),
+  getGhost: (id) => read(ghostKey(id)),
+  setGhost: (id, text) => write(ghostKey(id), text),
+  removeGhost: (id) => remove(ghostKey(id)),
   getDraft: () => read('borrador'),
   setDraft: (text) => write('borrador', text),
   /** Id en "Mis niveles" del borrador abierto, o null si aún no está guardado. */

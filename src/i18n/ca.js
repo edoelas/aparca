@@ -151,4 +151,5 @@ export default {
   challengeTime: 'Repte',
   challengeWon: 'Repte superat!',
   challengeLost: 'Retalla {n} s més per superar el repte',
+  ghost: 'Fantasma del teu millor intent',
 };
