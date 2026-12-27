@@ -3,10 +3,11 @@ import { LEVELS, LEVELS_BY_CITY } from '../game/levels.js';
 import {
   MAX_POINTS, decodeProgress, encodeProgress, isUnlocked, lockOf, mergeMedals, pointsInCity, pointsOf, totalPoints,
 } from '../game/progress.js';
+import { SHARE_URL } from '../game/level-link.js';
 import { medalFor } from '../game/score.js';
 import { $ } from './dom.js';
 import { levelName, t } from './i18n.js';
-import { SHARE_URL, copyText } from './share.js';
+import { copyText } from './share.js';
 import { storage } from './storage.js';
 import { showToast } from './toast.js';
 

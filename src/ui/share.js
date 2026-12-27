@@ -1,17 +1,18 @@
 /* Compartir la partida abierta, con el tiempo que hay que superar si ya se ha aparcado. El enlace se prepara al empezar el nivel, porque los navegadores solo
    dejan copiar en el mismo toque y comprimir el nivel lleva un instante. */
 import { formatLevel } from '../game/level.js';
-import { addChallenge, encodeLevel } from '../game/level-link.js';
+import { SHARE_URL, addChallenge, encodeLevel } from '../game/level-link.js';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
 import { showToast } from './toast.js';
-
-export const SHARE_URL = 'https://edoelas.github.io/aparca/'; // dónde se sirve el juego
 
 let current = null; // nivel del que es el enlace
 let link = '';
 
 export const linkTo = async (level) => `${SHARE_URL}#${await encodeLevel(formatLevel(level))}`;
+
+/** Enlace del nivel abierto. */
+export const currentLink = () => link;
 
 export async function prepareShare(level) {
   if (level === current) return; // solo se ha reiniciado

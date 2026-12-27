@@ -1,5 +1,6 @@
 /* Mandos: dos deslizadores táctiles y el teclado, que mueve esos mismos deslizadores. */
 import { clamp } from '../game/geometry.js';
+import { pressKey } from '../game/keys.js';
 import { $ } from './dom.js';
 
 const KEYS = {
@@ -8,8 +9,7 @@ const KEYS = {
 };
 /** También con las mayúsculas activadas. */
 const actionOf = ({ key }) => KEYS[key] ?? KEYS[key.toLowerCase()];
-const STEER_KEY_RATE = 2; // recorrido por segundo con una tecla pulsada
-const SPEED_KEY_RATE = 1.5;
+const SLIDER_NOTCHES = 60; // con más detalle no se nota, y el enlace de la repetición sería más largo
 const THUMB = 60; // píxeles que ocupa el tirador, con sus márgenes
 
 const pressed = { forward: 0, reverse: 0, left: 0, right: 0 };
@@ -28,9 +28,9 @@ export function releaseControls() {
   centerControls();
 }
 
-function applyKeys(axis, direction, change) {
+function applyKeys(axis, direction, dt) {
   if (direction) {
-    input[axis] = clamp(input[axis] + direction * change);
+    input[axis] = pressKey(axis, input[axis], direction, dt);
     keyDriven[axis] = true;
   } else if (keyDriven[axis]) {
     input[axis] = 0; // al soltar, vuelve a neutro
@@ -40,8 +40,8 @@ function applyKeys(axis, direction, change) {
 
 /** Aplica las teclas pulsadas durante "dt" segundos. */
 export function updateControls(dt) {
-  applyKeys('steer', pressed.right - pressed.left, STEER_KEY_RATE * dt);
-  applyKeys('speed', pressed.forward - pressed.reverse, SPEED_KEY_RATE * dt);
+  applyKeys('steer', pressed.right - pressed.left, dt);
+  applyKeys('speed', pressed.forward - pressed.reverse, dt);
 }
 
 export function renderControls() {
@@ -63,7 +63,9 @@ function initSlider(axis, vertical) {
     drag = { id: e.pointerId, from: coordinate(e), travel: Math.max(travel, 60) };
   });
   element.addEventListener('pointermove', (e) => {
-    if (drag?.id === e.pointerId) input[axis] = clamp((coordinate(e) - drag.from) / drag.travel);
+    if (drag?.id !== e.pointerId) return;
+    const value = clamp((coordinate(e) - drag.from) / drag.travel);
+    input[axis] = Math.round(value * SLIDER_NOTCHES) / SLIDER_NOTCHES;
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     element.addEventListener(type, (e) => {

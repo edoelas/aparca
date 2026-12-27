@@ -7,7 +7,10 @@ import { findProblem } from '../src/editor/level-check.js';
 import { formatLevel, parseLevel } from '../src/game/level.js';
 import { LEVELS, LEVELS_BY_CITY } from '../src/game/levels.js';
 import es from '../src/i18n/es.js';
-import { readSolutions, saveSolutions, solve, suggestedTimes } from './solver.js';
+import { readSolutions, saveSolutions, solve } from './solver.js';
+import { medalTimes } from './medals.js';
+import { race } from './racer.js';
+import { readRoutes, saveRoutes } from './routes.js';
 
 const ORDER = new URL('../src/levels/index.json', import.meta.url);
 const CODES = new URL('../src/game/progress-order.json', import.meta.url);
@@ -44,7 +47,10 @@ if (problem) stop(es[problem.key]);
 console.log(`Buscando cómo superar "${nombre}"…`);
 const solution = solve(level);
 if (!solution) stop('No se ha encontrado cómo superarlo sin choques: prueba a dejar más espacio');
-level.tiempos = suggestedTimes(level, solution);
+console.log('Buscando el mejor tiempo, para las medallas (alrededor de un minuto)…');
+const fastest = race(level);
+if (!fastest) stop('No se ha encontrado una ruta rápida: prueba a dejar más espacio');
+level.tiempos = medalTimes(level, fastest.route, solution);
 
 const order = JSON.parse(await readFile(ORDER, 'utf8'));
 order[city].push(file);
@@ -56,10 +62,9 @@ await writeFile(CODES, `${JSON.stringify(codes, null, 2)}\n`);
 await writeFile(target, `${formatLevel(level)}\n`);
 await writeFile(ORDER, `${JSON.stringify(order, null, 2)}\n`);
 await writeFile(NAMES, `{\n${names.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(',\n')}\n}\n`);
-await saveSolutions(
-  { ...(await readSolutions()), [nombre]: solution },
-  LEVELS_BY_CITY.flatMap(({ city: id, levels }) => [...levels.map((other) => other.nombre), ...(id === city ? [nombre] : [])]),
-);
+const allNames = LEVELS_BY_CITY.flatMap(({ city: id, levels }) => [...levels.map((other) => other.nombre), ...(id === city ? [nombre] : [])]);
+await saveSolutions({ ...(await readSolutions()), [nombre]: solution }, allNames);
+await saveRoutes({ ...(await readRoutes()), [nombre]: fastest.route }, allNames);
 const { oro, plata, bronce } = level.tiempos;
-console.log(`✔ Añadido al final de "${city}", con medallas de ${oro} / ${plata} / ${bronce} s.
+console.log(`✔ Añadido al final de "${city}", con un mejor tiempo de ${fastest.time} s y medallas de ${oro} / ${plata} / ${bronce} s.
   Tiempos: src/levels/${file}.json. Orden: src/levels/index.json.`);

@@ -1,20 +1,24 @@
-/* Busca la forma más rápida de superar un nivel sin choques ni conos, con la física del juego y mandos de
-   teclado (todo o nada). Da la mejor ruta que encuentra en el tiempo que se le deja: no demuestra que no
+/* Busca la forma más rápida de superar un nivel sin choques ni conos, con la física y las teclas del juego.
+   Da la mejor ruta que encuentra en el tiempo que se le deja: no demuestra que no
    haya otra mejor.
 
    1. timeMap: cuánto falta, más o menos, hasta la plaza desde cada posición, ángulo y marcha.
    2. explore: avanza todas las maniobras a la vez, décima a décima, y se queda con las más prometedoras.
    3. polish: retoca al azar la mejor ruta para arañar lo que queda.
 
-   Una ruta es una lista de partes, una por coche, y cada parte una lista de [pasos, volante, marcha]. */
+   Una ruta es una lista de partes, una por coche, y cada parte una lista de [pasos, volante, marcha]
+   con las teclas pulsadas: -1, 0 o 1. */
 import { CAR, carCenter, placeCar } from '../src/game/car.js';
 import { goalsOf } from '../src/game/goals.js';
 import { bounds, toRadians } from '../src/game/geometry.js';
+import { pressKey } from '../src/game/keys.js';
+import { quantize } from '../src/game/replay.js';
 import { scoreGame } from '../src/game/score.js';
 import { PARKED_SPEED, createGame, isParked, rollCar, stepGame } from '../src/game/simulation.js';
 import { collisionTest } from './solver.js';
 
 const STEP = 1 / 120; // el mismo paso que usa el juego
+const FULL_LOCK = 60; // pasos que tarda una tecla en llevar el volante al tope
 const CHECK_EVERY = 4; // pasos entre comprobaciones de choque: unos 4 píxeles a toda velocidad
 const MAX_TIME = 90;
 const FORWARD = 135;
@@ -43,17 +47,34 @@ const TRIES = [
 
 /* ---------- Conducir ---------- */
 
-/** Conduce la ruta en el juego de verdad y devuelve la partida. */
-export function playRoute(level, route) {
+const RELEASED = { steer: 0, speed: 0 };
+
+/** Mandos tras un paso con esas teclas. Para cambiar de sentido hay que soltar una antes de pulsar la otra. */
+function holdKeys(input, steer, speed) {
+  const next = (axis, key) => (!key || input[axis] * key < 0 ? 0 : pressKey(axis, input[axis], key, STEP));
+  return quantize({ steer: next('steer', steer), speed: next('speed', speed) });
+}
+
+/**
+ * Conduce la ruta en el juego de verdad y devuelve la partida.
+ * @param onStep recibe los mandos de cada paso y la partida, antes de que avance
+ */
+export function playRoute(level, route, onStep = () => {}) {
   const game = createGame(level);
   for (const part of route) {
     const { size } = game.taken;
     const isDone = () => game.taken.size > size;
+    let input = RELEASED;
+    const step = (steer, speed) => {
+      input = holdKeys(input, steer, speed);
+      onStep(input, game);
+      stepGame(game, input, STEP);
+    };
     for (const [steps, steer, speed] of part) {
-      for (let i = 0; i < steps && !isDone(); i++) stepGame(game, { steer, speed }, STEP);
+      for (let i = 0; i < steps && !isDone(); i++) step(steer, speed);
     }
     // Quieto hasta que el juego lo dé por aparcado
-    for (let i = 0; i < 1 / STEP && !isDone(); i++) stepGame(game, { steer: 0, speed: 0 }, STEP);
+    for (let i = 0; i < 1 / STEP && !isDone(); i++) step(0, 0);
     if (!isDone()) break;
   }
   return game;
@@ -67,11 +88,16 @@ export function routeTime(level, route) {
   return game.won && isClean(game) ? scoreGame(game).total : Infinity;
 }
 
+/** Un paso sin obstáculos. El coche lleva consigo la posición de los mandos ("input"). */
+function rollKeys(car, steer, speed) {
+  const input = holdKeys(car.input, steer, speed);
+  return { ...rollCar(car, input, STEP), input };
+}
+
 /** Avanza sin mirar obstáculos más que de vez en cuando. Devuelve null si choca. */
 function drive(car, steer, speed, steps, collides) {
-  const input = { steer, speed };
   for (let i = 1; i <= steps; i++) {
-    car = rollCar(car, input, STEP);
+    car = rollKeys(car, steer, speed);
     if ((i % CHECK_EVERY === 0 || i === steps) && collides(car)) return null;
   }
   return car;
@@ -81,7 +107,7 @@ function drive(car, steer, speed, steps, collides) {
 function brake(car, steer, { collides, fits }) {
   let still = Math.abs(car.speed) < PARKED_SPEED ? 0 : null;
   for (let steps = 1; steps < 200; steps++) {
-    car = rollCar(car, { steer, speed: 0 }, STEP);
+    car = rollKeys(car, steer, 0);
     if (still === null && Math.abs(car.speed) < PARKED_SPEED) still = steps;
     if (car.speed === 0) return !collides(car) && fits(car) ? { steps, still } : null;
   }
@@ -310,7 +336,7 @@ function polish(start, part, field, isFirst, deadline) {
   }
   const [first, ...others] = best.part;
   // Antes de arrancar basta con lo que tarda el volante en llegar al tope
-  const opening = isFirst && !first[2] ? [Math.min(first[0], 36), first[1], 0] : first;
+  const opening = isFirst && !first[2] ? [Math.min(first[0], FULL_LOCK), first[1], 0] : first;
   return [opening, ...others, [120, best.part.at(-1)[1], 0]];
 }
 
@@ -320,7 +346,7 @@ function polish(start, part, field, isFirst, deadline) {
 function addCar(level, route, goal, { seconds, scale, seed }) {
   const { scene } = playRoute(level, route);
   const isFirst = !route.length;
-  const start = placeCar(level.inicio);
+  const start = { ...placeCar(level.inicio), input: RELEASED };
   const fits = (car) => isParked({ goals: [goal], taken: new Set(), car });
   const begin = Date.now();
   const until = (part) => begin + seconds * 1000 * part;
@@ -346,7 +372,7 @@ function addCar(level, route, goal, { seconds, scale, seed }) {
     const starts = [nodeFor(start)];
     if (isFirst) {
       for (const steer of [-1, 1]) {
-        starts.push(nodeFor(drive(start, steer, 0, 36, () => false), [36, steer, 0]));
+        starts.push(nodeFor(drive(start, steer, 0, FULL_LOCK, () => false), [FULL_LOCK, steer, 0]));
       }
     }
     // Sin ninguna ruta todavía, cada intento tiene su tiempo completo

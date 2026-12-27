@@ -130,4 +130,11 @@ export default {
   progressCopied: 'Enllaç copiat amb les teves {n} ★',
   progressRestored: 'Progrés recuperat: {n} ★',
   errProgress: 'El codi de progrés està malmés',
+  replay: 'Repetició',
+  shareReplay: 'Comparteix la repetició',
+  takeOver: 'Juga aquest nivell',
+  watchAgain: 'Torna-la a veure',
+  replayCopied: 'Enllaç copiat amb la teva repetició',
+  replayDiffers: 'La repetició no coincideix: el joc ha canviat',
+  errReplay: 'La repetició de l’enllaç està incompleta o malmesa',
 };

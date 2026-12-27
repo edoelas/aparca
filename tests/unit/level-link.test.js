@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { formatLevel, parseLevel } from '../../src/game/level.js';
-import { addChallenge, decodeLevel, encodeLevel, isLevelCode, splitChallenge } from '../../src/game/level-link.js';
+import { addChallenge, decodeLevel, encodeLevel, isLevelCode, splitLink } from '../../src/game/level-link.js';
 import { LEVELS } from '../../src/game/levels.js';
 
 test('codificar y descodificar devuelve el mismo nivel', async () => {
@@ -22,9 +22,9 @@ test('un enlace ya compartido se sigue leyendo', async () => {
 
 test('un reto añade su tiempo al código, y los enlaces de siempre no tienen', () => {
   assert.equal(addChallenge('n1-abc', 12.4), 'n1-abc.r124');
-  assert.deepEqual(splitChallenge('n1-abc.r124'), { code: 'n1-abc', challenge: 12.4 });
-  assert.deepEqual(splitChallenge('n1-abc'), { code: 'n1-abc', challenge: null });
-  assert.deepEqual(splitChallenge('n1-abc.rx'), { code: 'n1-abc.rx', challenge: null }); // se rechaza al leerlo
+  assert.deepEqual(splitLink('n1-abc.r124'), { code: 'n1-abc', challenge: 12.4, replay: null });
+  assert.deepEqual(splitLink('n1-abc'), { code: 'n1-abc', challenge: null, replay: null });
+  assert.deepEqual(splitLink('n1-abc.rx'), { code: 'n1-abc.rx', challenge: null, replay: null }); // se rechaza al leerlo
 });
 
 test('rechaza códigos dañados', async () => {

@@ -30,9 +30,9 @@ function challengeText(total, challenge) {
 }
 
 /** Todo lo que se inserta son números ya validados o textos propios, nunca texto del nivel. */
-export function showResult(score, times, nextLabel, challenge = null, reward = []) {
+export function showResult(score, times, { nextLabel, challenge = null, reward = [], isReplay = false }) {
   $('msg').innerHTML = `${medalImage(score.medal)}
-<h2>${score.medal ? t('medals')[score.medal][1] : t('noMedal')}</h2>
+<h2>${isReplay ? t('replay') : score.medal ? t('medals')[score.medal][1] : t('noMedal')}</h2>
 <div id="total">${score.total.toFixed(1)} s</div>
 ${challengeText(score.total, challenge)}
 ${reward.map((line) => `<p class="reward">${line}</p>`).join('')}
@@ -43,6 +43,10 @@ ${reward.map((line) => `<p class="reward">${line}</p>`).join('')}
 </table>
 <div class="goals">${MEDALS.map((m) => goal(m, times[m], m === score.medal)).join('')}</div>`;
   $('next').firstElementChild.textContent = nextLabel;
+  const again = $('again').firstElementChild;
+  again.dataset.t = isReplay ? 'watchAgain' : 'again';
+  again.textContent = t(again.dataset.t);
+  $('challenge').hidden = isReplay;
   $('win').hidden = false;
 }
 

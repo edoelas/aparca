@@ -4,7 +4,7 @@
 import { isMainThread, parentPort } from 'node:worker_threads';
 import { LEVELS } from '../src/game/levels.js';
 import { followSolution } from '../tests/unit/driver.js';
-import { isPerfect, readSolutions, saveSolutions, solve, suggestedTimes } from './solver.js';
+import { isPerfect, readSolutions, saveSolutions, solve } from './solver.js';
 import { runInWorkers } from './worker-pool.js';
 
 async function main() {
@@ -20,8 +20,7 @@ async function main() {
   for (const level of LEVELS) {
     const solution = solutions[level.nombre];
     if (solution) {
-      const { oro, plata, bronce } = suggestedTimes(level, solution);
-      console.log(`✔ ${level.nombre}: medallas orientativas ${oro} / ${plata} / ${bronce} s`);
+      console.log(`✔ ${level.nombre}`);
     } else {
       process.exitCode = 1;
       console.log(`✖ ${level.nombre}: no se ha encontrado solución`);

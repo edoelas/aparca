@@ -75,8 +75,10 @@ Después, si hace falta:
 - **Cambiar el recorrido**: edita su archivo y ejecuta `npm run solve`, que busca otra vez cómo superarlo.
 - **Ver cuánto se puede apurar**: `npm run best-times -- "Nombre del nivel"` busca la ruta más rápida, sin choques ni
   conos, y compara su tiempo con las medallas. Sin nombre los mira todos, en unos minutos, y con `--seconds=120`
-  busca más rato. Es el mejor tiempo encontrado, no uno demostrado, y lo conduce un ordenador: el oro tiene que
-  dejar bastante margen. Guarda las rutas en `scripts/best-routes.json` y no cambia las medallas.
+  busca más rato. Es el mejor tiempo encontrado, no uno demostrado. Guarda las rutas en `scripts/best-routes.json`.
+- **Recalcular las medallas**: con `--medals`, a partir de la ruta guardada. La regla está en `scripts/medals.js`: el oro pide acercarse a la
+  mejor ruta; la plata sale en pocos intentos, y el bronce, conduciendo con calma. Sustituye los tiempos puestos a mano.
+- **Ver la mejor ruta**: con `--link` da el enlace a su repetición.
 - **Quitarlo**: borra su archivo, su línea de `src/levels/index.json` y la de `src/i18n/level-names.json`. Deja la
   de `src/game/progress-order.json`, que mantiene en su sitio las demás.
 
@@ -93,6 +95,16 @@ aparcar. Un test comprueba que ninguna novedad aparezca antes de su ciudad.
 3. Si necesita dibujos nuevos, van en `src/scenery/pieces/`, para que los puedan usar las demás. Las formas
    de llenar una parcela que sirven a varias ciudades están en `src/scenery/lots.js`.
 4. Pon su nombre y su novedad en `cities`, en los tres idiomas de `src/i18n/`.
+
+## Enlaces
+
+Todo va detrás de la almohadilla, así que no pasa por ningún servidor:
+
+- `n1-…`: un nivel.
+- `n1-….r124`: un reto, con el tiempo que hay que superar en décimas de segundo.
+- `n1-….v…`: una repetición. Lleva los mandos de la partida, paso a paso, y el juego la vuelve a simular. Va aparte
+  del reto porque puede desvelar cómo se resuelve el nivel, y no cuenta para los récords de quien la ve.
+- `p1-…`: el progreso de un jugador.
 
 ## Despliegue
 

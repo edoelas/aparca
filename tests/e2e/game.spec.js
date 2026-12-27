@@ -1,6 +1,6 @@
 import { expect, test as base } from '@playwright/test';
 import { formatLevel, normalizeLevel } from '../../src/game/level.js';
-import { encodeLevel } from '../../src/game/level-link.js';
+import { addReplay, encodeLevel } from '../../src/game/level-link.js';
 import { encodeProgress } from '../../src/game/progress.js';
 import { LEVELS } from '../../src/game/levels.js';
 import { rect } from '../../src/game/geometry.js';
@@ -270,10 +270,11 @@ test('al compartir un nivel con récord, el enlace reta con ese tiempo', async (
   await expect(page.locator('#levelTitle')).toHaveText('1. Todo recto');
 });
 
+/** La plaza llega hasta la salida: basta con avanzar un poco. */
+const nearGoal = { ...solved, inicio: { x: 160, y: 400, dir: 0 }, meta: { ...solved.meta, y: 200, largo: 300 } };
+
 test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar', async ({ page }) => {
-  // La plaza llega hasta la salida: basta con avanzar un poco
-  const near = { ...solved, inicio: { x: 160, y: 400, dir: 0 }, meta: { ...solved.meta, y: 200, largo: 300 } };
-  await page.goto(`#${await encodeLevel(formatLevel(near))}`);
+  await page.goto(`#${await encodeLevel(formatLevel(nearGoal))}`);
   await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
   await page.keyboard.down('ArrowUp');
   // Con el reloj de la partida, que en un equipo cargado va más lento que el real
@@ -304,6 +305,55 @@ test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar
   await page.locator('#openOptions').click();
   await page.locator('#optGhost [data-value=off]').click();
   await expect.poll(isGhostParked).toBe(false);
+});
+
+test('la repetición se comparte aparte del reto, y se ve igual al abrirla', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(`#${await encodeLevel(formatLevel(nearGoal))}`);
+  await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
+  await expect(page.locator('#takeOver')).toBeHidden();
+  await page.keyboard.down('ArrowUp');
+  await expect
+    .poll(async () => parseFloat(await page.locator('#hud').textContent()), { timeout: 15_000, intervals: [30] })
+    .toBeGreaterThan(1.5);
+  await page.keyboard.up('ArrowUp');
+  await expect(page.locator('#win')).toBeVisible();
+  const total = await page.locator('#total').textContent();
+  const copied = () => page.evaluate(() => navigator.clipboard.readText());
+  await page.locator('#challenge').click();
+  await expect.poll(copied).toMatch(/\.r\d+$/); // el reto no lleva la repetición
+  await page.locator('#shareReplay').click();
+  await expect(page.locator('#toast')).toHaveText('Enlace copiado con tu repetición');
+  const link = await copied();
+  expect(link).toMatch(/#n1-\w+\.v\w+$/);
+
+  await page.goto('about:blank');
+  await page.goto(new URL(link).hash);
+  await expect(page.locator('#takeOver')).toBeVisible();
+  await expect(page.locator('#win h2')).toHaveText('Repetición', { timeout: 15_000 });
+  await expect(page.locator('#total')).toHaveText(total);
+  await expect(page.locator('#challenge')).toBeHidden();
+  await expect(page.locator('#shareReplay')).toBeHidden();
+
+  // Se puede ver otra vez, o jugar el nivel
+  await page.locator('#again').click();
+  await expect(page.locator('#hud')).not.toHaveText(/^0\.0 s/);
+  await page.locator('#takeOver').click();
+  await expect(page.locator('#takeOver')).toBeHidden();
+  await expect(page.locator('#hud')).toHaveText('0.0 s');
+  await page.waitForTimeout(300);
+  await expect(page.locator('#hud')).toHaveText('0.0 s');
+});
+
+test('una repetición dañada lo explica, y una que ya no encaja deja jugar', async ({ page }) => {
+  const code = await encodeLevel(formatLevel(nearGoal));
+  await page.goto(`#${code}.vabc`);
+  await expect(page.locator('#err')).toHaveText('La repetición del enlace está incompleta o dañada');
+  await page.goto('about:blank');
+  const samples = Array(30).fill({ steer: 0, speed: 0.5 }); // se queda a medias
+  await page.goto(`#${await addReplay(code, { samples, total: 5 })}`);
+  await expect(page.locator('#toast')).toHaveText('La repetición no coincide: el juego ha cambiado');
+  await expect(page.locator('#takeOver')).toBeHidden();
 });
 
 test('en un nivel con dos plazas se aparcan dos coches', async ({ page }) => {
@@ -798,7 +848,9 @@ test('tras ganar, R repite y espacio sigue, aunque otro botón tenga el foco', a
 
 test('muestra la medalla que se puede conseguir y el tiempo que queda', async ({ page }) => {
   await page.goto('');
-  await expect(page.locator('#medal')).toHaveText('Oro · 10.0 s');
+  const { oro } = LEVELS[0].tiempos;
+  const medal = page.locator('#medal');
+  await expect(medal).toHaveText(`Oro · ${oro}.0 s`);
   await page.keyboard.down('ArrowUp');
-  await expect(page.locator('#medal')).toHaveText(/^Oro · [89]\.\d s$/);
+  await expect(medal).toHaveText(new RegExp(`^Oro · [${oro - 2}${oro - 1}]\\.\\d s$`));
 });

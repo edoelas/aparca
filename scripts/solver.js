@@ -284,22 +284,6 @@ function search(level, { margin, cell, angles, weight }) {
   return null;
 }
 
-/** Tiempo de una conducción normal, con algo de margen. */
-function goldTime(solution) {
-  const total = (sign) =>
-    solution.reduce((sum, [d]) => sum + (d * sign > 0 ? Math.abs(d) : 0), 0);
-  const changes = solution.filter(([d], i) => i && d * solution[i - 1][0] < 0).length;
-  const driving = total(1) / 95 + total(-1) / 60 + changes * 1.2 + 2;
-  return Math.ceil(driving * 1.3 + changes * 2.5 + 1);
-}
-
-/** Medallas orientativas. Con varios coches se suman los tiempos. */
-export function suggestedTimes({ plazas }, solution) {
-  const parts = plazas ? solution : [solution];
-  const gold = parts.reduce((sum, part) => sum + goldTime(part), 0);
-  return { oro: gold, plata: Math.ceil(gold * 1.5), bronce: Math.ceil(gold * 2.3) };
-}
-
 const isClean = (game) => !game.crashes && !game.fallenCones.size;
 export const isPerfect = (game) => game.won && isClean(game);
 

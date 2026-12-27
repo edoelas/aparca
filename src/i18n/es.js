@@ -130,4 +130,11 @@ export default {
   progressCopied: 'Enlace copiado con tus {n} ★',
   progressRestored: 'Progreso recuperado: {n} ★',
   errProgress: 'El código de progreso está dañado',
+  replay: 'Repetición',
+  shareReplay: 'Compartir la repetición',
+  takeOver: 'Jugar este nivel',
+  watchAgain: 'Ver otra vez',
+  replayCopied: 'Enlace copiado con tu repetición',
+  replayDiffers: 'La repetición no coincide: el juego ha cambiado',
+  errReplay: 'La repetición del enlace está incompleta o dañada',
 };

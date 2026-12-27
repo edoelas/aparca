@@ -11,7 +11,8 @@ en `README.md`.
 - `npm test`: todos
 - `npm run add-level -- <archivo> <ciudad> "<inglés>" "<catalán>"`: añade al juego un nivel descargado del editor
 - `npm run solve`: busca cómo superar los niveles nuevos o cambiados y guarda la solución para los tests
-- `npm run best-times -- "<nivel>"`: busca el mejor tiempo posible y lo compara con las medallas; sin nombre, todos
+- `npm run best-times -- "<nivel>"`: busca el mejor tiempo posible y lo compara con las medallas; sin nombre, todos.
+  Con `--medals` las recalcula y con `--link` da el enlace a la repetición
 
 ## Forma de trabajar
 
@@ -65,4 +66,7 @@ en `README.md`.
   `medallas`): guardan los récords, las medallas, los niveles creados y las opciones de cada jugador.
   Renombrar un nivel incluido borra su récord.
 - **La física** (`src/game/simulation.js`): cualquier ajuste cambia la dificultad y los tiempos de las
-  medallas de todos los niveles. Si cambia, hay que repetir `npm run solve -- --all`.
+  medallas de todos los niveles. Si cambia, hay que repetir `npm run solve -- --all` y
+  `npm run best-times -- --medals`. Además, dejan de valer las repeticiones ya compartidas (`….v…`), que guardan
+  los mandos y no el recorrido. Si solo cambia lo que avanza cada
+  tecla (`src/game/keys.js`), basta con `best-times`.

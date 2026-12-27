@@ -130,4 +130,11 @@ export default {
   progressCopied: 'Link copied with your {n} ★',
   progressRestored: 'Progress restored: {n} ★',
   errProgress: 'The progress code is damaged',
+  replay: 'Replay',
+  shareReplay: 'Share the replay',
+  takeOver: 'Play this level',
+  watchAgain: 'Watch again',
+  replayCopied: 'Link copied with your replay',
+  replayDiffers: 'The replay does not match: the game has changed',
+  errReplay: 'The replay in the link is incomplete or damaged',
 };

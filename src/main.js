@@ -1,8 +1,9 @@
 /* Punto de entrada: une la partida, los paneles y el bucle de dibujo. */
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
-import { decodeLevel, isLevelCode, splitChallenge } from './game/level-link.js';
+import { decodeLevel, decodeReplay, isLevelCode, splitLink } from './game/level-link.js';
 import { LEVELS, cityOf } from './game/levels.js';
 import { isProgressCode } from './game/progress.js';
+import { quantize } from './game/replay.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import { Scenery, drawCity } from './scenery/scenery.js';
@@ -25,6 +26,9 @@ import {
   describeReward, initProgress, isOpen, renderPoints, restoreProgress, winMedal,
 } from './ui/progress.js';
 import { drawGame } from './ui/renderer.js';
+import {
+  initReplay, isWatching, matchesOriginal, nextInput, prepareReplay, recordInput, resetReplay, setWatched,
+} from './ui/replay.js';
 import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
 import { copyLink, initShare, prepareShare } from './ui/share.js';
 import { library, openLevel, storage } from './ui/storage.js';
@@ -56,6 +60,7 @@ const ghostId = () => (isCustom ? customId : game.level.nombre);
 function play(level) {
   game = createGame(level);
   prepareShare(level);
+  resetReplay();
   startGhost(ghostId(), level);
   effects.reset();
   score = null;
@@ -81,6 +86,7 @@ function playBuiltin(index) {
   levelIndex = index;
   isCustom = false;
   challenge = null;
+  setWatched(null);
   setDraftMode(false);
   play(LEVELS[index]);
   rememberLevel();
@@ -90,6 +96,7 @@ function playBuiltin(index) {
 function playCustom(level, id, fromEditor = false) {
   isCustom = true;
   challenge = null;
+  setWatched(null);
   customId = id;
   setDraftMode(fromEditor);
   play(level);
@@ -97,12 +104,33 @@ function playCustom(level, id, fromEditor = false) {
   closePanels();
 }
 
+/** Vuelve a empezar la partida o, si se está viendo una, la repetición. */
 const restart = () => play(game.level);
+
+/** Deja de ver la repetición y pasa a jugar el nivel. */
+function takeOver() {
+  setWatched(null);
+  restart();
+}
+
+/** Quien abre el enlace no ha hecho esa partida: no cuenta para sus récords ni sus medallas. */
+function finishReplay() {
+  if (!matchesOriginal(score.total)) showToast(t('replayDiffers'));
+  reward = [];
+}
 
 function finish(goal) {
   score = scoreGame(game);
   lastTotal = score.total;
+  if (isWatching()) finishReplay();
+  else saveResult();
+  centerControls();
+  effects.celebrate(goal, [MEDAL_COLORS[score.medal] ?? NO_MEDAL_COLOR, '#fff', '#00ff7b']);
+}
+
+function saveResult() {
   finishGhost(ghostId(), game.level, score.total);
+  prepareReplay(score.total);
   if (isCustom) {
     library.recordTime(customId, score.total);
     reward = [];
@@ -110,8 +138,6 @@ function finish(goal) {
     storage.recordTime(game.level.nombre, score.total);
     reward = describeReward(winMedal(game.level, score.medal), nextIndex());
   }
-  centerControls();
-  effects.celebrate(goal, [MEDAL_COLORS[score.medal] ?? NO_MEDAL_COLOR, '#fff', '#00ff7b']);
 }
 
 /** Mejor tiempo en el nivel abierto, o null. */
@@ -123,8 +149,10 @@ const nextIndex = () => (levelIndex + 1) % LEVELS.length;
 const hasNext = () => !isCustom && isOpen(nextIndex());
 
 function showScore() {
+  const isReplay = isWatching();
   const next = nextIndex() ? 'next' : 'toStart';
-  showResult(score, game.level.tiempos, t(hasNext() ? next : $('edit').dataset.t), challenge, reward);
+  const label = isReplay ? 'takeOver' : hasNext() ? next : $('edit').dataset.t;
+  showResult(score, game.level.tiempos, { nextLabel: t(label), challenge: isReplay ? null : challenge, reward, isReplay });
   score = null;
 }
 
@@ -181,7 +209,14 @@ function showCreator(error) {
 /** Vuelve al lugar desde el que se eligió el nivel. */
 const goBack = () => (isDraft ? showCreator() : showLevels());
 
-const playNext = () => (hasNext() ? playBuiltin(nextIndex()) : goBack());
+function playNext() {
+  if (isWatching()) takeOver();
+  else if (hasNext()) playBuiltin(nextIndex());
+  else goBack();
+}
+
+/** ¿Es el mismo nivel? Los tiempos de las medallas pueden haber cambiado desde que se compartió. */
+const isSameLevel = (level, other) => formatLevel({ ...level, tiempos: other.tiempos }) === formatLevel(other);
 
 /** Carga el nivel o recupera el progreso que venga en la dirección de la página, si lo hay. */
 async function playFromHash() {
@@ -192,19 +227,25 @@ async function playFromHash() {
     if (isPickerOpen()) showLevels();
     return;
   }
-  const { code, challenge: rivalTime } = splitChallenge(text);
+  const { code, challenge: rivalTime, replay: replayCode } = splitLink(text);
   if (!isLevelCode(code)) return;
   try {
     const level = parseLevel(await decodeLevel(code));
     if (startIsBlocked(level)) throw new LevelError('errStartHit');
+    const replay = replayCode && (await decodeReplay(replayCode));
     // Los niveles del juego se abren como tales, sin copiarlos en "Mis niveles"
-    const builtin = LEVELS.findIndex((other) => formatLevel(other) === formatLevel(level));
+    const builtin = LEVELS.findIndex((other) => isSameLevel(level, other));
     if (builtin >= 0) playBuiltin(builtin);
     else playCustom(level, library.add(level));
     if (rivalTime) {
       challenge = rivalTime;
       rememberLevel();
       showToast(`${t('challengeTime')}: ${rivalTime.toFixed(1)} s`);
+    }
+    if (replay) {
+      setWatched(replay);
+      restart();
+      showToast(`${t('replay')}: ${replay.total.toFixed(1)} s`);
     }
     clearHash();
   } catch (error) {
@@ -214,10 +255,25 @@ async function playFromHash() {
 
 /* ---------- Bucle ---------- */
 
+/** Los mandos de este paso: los del jugador, que se graban, o los de la repetición. */
+function readInput(dt) {
+  if (!isWatching()) {
+    updateControls(dt);
+    const controls = quantize(input);
+    recordInput(game, controls);
+    return controls;
+  }
+  const controls = nextInput();
+  if (controls) return Object.assign(input, controls); // también se ven en los deslizadores
+  // Se han acabado los mandos y no ha aparcado: es de una versión con otra física
+  showToast(t('replayDiffers'));
+  takeOver();
+  return input;
+}
+
 function update(dt) {
-  updateControls(dt);
-  const { crashed, cones, parked, won } = stepGame(game, input, dt);
-  recordGhost(game);
+  const { crashed, cones, parked, won } = stepGame(game, readInput(dt), dt);
+  if (!isWatching()) recordGhost(game);
   if (crashed) navigator.vibrate?.(80);
   if (cones) navigator.vibrate?.(40);
   if (won) finish(parked);
@@ -268,7 +324,7 @@ function startLoop() {
     renderControls();
     drawGame($('c'), game, themeColors(), {
       effects,
-      ghost: currentGhost(game),
+      ghost: isWatching() ? null : currentGhost(game),
       frame: $('c').parentElement,
       drawBackground: hasScenery() ? drawScenery : null,
     });
@@ -288,6 +344,7 @@ function init() {
   initOptions();
   initShare({ getBest });
   initProgress();
+  initReplay({ onTakeOver: takeOver });
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });
   initResult({
     onAgain: restart,

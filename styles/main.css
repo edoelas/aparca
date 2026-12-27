@@ -112,8 +112,19 @@ header {
 .reward {
   margin-bottom: 6px;
 }
-#challenge {
+#challenge,
+#shareReplay {
   flex-basis: 100%;
+}
+/* Mientras se ve una repetición, en lugar de la ayuda del teclado */
+#takeOver {
+  position: relative;
+  z-index: 1;
+  align-self: center;
+  min-height: 44px;
+  margin: 8px 0 14px;
+  background: var(--main);
+  color: var(--on-main);
 }
 .challenge {
   margin: -6px 0 12px;
@@ -968,7 +979,7 @@ button:disabled {
   :root:not(.touch) .card kbd {
     display: inline;
   }
-  :root:not(.touch) #keys {
+  :root:not(.touch) #takeOver[hidden] + #keys {
     display: block;
   }
 }
