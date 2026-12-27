@@ -131,6 +131,17 @@ button:active {
 .lvl {
   --btn: var(--btn-inner);
 }
+/* Botones de las barras: cómodos de tocar */
+header button,
+.bar button,
+#creator .bar button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.square,
+#creator .bar button {
+  padding: 0;
+}
 main {
   flex: 1;
   min-height: 0;
@@ -518,7 +529,7 @@ button:disabled {
 #cityNav button {
   flex: none;
   min-width: 46px;
-  min-height: 46px;
+  min-height: 44px;
   padding: 6px;
 }
 #cityNav .short {
@@ -705,9 +716,6 @@ button:disabled {
 }
 
 /* ---------- Opciones ---------- */
-.square {
-  padding: 5px 9px;
-}
 #options .card {
   display: grid;
   gap: 6px;
@@ -721,9 +729,6 @@ button:disabled {
   margin-top: 10px;
   font-size: 13px;
   color: var(--dim);
-}
-#options .bar button {
-  padding: 5px 8px;
 }
 #options .segmented {
   gap: 4px;
@@ -873,9 +878,6 @@ button:disabled {
 }
 .disc.bronce {
   background: #d9844a;
-}
-#creator .actions button {
-  padding: 7px 10px;
 }
 
 /* ---------- Con ratón y teclado ---------- */

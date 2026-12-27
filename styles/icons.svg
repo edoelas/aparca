@@ -8,6 +8,7 @@
   <symbol id="wall" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M12 5v4.7M8 9.7v4.6M16 9.7v4.6M12 14.3V19"/></symbol>
   <symbol id="undo" viewBox="0 0 24 24"><path d="M8 4 3.5 8.5 8 13M3.5 8.5H14a5.5 5.5 0 0 1 0 11H8"/></symbol>
   <symbol id="redo" viewBox="0 0 24 24"><path d="m16 4 4.5 4.5L16 13M20.5 8.5H10a5.5 5.5 0 0 0 0 11h6"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.5 3.5v4.6h-4.6"/></symbol>
   <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
   <symbol id="duplicate" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5v0a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></symbol>
   <symbol id="trash" viewBox="0 0 24 24"><path d="M4 6.5h16M9 6.5v-3h6v3M6 6.5l1 14h10l1-14M10 10.5v6M14 10.5v6"/></symbol>

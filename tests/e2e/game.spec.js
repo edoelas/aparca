@@ -365,6 +365,23 @@ test('un nivel propio sin nombre lleva su número', async ({ page }) => {
   await expect(page.locator('#ownGrid .name')).toHaveText('Mi nivel 1');
 });
 
+test('en un móvil, los botones de las barras son cómodos de tocar y caben', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await openCreator(page);
+  const measure = async (selector) => {
+    for (const button of await page.locator(selector).all()) {
+      const { x, width, height } = await button.boundingBox();
+      expect(Math.min(width, height), selector).toBeGreaterThanOrEqual(44);
+      expect(x + width, selector).toBeLessThanOrEqual(360);
+    }
+  };
+  await measure('#creator .bar button');
+  await page.locator('#close').click();
+  await measure('#levels .bar button');
+  await page.locator('#shut').click();
+  await measure('header button');
+});
+
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');
