@@ -339,6 +339,25 @@ test('al recargar la página se sigue en el nivel del enlace, con su reto', asyn
   await expect(page.locator('#rival')).toBeHidden();
 });
 
+test('los botones de una tarjeta o ventana se distinguen de ella, en los dos temas', async ({ page }) => {
+  await openCreator(page);
+  await page.locator('[data-add=coches]').click(); // con algo dibujado, se guarda en "Mis niveles"
+  await page.locator('#close').click();
+  const backgroundOf = (selector) =>
+    page.locator(selector).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+  for (const theme of ['dark', 'light']) {
+    await page.evaluate((name) => (document.documentElement.dataset.theme = name), theme);
+    for (const [button, panel] of [
+      ['.lvl .actions button', '.lvl'],
+      ['#again', '#win .card'],
+      ['#closeOptions', '#options .card'],
+      ['#openCreator', '#levels'],
+    ]) {
+      expect(await backgroundOf(button), `${button} en ${theme}`).not.toBe(await backgroundOf(panel));
+    }
+  }
+});
+
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');

@@ -22,6 +22,13 @@ en `README.md`.
   de la pantalla.
 - Los cambios visuales se miran en una captura, en móvil (390 px) y en escritorio, con los dos temas.
 
+## Estilo de la interfaz
+
+- Las sombras son macizas, sin difuminar, y solo hay tres: `--low` (botón), `--mid` (tarjeta) y `--high`
+  (ventana y caja de ciudad), con esquinas de 10, 14 y 18.
+- Verde (`--main`) para la acción principal o la opción elegida; rojo (`--erase`), solo para borrar.
+- Un botón nunca lleva el color de lo que tiene debajo: dentro de una tarjeta, `--btn` pasa a ser `--btn-inner`.
+
 ## Reglas del código
 
 - `src/game` y `src/editor` no tocan el DOM ni importan de `src/ui`. La lógica nueva va ahí, para poder

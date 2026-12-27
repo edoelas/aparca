@@ -1,30 +1,38 @@
 :root {
   --bg: #23262b;
   --fg: #eeeeff;
-  --btn: #3a3f47;
-  --edge: #15171a;
-  --track: #15171a;
+  --btn: #4a515d; /* botón sobre el fondo */
+  --btn-inner: #4a515d; /* botón dentro de una tarjeta o ventana */
+  --edge: #101215; /* todas las sombras */
+  --track: #191c20;
   --knob: #cfd5de;
-  --card: #2e3238;
+  --card: #31363d;
   --line: #444a54;
   --dim: #a4abb8;
-  --panel: #292d33;
-  --soft-shadow: 0 1px 3px #0005, 0 5px 14px #0004;
-  --box-shadow: 0 1px 3px #0006, 0 6px 16px #0007;
+  --panel: #2a2e34;
+  --main: #00d96a; /* acción principal u opción elegida */
+  --on-main: #08150d;
+  --erase: #5a2f36; /* solo para borrar */
+  --on-erase: #ff8a93;
+  /* Sombras macizas, hacia abajo a la derecha como en el circuito: botón, tarjeta y ventana */
+  --low: 2px 3px 0 var(--edge);
+  --mid: 4px 5px 0 var(--edge);
+  --high: 6px 8px 0 var(--edge);
 }
 :root[data-theme='light'] {
   --bg: #f3f0e9;
   --fg: #23262b;
   --btn: #ffffff;
-  --edge: #b9b4a8;
-  --track: #dcd8ce;
+  --btn-inner: #e9e1d1;
+  --edge: #a0957f;
+  --track: #d8d1c1;
   --knob: #ffffff;
   --card: #ffffff;
   --line: #e4e0d6;
   --dim: #6d727c;
-  --panel: #ebe7dd;
-  --soft-shadow: 0 1px 2px #3b332018, 0 5px 14px #3b332026;
-  --box-shadow: 0 1px 3px #3b332030, 0 6px 16px #3b332040;
+  --panel: #e6dfd0;
+  --erase: #fbdcdc;
+  --on-erase: #b3182c;
 }
 * {
   box-sizing: border-box;
@@ -110,13 +118,18 @@ button {
   background: var(--btn);
   border: 0;
   border-radius: 10px;
-  box-shadow: 0 3px 0 var(--edge);
+  box-shadow: var(--low);
   cursor: pointer;
   padding: 7px 12px;
 }
+/* Se hunde hasta tapar su sombra */
 button:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--edge);
+  transform: translate(2px, 3px);
+  box-shadow: none;
+}
+.card,
+.lvl {
+  --btn: var(--btn-inner);
 }
 main {
   flex: 1;
@@ -153,10 +166,10 @@ footer,
 .card {
   width: min(100%, 340px);
   background: var(--card);
-  border-radius: 20px;
+  border-radius: 18px;
   padding: 20px;
   text-align: center;
-  box-shadow: 0 10px 0 #0006;
+  box-shadow: var(--high);
   animation: pop 0.3s cubic-bezier(0.2, 1.5, 0.5, 1);
 }
 @keyframes pop {
@@ -240,7 +253,6 @@ footer {
   position: relative;
   background: var(--track);
   border-radius: 30px;
-  box-shadow: inset 0 3px 6px #0004;
   touch-action: none;
   cursor: grab;
 }
@@ -250,7 +262,7 @@ footer {
   height: 48px;
   border-radius: 50%;
   background: var(--knob);
-  box-shadow: 0 3px 6px #0006;
+  box-shadow: var(--low);
   transform: translate(-50%, -50%);
   pointer-events: none;
   left: 50%;
@@ -341,9 +353,15 @@ input {
 .tools button {
   font-size: 12px;
 }
-button[aria-pressed='true'] {
-  background: #00d96a;
-  color: #08150d;
+button[aria-pressed='true'],
+#next,
+#creator .row .primary {
+  background: var(--main);
+  color: var(--on-main);
+}
+#remove {
+  background: var(--erase);
+  color: var(--on-erase);
 }
 .pane {
   flex: 1;
@@ -402,8 +420,6 @@ button[aria-pressed='true'] {
 }
 #creator .row .primary {
   flex: 2;
-  background: #00d96a;
-  color: #08150d;
 }
 #stage {
   flex: 1;
@@ -433,7 +449,7 @@ button[aria-pressed='true'] {
 .segmented {
   display: flex;
   border-radius: 10px;
-  box-shadow: 0 3px 0 var(--edge);
+  box-shadow: var(--low);
 }
 #vehicle button {
   padding: 7px 9px;
@@ -540,16 +556,16 @@ button:disabled {
 }
 #cities {
   display: grid;
-  gap: 22px;
-  padding: 2px 2px 26px;
+  gap: 26px;
+  padding: 2px 8px 26px 2px;
 }
 /* Una caja por ciudad: su fondo envuelve los niveles */
 .city {
   position: relative;
   overflow: hidden;
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--panel);
-  box-shadow: var(--box-shadow);
+  box-shadow: var(--high);
 }
 /* Muy suave, y más aún detrás de los niveles, para que no distraiga */
 .backdrop {
@@ -584,13 +600,7 @@ button:disabled {
 }
 .city .grid {
   position: relative;
-  padding: 0 10px 18px;
-}
-/* En este panel, sombras difuminadas en vez del canto de los demás botones */
-#levels .lvl,
-#levels .bar button,
-#cityNav button {
-  box-shadow: var(--soft-shadow);
+  padding: 0 14px 18px 10px;
 }
 .lvl .open {
   display: flex;
@@ -600,6 +610,10 @@ button:disabled {
   text-align: left;
   background: none;
   box-shadow: none;
+}
+.lvl .open:active,
+#creator .stepper button:active {
+  transform: none;
 }
 .lvl .name {
   overflow-wrap: anywhere;
@@ -619,7 +633,7 @@ button:disabled {
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(148px, 40%), 1fr));
-  gap: 12px;
+  gap: 14px;
   align-content: start;
   padding: 2px 2px 8px;
 }
@@ -630,11 +644,12 @@ button:disabled {
   padding: 8px;
   background: var(--card);
   border: 2px solid transparent;
-  border-radius: 16px;
+  border-radius: 14px;
+  box-shadow: var(--mid);
   text-align: left;
 }
 .lvl.current {
-  border-color: #00d96a;
+  border-color: var(--main);
 }
 .lvl canvas {
   position: static;
@@ -667,9 +682,9 @@ button:disabled {
   z-index: 11; /* también encima del resultado */
   transform: translateX(-50%);
   padding: 8px 16px;
-  border-radius: 20px;
+  border-radius: 10px;
   background: var(--card);
-  box-shadow: 0 3px 10px #0006;
+  box-shadow: var(--mid);
   pointer-events: none;
   white-space: nowrap;
 }
@@ -696,22 +711,30 @@ button:disabled {
   padding: 5px 8px;
 }
 #options .segmented {
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
   background: var(--track);
   box-shadow: none;
+}
+#options .segmented [aria-pressed='true'] {
+  box-shadow: var(--low);
 }
 #options .segmented [aria-pressed='false'] {
   background: none;
 }
 #options .segmented button {
   flex: 1;
-  min-height: 42px;
+  min-height: 40px;
   padding: 7px 4px;
+  border-radius: 8px;
 }
 
 /* ---------- Ajustes del nivel ---------- */
 #settings {
   background: var(--card);
   border-radius: 14px;
+  box-shadow: var(--low);
   font-size: 13px;
 }
 #settings summary {
@@ -815,7 +838,7 @@ button:disabled {
 }
 .unit:focus-within,
 .stepper:focus-within {
-  outline: 2px solid #00d96a;
+  outline: 2px solid var(--main);
 }
 .unit input:focus,
 .stepper input:focus {
@@ -849,6 +872,10 @@ button:disabled {
   border-radius: 5px;
   font: 600 11px system-ui, sans-serif;
   color: var(--dim);
+}
+#next kbd {
+  border-color: currentColor;
+  color: inherit;
 }
 #keys {
   display: none;
