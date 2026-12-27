@@ -2,9 +2,10 @@
    No hay modos: tocar selecciona, arrastrar mueve y los botones añaden. */
 import { DEFAULT_CITY } from '../game/cities.js';
 import { bounds, clamp, isRect, rect } from '../game/geometry.js';
+import { MAX_GOALS, goalsOf } from '../game/goals.js';
 import { normalizeLevel } from '../game/level.js';
 import {
-  NEW_ELEMENTS, centerOf, getElement, keepInside, moveBy, pickElement, placeInFreeSpot, setElement,
+  NEW_ELEMENTS, centerOf, getElement, isGoalType, keepInside, moveBy, pickElement, placeInFreeSpot, setElement,
 } from './elements.js';
 import { applyHandle, handlesFor, pickHandle } from './handles.js';
 import { History } from './history.js';
@@ -41,10 +42,10 @@ export class LevelEditor {
     return this.#drag !== null;
   }
 
-  /** Posición del elemento seleccionado si se puede girar (coches, salida y meta). */
+  /** Posición del elemento seleccionado si se puede girar (coches, salida y plazas). */
   get selectedPose() {
     const type = this.selection?.type;
-    return ['coches', 'inicio', 'meta'].includes(type)
+    return ['coches', 'inicio', 'meta', 'plazas'].includes(type)
       ? getElement(this.level, this.selection)
       : null;
   }
@@ -149,7 +150,9 @@ export class LevelEditor {
 
   remove() {
     if (!this.canRemove) return;
-    this.level[this.selection.type].splice(this.selection.index, 1);
+    const { type, index } = this.selection;
+    this.level[type].splice(index, 1);
+    if (type === 'plazas' && !this.level.plazas.length) delete this.level.plazas;
     this.deselect();
     this.#commit();
   }
@@ -184,8 +187,13 @@ export class LevelEditor {
     this.#commit();
   }
 
+  /** La plaza seleccionada; si no hay ninguna, la de siempre. */
+  get goal() {
+    return isGoalType(this.selection?.type) ? this.selectedPose : this.level.meta;
+  }
+
   toggleOneWay() {
-    this.level.meta.unSentido = !this.level.meta.unSentido;
+    this.goal.unSentido = !this.goal.unSentido;
     this.#commit();
   }
 
@@ -212,6 +220,7 @@ export class LevelEditor {
     this.level.limites = rect(x, y, size(width, w), size(height, h));
     // Al encoger, nada debe quedar fuera, donde no se podría tocar
     for (const type of Object.keys(NEW_ELEMENTS)) {
+      if (!this.level[type]) continue; // las plazas añadidas son opcionales
       this.level[type] = this.level[type].map((element) => keepInside(this.level, type, element));
     }
     for (const type of ['inicio', 'meta']) {
@@ -235,6 +244,10 @@ export class LevelEditor {
   }
 
   #insert(type, element, near) {
+    if (type === 'plazas') {
+      if (goalsOf(this.level).length >= MAX_GOALS) return;
+      this.level.plazas ??= [];
+    }
     this.level[type].push(placeInFreeSpot(this.level, type, element, near));
     this.#drag = null;
     this.selection = { type, index: this.level[type].length - 1 };

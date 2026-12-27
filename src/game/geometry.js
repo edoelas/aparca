@@ -4,6 +4,7 @@ export const clamp = (value, min = -1, max = 1) => Math.max(min, Math.min(max, v
 
 /** Convierte los grados de un nivel (0 = arriba, 90 = derecha) en radianes de lienzo. */
 export const toRadians = (degrees) => ((degrees - 90) * Math.PI) / 180;
+export const toDegrees = (angle) => (angle * 180) / Math.PI + 90;
 
 export const rect = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 

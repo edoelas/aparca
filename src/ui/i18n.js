@@ -10,7 +10,11 @@ const LANGUAGES = { es, en, ca };
 let current = 'es';
 
 export const currentLanguage = () => current;
+
 export const t = (key) => LANGUAGES[current][key];
+
+/** Nombre y frase de un grupo de niveles: una ciudad u otro. */
+export const groupText = (id) => t('cities')[id] ?? t(id);
 
 /** Texto para el jugador de un error al leer un nivel. */
 export const errorText = (error) =>

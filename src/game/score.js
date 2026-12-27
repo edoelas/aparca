@@ -11,8 +11,8 @@ export const nextGoal = (best, times) =>
 
 export function scoreGame(game) {
   const { level } = game;
-  // No cuenta la espera de confirmación. Si el coche ya empieza aparcado, el reloj ni ha arrancado
-  const driving = Math.max(0, game.time - game.parkedTime);
+  // No cuenta la espera de confirmación de cada coche. Si el coche ya empieza aparcado, el reloj ni ha arrancado
+  const driving = Math.max(0, game.time - game.waited - game.parkedTime);
   const cones = game.fallenCones.size;
   const conePenalty = cones * PENALTY.cone;
   const crashPenalty = game.crashes * PENALTY.crash;

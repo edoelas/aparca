@@ -1,6 +1,7 @@
 /* Reglas del juego. No sabe nada de la pantalla: recibe los mandos y avanza el estado. */
 import { CAR, carCenter, carOutline, parkedOutline, placeCar, sizeOf } from './car.js';
-import { edgesCross, isInside, polygonsTouch, toLocal, toRadians } from './geometry.js';
+import { goalOutline, goalsOf } from './goals.js';
+import { edgesCross, isInside, polygonsTouch, toDegrees, toLocal, toRadians } from './geometry.js';
 
 export const CONE_RADIUS = 8;
 /** Segundos que se suman por cada error, iguales en todos los niveles. */
@@ -17,7 +18,7 @@ const BOUNCE = 0.25; // parte de la velocidad que se conserva, hacia atrás, al 
 const CONTACT_MARGIN = 3; // hay que separarse esto para que un nuevo golpe cuente
 const PARKED_SPEED = 4;
 const PARKED_ANGLE = 0.14; // seno del desvío máximo respecto a la plaza
-const CONFIRM_TIME = 0.6; // segundos quieto en la plaza para ganar
+const CONFIRM_TIME = 0.6; // segundos quieto en la plaza para darlo por aparcado
 
 const BORDER = -1; // identificador del borde en obstaclesHit
 
@@ -25,6 +26,10 @@ const reachOf = ({ length, width }) => Math.hypot(length, width) / 2;
 
 export const createGame = (level) => ({
   level,
+  scene: level, // el nivel, con los coches que se van aparcando
+  goals: goalsOf(level),
+  taken: new Set(), // plazas ya ocupadas, por su posición en "goals"
+  waited: 0, // segundos de confirmación de los coches anteriores
   car: placeCar(level.inicio),
   fallenCones: new Set(),
   contacts: new Set(),
@@ -57,10 +62,16 @@ export function obstaclesHit(level, car, grow = 0) {
   return hits;
 }
 
-export const startIsBlocked = (level) => obstaclesHit(level, placeCar(level.inicio)).length > 0;
+/** ¿Hay una plaza sobre la salida? Con varios coches, el siguiente aparecería encima del aparcado. */
+export const startIsGoal = ({ inicio, plazas, meta }) =>
+  Boolean(plazas) &&
+  goalsOf({ meta, plazas }).some((goal) => polygonsTouch(goalOutline(goal), parkedOutline(inicio)));
+
+export const startIsBlocked = (level) =>
+  startIsGoal(level) || obstaclesHit(level, placeCar(level.inicio)).length > 0;
 
 /** ¿Está el coche entero dentro de la plaza y bien orientado? */
-export function isParked({ level: { meta }, car }) {
+function fitsIn(meta, car) {
   const { x, y, angle } = carCenter(car);
   const goalAngle = toRadians(meta.dir);
   const fits = carOutline(x, y, angle).every((p) => {
@@ -71,6 +82,12 @@ export function isParked({ level: { meta }, car }) {
   // unSentido: el morro debe mirar hacia "dir"
   return fits && aligned && (!meta.unSentido || Math.cos(angle - goalAngle) > 0);
 }
+
+/** Plaza libre en la que está el coche, o undefined. */
+export const parkedGoal = ({ goals, taken, car }) =>
+  goals.find((goal, i) => !taken.has(i) && fitsIn(goal, car));
+
+export const isParked = (game) => parkedGoal(game) !== undefined;
 
 const approach = (value, target, maxChange) => {
   const diff = target - value;
@@ -100,7 +117,7 @@ function advance(car, dt) {
 
 /** Mueve el coche. Devuelve true si golpea un obstáculo nuevo. */
 function moveCar(game, dt) {
-  const { level, contacts } = game;
+  const { scene: level, contacts } = game;
   const previous = game.car;
   const next = advance(previous, dt);
   const hits = obstaclesHit(level, next);
@@ -150,13 +167,31 @@ function knockCones({ level, car, fallenCones }) {
   return fallenCones.size - before;
 }
 
+/** Deja el coche en su plaza: se acaba la partida o sale el siguiente, con este como obstáculo. */
+function leaveCar(game, goal) {
+  const { scene, goals, taken, level } = game;
+  game.car.speed = 0;
+  taken.add(goals.indexOf(goal));
+  if (taken.size === goals.length) {
+    game.won = true;
+    return;
+  }
+  const { x, y, angle } = carCenter(game.car);
+  game.scene = { ...scene, coches: [...scene.coches, { x, y, dir: toDegrees(angle) }] };
+  game.car = placeCar(level.inicio);
+  game.contacts.clear();
+  game.waited += game.parkedTime;
+  game.parkedTime = 0;
+}
+
 /**
  * Avanza la partida "dt" segundos.
  * @param input mandos, de -1 a 1: { steer, speed }
- * @returns lo ocurrido en este paso: { crashed, cones, won }
+ * @returns lo ocurrido en este paso: { crashed, cones, parked, won }; "parked" es la plaza que se acaba
+ *   de ocupar, o null
  */
 export function stepGame(game, input, dt) {
-  if (game.won) return { crashed: false, cones: 0, won: false };
+  if (game.won) return { crashed: false, cones: 0, parked: null, won: false };
   if (input.speed) game.started = true;
   if (game.started) game.time += dt;
 
@@ -167,10 +202,9 @@ export function stepGame(game, input, dt) {
   game.penalty += cones * PENALTY.cone;
 
   const still = Math.abs(game.car.speed) < PARKED_SPEED;
-  game.parkedTime = still && isParked(game) ? game.parkedTime + dt : 0;
-  if (game.parkedTime > CONFIRM_TIME) {
-    game.won = true;
-    game.car.speed = 0;
-  }
-  return { crashed, cones, won: game.won };
+  const goal = still ? parkedGoal(game) : undefined;
+  game.parkedTime = goal ? game.parkedTime + dt : 0;
+  const parked = game.parkedTime > CONFIRM_TIME ? goal : null;
+  if (parked) leaveCar(game, parked);
+  return { crashed, cones, parked, won: game.won };
 }

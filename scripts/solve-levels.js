@@ -6,6 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { CAR, carCenter, placeCar, sizeOf } from '../src/game/car.js';
+import { goalsOf } from '../src/game/goals.js';
 import {
   bounds, corners, edgesCross, isInside, isRect, polygonsTouch, rect, toLocal, toRadians,
 } from '../src/game/geometry.js';
@@ -275,24 +276,45 @@ function search(level, { margin, cell, angles, weight }) {
   return null;
 }
 
-/** Tiempo de una conducción normal, como orientación para las medallas. */
-function suggestedTimes(solution) {
+/** Tiempo de una conducción normal, con algo de margen. */
+function goldTime(solution) {
   const total = (sign) =>
     solution.reduce((sum, [d]) => sum + (d * sign > 0 ? Math.abs(d) : 0), 0);
   const changes = solution.filter(([d], i) => i && d * solution[i - 1][0] < 0).length;
   const driving = total(1) / 70 + total(-1) / 45 + changes * 1.2 + 2;
-  const gold = Math.ceil(driving * 1.3 + changes * 2.5 + 1);
+  return Math.ceil(driving * 1.3 + changes * 2.5 + 1);
+}
+
+/** Medallas orientativas. Con varios coches se suman los tiempos. */
+function suggestedTimes(parts) {
+  const gold = parts.reduce((sum, part) => sum + goldTime(part), 0);
   return { oro: gold, plata: Math.ceil(gold * 1.5), bronce: Math.ceil(gold * 2.3) };
 }
 
-const isPerfect = (game) => game.won && !game.crashes && !game.fallenCones.size;
+const isClean = (game) => !game.crashes && !game.fallenCones.size;
+const isPerfect = (game) => game.won && isClean(game);
 
+/** Un coche tras otro, en el orden de las plazas: cada uno se busca con los anteriores ya aparcados. */
 function solve(level) {
-  for (const attempt of ATTEMPTS) {
-    const solution = search(level, attempt);
-    if (solution && isPerfect(followSolution(level, solution))) return solution;
+  const parts = [];
+  let scene = level;
+  for (const [i, goal] of goalsOf(level).entries()) {
+    const part = ATTEMPTS.values()
+      .map((attempt) => search({ ...scene, meta: goal }, attempt))
+      .find((found) => {
+        if (!found) return false;
+        const game = followSolution(level, level.plazas ? [...parts, found] : found);
+        if (!isClean(game) || !game.taken.has(i)) return false;
+        scene = game.scene;
+        return true;
+      });
+    if (!part) {
+      if (level.plazas) console.log(`  ${level.nombre}: falla la plaza ${i + 1}`);
+      return null;
+    }
+    parts.push(part);
   }
-  return null;
+  return level.plazas ? parts : parts[0];
 }
 
 /** Reparte los niveles entre varios hilos, dejando libre la mitad del procesador. */
@@ -328,11 +350,11 @@ async function main() {
   const found = await solveAll(LEVELS.filter((level, i) => !isSolved(level, i)));
 
   const lines = [];
-  for (const { nombre } of LEVELS) {
+  for (const [i, { nombre }] of LEVELS.entries()) {
     const solution = found.has(nombre) ? found.get(nombre) : saved[nombre];
     if (solution) {
       lines.push(`  ${JSON.stringify(nombre)}: ${JSON.stringify(solution)}`);
-      const { oro, plata, bronce } = suggestedTimes(solution);
+      const { oro, plata, bronce } = suggestedTimes(LEVELS[i].plazas ? solution : [solution]);
       console.log(`✔ ${nombre}: medallas orientativas ${oro} / ${plata} / ${bronce} s`);
     } else {
       process.exitCode = 1;

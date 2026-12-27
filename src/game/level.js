@@ -2,6 +2,7 @@
    ya compartidos: cambiarlas los rompería. */
 import { CAR, VEHICLES } from './car.js';
 import { CITIES } from './cities.js';
+import { MAX_GOALS } from './goals.js';
 
 /** Nivel no válido. "key" es la clave del texto traducido; "detail", un añadido sin traducir. */
 export class LevelError extends Error {
@@ -22,6 +23,7 @@ const isPolygon = (p) => Array.isArray(p) && p.length >= 3 && p.every(isPoint);
 const isLine = (l) => Array.isArray(l) && l.length === 4 && l.every(isNumber);
 const isPose = (p) => Boolean(p) && isNumber(p.x) && isNumber(p.y) && isNumber(p.dir);
 const isVehicle = (v) => isPose(v) && (v.tipo === undefined || Object.hasOwn(VEHICLES, v.tipo));
+const isGoal = (g) => isPose(g) && g.ancho >= CAR.width && g.largo >= CAR.length;
 const isListOf = (list, check) => Array.isArray(list) && list.every(check);
 
 /** El coche del jugador y la plaza no tienen tipo: siempre son para un coche. */
@@ -49,6 +51,8 @@ export function normalizeLevel(data) {
     inicio: withoutType(data.inicio),
     meta: withoutType(data.meta),
     lineas: data.lineas ?? [],
+    // Solo se escribe si hay más de una plaza: así los demás niveles no cambian
+    ...(data.plazas !== undefined && { plazas: data.plazas }),
   };
   const { oro, plata, bronce } = level.tiempos;
   need([oro, plata, bronce].every(isNumber) && oro <= plata && plata <= bronce, 'errTimes');
@@ -57,10 +61,12 @@ export function normalizeLevel(data) {
   need(isListOf(level.conos, isPoint), 'errCones');
   need(isListOf(level.lineas, isLine), 'errLines');
   need(isPose(level.inicio), 'errStart');
-  need(
-    isPose(level.meta) && level.meta.ancho >= CAR.width && level.meta.largo >= CAR.length,
-    'errGoal',
-  );
+  need(isGoal(level.meta), 'errGoal');
+  if (level.plazas) {
+    need(isListOf(level.plazas, isGoal) && level.plazas.length < MAX_GOALS, 'errGoals');
+    level.plazas = level.plazas.map(withoutType);
+  }
+  if (!level.plazas?.length) delete level.plazas;
   return level;
 }
 

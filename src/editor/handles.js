@@ -2,7 +2,7 @@
    coloca en el primer lado que caiga dentro del nivel, para que siempre se pueda tocar. */
 import { CAR } from '../game/car.js';
 import { bounds, clamp, isRect, rect, toLocal, toRadians } from '../game/geometry.js';
-import { dimensionsOf, getElement } from './elements.js';
+import { dimensionsOf, getElement, isGoalType } from './elements.js';
 
 const ROTATE_GAP = 26; // píxeles entre el elemento y el tirador
 const RESIZE_GAP = 12;
@@ -74,7 +74,7 @@ export function handlesFor(level, selection, unit, active) {
     return isRect(element) ? [wallResizeHandle(level, element, unit, sideOf('resize'))] : [];
   }
   const handles = [rotateHandle(level, type, element, unit, sideOf('rotate'))];
-  if (type === 'meta') handles.push(goalResizeHandle(level, element, unit, sideOf('resize')));
+  if (isGoalType(type)) handles.push(goalResizeHandle(level, element, unit, sideOf('resize')));
   return handles;
 }
 
@@ -100,7 +100,7 @@ function resizeWall(level, wall, [i, j], dx, dy) {
   return rect(left, top, width, height);
 }
 
-/** La meta crece por igual hacia los dos lados, para no moverse de sitio. */
+/** Una plaza crece por igual hacia los dos lados, para no moverse de sitio. */
 function resizeGoal(goal, [i, j], dx, dy) {
   const [u, v] = toLocal([dx, dy], { x: 0, y: 0 }, toRadians(goal.dir));
   const size = (current, delta, min) =>

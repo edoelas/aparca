@@ -72,6 +72,11 @@ export default {
     'Superilla',
     'Carreró de servei',
     'Hora punta',
+    'Dos de colp',
+    'Cul-de-sac',
+    'Vorera completa',
+    'Pati de veïns',
+    "Nit d'estrena",
   ],
   medals: {
     oro: ['Or', 'Medalla d’or!'],
@@ -152,4 +157,10 @@ export default {
   challengeWon: 'Repte superat!',
   challengeLost: 'Retalla {n} s més per superar el repte',
   ghost: 'Fantasma del teu millor intent',
+  carTurn: 'Cotxe {n} de {total}',
+  goal: 'Afegeix plaça',
+  hintGoals: 'Una altra plaça: hi haurà un cotxe més per aparcar.',
+  warnStartGoal: 'Una plaça tapa la sortida: el cotxe següent no hi cabrà.',
+  errGoals: '"plazas" ha de ser una llista d\'11 places com a màxim, amb les dades de "meta"',
+  valet: ['Aparcacotxes', "Aparca tots els cotxes, en l'ordre que vulgues"],
 };

@@ -1,4 +1,4 @@
-/* Niveles incluidos en el juego, por ciudades y en el orden en que se juegan.
+/* Niveles incluidos en el juego, por grupos (las ciudades y, después, los especiales) y en el orden en que se juegan.
    Cada uno es un archivo de src/levels, con el mismo formato que descarga el editor. */
 import { CITIES, DEFAULT_CITY } from './cities.js';
 import { normalizeLevel } from './level.js';
@@ -42,6 +42,11 @@ import supermanzana from '../levels/supermanzana.json' with { type: 'json' };
 import furgonetasEnEspiga from '../levels/furgonetas-en-espiga.json' with { type: 'json' };
 import callejonDeServicio from '../levels/callejon-de-servicio.json' with { type: 'json' };
 import horaPunta from '../levels/hora-punta.json' with { type: 'json' };
+import dosDeUnaVez from '../levels/dos-de-una-vez.json' with { type: 'json' };
+import fondoDeSaco from '../levels/fondo-de-saco.json' with { type: 'json' };
+import cordonCompleto from '../levels/cordon-completo.json' with { type: 'json' };
+import patioDeVecinos from '../levels/patio-de-vecinos.json' with { type: 'json' };
+import nocheDeEstreno from '../levels/noche-de-estreno.json' with { type: 'json' };
 
 const BY_CITY = {
   valencia: [
@@ -94,8 +99,21 @@ const BY_CITY = {
 /** [{ city, levels }], con los niveles ya validados. */
 export const LEVELS_BY_CITY = CITIES.map((city) => ({ city, levels: BY_CITY[city].map(normalizeLevel) }));
 
-export const LEVELS = LEVELS_BY_CITY.flatMap(({ levels }) => levels);
+/** Los de aparcacoches: varios coches seguidos, y cada uno estorba a los siguientes. */
+const VALET_LEVELS = [dosDeUnaVez, fondoDeSaco, cordonCompleto, patioDeVecinos, nocheDeEstreno].map(normalizeLevel);
+
+/** [{ id, levels }]: el id es el de una ciudad o la clave de los textos del grupo. */
+export const LEVEL_GROUPS = [
+  ...LEVELS_BY_CITY.map(({ city, levels }) => ({ id: city, levels })),
+  { id: 'valet', levels: VALET_LEVELS },
+];
+
+export const LEVELS = LEVEL_GROUPS.flatMap(({ levels }) => levels);
 
 /** Ciudad de un nivel del juego o de uno propio. */
 export const cityOf = (level) =>
   LEVELS_BY_CITY.find(({ levels }) => levels.includes(level))?.city ?? level.ciudad ?? DEFAULT_CITY;
+
+/** Grupo de un nivel del juego; los propios cuentan como de su ciudad. */
+export const groupOf = (level) =>
+  LEVEL_GROUPS.find(({ levels }) => levels.includes(level))?.id ?? cityOf(level);

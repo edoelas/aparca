@@ -72,6 +72,11 @@ export default {
     'Supermanzana',
     'Callejón de servicio',
     'Hora punta',
+    'Dos de una vez',
+    'Fondo de saco',
+    'Cordón completo',
+    'Patio de vecinos',
+    'Noche de estreno',
   ],
   medals: {
     oro: ['Oro', '¡Medalla de oro!'],
@@ -152,4 +157,10 @@ export default {
   challengeWon: '¡Reto superado!',
   challengeLost: 'Recorta {n} s más para superar el reto',
   ghost: 'Fantasma de tu mejor intento',
+  carTurn: 'Coche {n} de {total}',
+  goal: 'Añadir plaza',
+  hintGoals: 'Otra plaza: habrá un coche más que aparcar.',
+  warnStartGoal: 'Una plaza tapa la salida: el siguiente coche no cabrá.',
+  errGoals: '"plazas" debe ser una lista de 11 plazas como mucho, con los datos de "meta"',
+  valet: ['Aparcacoches', 'Aparca todos los coches, en el orden que quieras'],
 };

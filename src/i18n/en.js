@@ -72,6 +72,11 @@ export default {
     'Superblock',
     'Service alley',
     'Rush hour',
+    'Two at once',
+    'Dead end',
+    'Full kerb',
+    'Shared courtyard',
+    'Opening night',
   ],
   medals: {
     oro: ['Gold', 'Gold medal!'],
@@ -152,4 +157,10 @@ export default {
   challengeWon: 'Challenge beaten!',
   challengeLost: 'Shave off {n} s more to beat the challenge',
   ghost: 'Ghost of your best run',
+  carTurn: 'Car {n} of {total}',
+  goal: 'Add spot',
+  hintGoals: 'Another spot: one more car to park.',
+  warnStartGoal: 'A spot covers the start: the next car won\'t fit.',
+  errGoals: '"plazas" must be a list of up to 11 spots, with the same data as "meta"',
+  valet: ['Car valet', 'Park every car, in any order you like'],
 };

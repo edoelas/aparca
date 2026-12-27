@@ -1,7 +1,7 @@
 /* Dibuja una partida en un lienzo. */
 import { carCenter, carOutline, parkedOutline } from '../game/car.js';
 import { bounds, toRadians } from '../game/geometry.js';
-import { CONE_RADIUS, isParked } from '../game/simulation.js';
+import { CONE_RADIUS, parkedGoal } from '../game/simulation.js';
 import { LIGHT, fillRoundRect, tracePolygon } from './drawing.js';
 import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
 import { VEHICLE_HEIGHT, drawVehicle } from './vehicles.js';
@@ -68,7 +68,7 @@ function castConeShadow([x, y]) {
 }
 
 function drawShadows(game, view, effects) {
-  const { level, car, fallenCones } = game;
+  const { scene: level, car, fallenCones } = game;
   const { x, y, angle } = carCenter(car);
   shadows.setTransform(1, 0, 0, 1, 0, 0);
   shadows.clearRect(0, 0, shadowLayer.width, shadowLayer.height);
@@ -145,14 +145,14 @@ function drawLines(ctx, lines) {
   }
 }
 
-/** Ondas verdes que salen de la plaza y confeti por encima de todo. */
-function drawCelebration(ctx, meta, { celebration, confetti }) {
+/** Ondas verdes que salen de una plaza recién ocupada. */
+function drawWaves(ctx, { goal: meta, time }) {
   ctx.save();
   ctx.translate(meta.x, meta.y);
   ctx.rotate(toRadians(meta.dir));
   ctx.strokeStyle = GOAL_COLOR;
   for (const delay of [0, 0.25, 0.5]) {
-    const progress = (celebration - delay) / WAVE_TIME;
+    const progress = (time - delay) / WAVE_TIME;
     if (progress <= 0 || progress >= 1) continue;
     const grow = 50 * progress;
     const [w, h] = [meta.largo + grow * 2, meta.ancho + grow * 2];
@@ -163,7 +163,9 @@ function drawCelebration(ctx, meta, { celebration, confetti }) {
     ctx.stroke();
   }
   ctx.restore();
+}
 
+function drawConfetti(ctx, confetti) {
   for (const { x, y, angle, size, color, life } of confetti) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, life * 2);
@@ -243,7 +245,7 @@ export function drawGame(
   { effects = null, ghost = null, drawBackground = null, frame = canvas } = {},
 ) {
   const ctx = canvas.getContext('2d');
-  const { level, car, fallenCones, flash } = game;
+  const { level, scene, goals, taken, car, fallenCones, flash } = game;
   const view = fitView(canvas, level, frame);
   drawShadows(game, view, effects);
 
@@ -258,7 +260,11 @@ export function drawGame(
   ctx.save();
   tracePolygon(ctx, level.limites);
   ctx.clip();
-  drawGoal(ctx, level.meta, isParked(game));
+  const current = parkedGoal(game);
+  goals.forEach((goal, i) => {
+    // Al terminar, la última plaza sigue iluminada
+    if (!taken.has(i) || (game.won && goal === effects?.parked?.goal)) drawGoal(ctx, goal, taken.has(i) || goal === current);
+  });
   drawLines(ctx, level.lineas);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = SHADOW_OPACITY;
@@ -270,8 +276,9 @@ export function drawGame(
     if (fallenCones.has(i)) drawFallenCone(ctx, fallenCone(cone, i, effects));
     else drawCone(ctx, cone);
   });
-  level.coches.forEach((other, i) => {
-    const color = other.color ?? CAR_COLORS[i % CAR_COLORS.length];
+  scene.coches.forEach((other, i) => {
+    const isMine = i >= level.coches.length; // aparcado en esta partida
+    const color = isMine ? PLAYER_COLOR : (other.color ?? CAR_COLORS[i % CAR_COLORS.length]);
     drawVehicle(ctx, { ...other, angle: toRadians(other.dir) }, color);
   });
   if (ghost) {
@@ -290,6 +297,7 @@ export function drawGame(
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
-  if (effects?.celebration != null) drawCelebration(ctx, level.meta, effects);
+  if (effects?.parked) drawWaves(ctx, effects.parked);
+  if (effects) drawConfetti(ctx, effects.confetti);
   return view;
 }

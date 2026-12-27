@@ -17,6 +17,8 @@ export class Effects {
   confetti = [];
   /** Segundos desde que se aparcó, o null. */
   celebration = null;
+  /** Última plaza ocupada y segundos desde entonces: { goal, time }, o null. */
+  parked = null;
   #random;
   #isStill;
 
@@ -30,10 +32,18 @@ export class Effects {
     this.cones.clear();
     this.confetti = [];
     this.celebration = null;
+    this.parked = null;
+  }
+
+  /** Se ha aparcado un coche y aún quedan más. */
+  park(goal) {
+    if (!this.#isStill()) this.parked = { goal, time: 0 };
   }
 
   /** Lanza confeti desde la plaza. Sin movimiento, la plaza solo se ilumina. */
-  celebrate({ x, y }, colors) {
+  celebrate(goal, colors) {
+    const { x, y } = goal;
+    this.parked = { goal, time: 0 };
     this.celebration = 0;
     if (this.#isStill()) return;
     const random = this.#random;
@@ -57,12 +67,13 @@ export class Effects {
 
   update(game, dt) {
     if (this.celebration !== null) this.celebration += dt;
+    if (this.parked) this.parked.time += dt;
     this.confetti = this.confetti.filter((piece) => fly(piece, dt));
     for (const index of game.fallenCones) {
       if (!this.cones.has(index)) this.cones.set(index, this.#knock(game, index));
     }
     if (this.#isStill() || !this.cones.size) return;
-    const obstacles = [...game.level.paredes, ...game.level.coches.map((car) => parkedOutline(car))];
+    const obstacles = [...game.level.paredes, ...game.scene.coches.map((car) => parkedOutline(car))];
     const isFree = (x, y) =>
       isInside([x, y], game.level.limites) && !obstacles.some((shape) => isInside([x, y], shape));
     for (const cone of this.cones.values()) {

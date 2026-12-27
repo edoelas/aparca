@@ -1,7 +1,7 @@
 /* Punto de entrada: une la partida, los paneles y el bucle de dibujo. */
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
 import { decodeLevel, isLevelCode, splitChallenge } from './game/level-link.js';
-import { LEVELS, cityOf } from './game/levels.js';
+import { LEVELS, cityOf, groupOf } from './game/levels.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import { Scenery, drawCity } from './scenery/scenery.js';
@@ -14,7 +14,7 @@ import { $ } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
 import { countFrame, initFps } from './ui/fps.js';
 import { currentGhost, finishGhost, initGhost, recordGhost, startGhost } from './ui/ghost.js';
-import { initLanguage, t } from './ui/i18n.js';
+import { groupText, initLanguage, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { hasMotion, initMotion } from './ui/motion.js';
 import { closeOptions, initOptions, isOptionsOpen, openOptions } from './ui/options.js';
@@ -66,8 +66,8 @@ function setDraftMode(active) {
 }
 
 function playBuiltin(index) {
-  const city = cityOf(LEVELS[index]);
-  if (game && city !== cityOf(game.level)) showToast(t('cities')[city].join(' · '));
+  const group = groupOf(LEVELS[index]);
+  if (game && group !== groupOf(game.level)) showToast(groupText(group).join(' · '));
   levelIndex = index;
   isCustom = false;
   challenge = null;
@@ -87,14 +87,14 @@ function playCustom(level, id, fromEditor = false) {
 
 const restart = () => play(game.level);
 
-function finish() {
+function finish(goal) {
   score = scoreGame(game);
   lastTotal = score.total;
   finishGhost(ghostId(), game.level, score.total);
   if (isCustom) library.recordTime(customId, score.total);
   else storage.recordTime(game.level.nombre, score.total);
   centerControls();
-  effects.celebrate(game.level.meta, [MEDAL_COLORS[score.medal] ?? NO_MEDAL_COLOR, '#fff', '#00ff7b']);
+  effects.celebrate(goal, [MEDAL_COLORS[score.medal] ?? NO_MEDAL_COLOR, '#fff', '#00ff7b']);
 }
 
 /** Mejor tiempo en el nivel abierto, o null. */
@@ -189,11 +189,15 @@ async function playFromHash() {
 
 function update(dt) {
   updateControls(dt);
-  const { crashed, cones, won } = stepGame(game, input, dt);
+  const { crashed, cones, parked, won } = stepGame(game, input, dt);
   recordGhost(game);
   if (crashed) navigator.vibrate?.(80);
   if (cones) navigator.vibrate?.(40);
-  if (won) finish();
+  if (won) finish(parked);
+  else if (parked) {
+    effects.park(parked);
+    centerControls(); // el coche siguiente sale con todo en reposo
+  }
 }
 
 function renderHud() {
@@ -201,6 +205,11 @@ function renderHud() {
   $('levelTitle').textContent = isCustom ? game.level.nombre || t('custom') : builtinTitle;
   const penalty = game.penalty ? ` +${game.penalty} s` : '';
   $('hud').textContent = `${game.time.toFixed(1)} s${penalty}`;
+
+  const total = game.goals.length;
+  $('turn').hidden = total === 1;
+  const turn = Math.min(game.taken.size + 1, total);
+  $('turn').textContent = t('carTurn').replace('{n}', turn).replace('{total}', total);
 
   $('rival').hidden = challenge === null;
   if (challenge !== null) $('rival').textContent = `${t('challengeTime')}: ${challenge.toFixed(1)} s`;

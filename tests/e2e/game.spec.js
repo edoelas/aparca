@@ -119,7 +119,7 @@ test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento
     });
   await page.goto('');
   await page.locator('#edit').click();
-  for (const city of await page.locator('.city').all()) {
+  for (const city of await page.locator('.city:not(.plain)').all()) {
     await city.locator('.lvl').first().scrollIntoViewIfNeeded(); // se dibuja cuando se va a ver
     await expect.poll(() => isPainted(city)).toBe(true);
   }
@@ -138,7 +138,7 @@ test('los botones de la derecha llevan a cada ciudad', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
   const nav = page.getByRole('navigation', { name: 'Ir a una ciudad' });
-  const barcelona = page.locator('.city').last();
+  const barcelona = page.locator('.city').nth(1);
   await expect(barcelona.locator('.lvl').first()).not.toBeInViewport();
   await nav.getByRole('button', { name: 'Barcelona' }).click();
   await expect(barcelona.locator('.lvl').first()).toBeInViewport();
@@ -150,7 +150,7 @@ test('los botones de la derecha llevan a cada ciudad', async ({ page }) => {
 test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
-  await expect(page.locator('.city .label')).toHaveText([/^Valencia/, /^Barcelona/]);
+  await expect(page.locator('.city .label')).toHaveText([/^Valencia/, /^Barcelona/, /^Aparcacoches/]);
   await page.locator('#cities .lvl').nth(19).click();
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
@@ -252,7 +252,9 @@ test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar
   await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
   await page.keyboard.down('ArrowUp');
   // Con el reloj de la partida, que en un equipo cargado va más lento que el real
-  await expect.poll(async () => parseFloat(await page.locator('#hud').textContent())).toBeGreaterThan(2);
+  await expect
+    .poll(async () => parseFloat(await page.locator('#hud').textContent()), { timeout: 15_000 })
+    .toBeGreaterThan(2);
   await page.keyboard.up('ArrowUp');
   await expect(page.locator('#win')).toBeVisible();
   const ghosts = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('fantasma')));
@@ -277,6 +279,29 @@ test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar
   await page.locator('#openOptions').click();
   await page.locator('#optGhost [data-value=off]').click();
   await expect.poll(isGhostParked).toBe(false);
+});
+
+test('en un nivel con dos plazas se aparcan dos coches', async ({ page }) => {
+  const goal = (y) => ({ ...solved.meta, y, largo: 180 });
+  const valet = { ...solved, inicio: { x: 160, y: 420, dir: 0 }, meta: goal(90), plazas: [goal(270)] };
+  /** Avanza hasta que el coche ha recorrido unos segundos de partida. */
+  const drive = async (seconds) => {
+    const time = async () => parseFloat(await page.locator('#hud').textContent());
+    const start = await time();
+    await page.keyboard.down('ArrowUp');
+    await expect.poll(async () => (await time()) - start, { timeout: 15_000, intervals: [30] }).toBeGreaterThan(seconds);
+    await page.keyboard.up('ArrowUp');
+  };
+  await page.goto(`#${await encodeLevel(formatLevel(valet))}`);
+  const turn = page.locator('#turn');
+  await expect(turn).toHaveText('Coche 1 de 2');
+  await drive(4); // hasta el fondo
+  await expect(turn).toHaveText('Coche 2 de 2');
+  await expect(page.locator('#win')).toBeHidden();
+  await drive(1.7);
+  await expect(page.locator('#win')).toBeVisible();
+  await page.keyboard.press('r');
+  await expect(turn).toHaveText('Coche 1 de 2');
 });
 
 test('un enlace dañado abre el creador con el error', async ({ page }) => {

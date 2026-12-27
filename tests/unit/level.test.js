@@ -3,7 +3,8 @@ import { readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { isInside, polygonsTouch, rect } from '../../src/game/geometry.js';
 import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
-import { LEVELS, LEVELS_BY_CITY, cityOf } from '../../src/game/levels.js';
+import { LEVELS, LEVELS_BY_CITY, LEVEL_GROUPS, cityOf, groupOf } from '../../src/game/levels.js';
+import { goalsOf } from '../../src/game/goals.js';
 import { createGame, isParked, obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
 import { parkedOutline, placeCar } from '../../src/game/car.js';
 import { makeLevel } from './helpers.js';
@@ -57,7 +58,7 @@ test('la ciudad es opcional y una desconocida se ignora', () => {
   assert.ok(!('ciudad' in normalizeLevel({ ...minimal, ciudad: 'atlantis' })));
   assert.equal(normalizeLevel({ ...minimal, ciudad: 'barcelona' }).ciudad, 'barcelona');
   assert.equal(cityOf(normalizeLevel(minimal)), 'valencia');
-  assert.equal(cityOf(LEVELS.at(-1)), 'barcelona');
+  assert.equal(cityOf(LEVELS_BY_CITY[1].levels[0]), 'barcelona');
 });
 
 test('un JSON mal escrito da errJson con el detalle', () => {
@@ -69,11 +70,13 @@ test('formatLevel y parseLevel son inversos', () => {
 });
 
 for (const level of LEVELS) {
-  test(`el nivel "${level.nombre}" se puede empezar y su plaza está libre`, () => {
+  test(`el nivel "${level.nombre}" se puede empezar y sus plazas están libres`, () => {
     assert.ok(!startIsBlocked(level));
-    const car = placeCar(level.meta);
-    assert.deepEqual(obstaclesHit(level, car), []);
-    assert.ok(isParked({ ...createGame(level), car }));
+    for (const goal of goalsOf(level)) {
+      const car = placeCar(goal);
+      assert.deepEqual(obstaclesHit(level, car), []);
+      assert.ok(isParked({ ...createGame(level), car }));
+    }
   });
 }
 
@@ -89,6 +92,14 @@ test('los vehículos aparcados caben en su nivel, sin pisarse', () => {
 
 test('cada ciudad tiene 20 niveles', () => {
   for (const { city, levels } of LEVELS_BY_CITY) assert.equal(levels.length, 20, city);
+});
+
+test('después de las ciudades van los de aparcacoches, con varias plazas', () => {
+  const { id, levels } = LEVEL_GROUPS.at(-1);
+  assert.equal(id, 'valet');
+  assert.ok(levels.every((level) => level.plazas && groupOf(level) === 'valet'));
+  assert.equal(groupOf(LEVELS[0]), 'valencia');
+  assert.equal(groupOf(normalizeLevel(minimal)), 'valencia');
 });
 
 test('startIsBlocked detecta una salida sobre un obstáculo', () => {

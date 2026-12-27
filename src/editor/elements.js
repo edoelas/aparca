@@ -1,6 +1,7 @@
 /* Operaciones sobre los elementos de un nivel. Un elemento se identifica con { type, index? }, donde
-   "type" es su clave en el nivel: coches, conos, paredes, inicio o meta. */
+   "type" es su clave en el nivel: coches, conos, paredes, plazas, inicio o meta. */
 import { parkedOutline, sizeOf } from '../game/car.js';
+import { goalOutline, goalsOf } from '../game/goals.js';
 import {
   bounds, clamp, corners, isInside, polygonsTouch, rect, toRadians,
 } from '../game/geometry.js';
@@ -14,7 +15,11 @@ export const NEW_ELEMENTS = {
   coches: () => ({ x: 0, y: 0, dir: 0 }),
   conos: () => [0, 0],
   paredes: () => rect(-50, -10, 100, 20),
+  plazas: () => ({ x: 0, y: 0, dir: 0, ancho: 60, largo: 104 }),
 };
+
+/** La plaza de siempre o una de las añadidas. */
+export const isGoalType = (type) => type === 'meta' || type === 'plazas';
 
 export const getElement = (level, { type, index }) =>
   index === undefined ? level[type] : level[type][index];
@@ -23,9 +28,6 @@ export function setElement(level, { type, index }, element) {
   if (index === undefined) level[type] = element;
   else level[type][index] = element;
 }
-
-export const goalOutline = ({ x, y, dir, largo, ancho }) =>
-  corners(x, y, toRadians(dir), largo, ancho);
 
 export function centerOf(type, element) {
   if (type === 'conos') return element;
@@ -62,13 +64,13 @@ function footprint(type, element, gap = 0) {
     return rect(element[0] - size / 2, element[1] - size / 2, size, size);
   }
   const angle = toRadians(element.dir);
-  const { length, width } = sizeOf(element);
-  return corners(element.x, element.y, angle, length + gap * 2, width + gap * 2);
+  const { largo, ancho } = dimensionsOf(type, element);
+  return corners(element.x, element.y, angle, largo + gap * 2, ancho + gap * 2);
 }
 
 /** Largo y ancho de la plaza o de un vehículo. */
 export function dimensionsOf(type, pose) {
-  if (type === 'meta') return { largo: pose.largo, ancho: pose.ancho };
+  if (isGoalType(type)) return { largo: pose.largo, ancho: pose.ancho };
   const { length, width } = sizeOf(pose);
   return { largo: length, ancho: width };
 }
@@ -82,7 +84,7 @@ export function placeInFreeSpot(level, type, element, [nearX, nearY]) {
     ...level.conos.map((cone) => footprint('conos', cone)),
     ...level.paredes,
     footprint('inicio', level.inicio),
-    goalOutline(level.meta),
+    ...goalsOf(level).map(goalOutline),
   ];
   const isFree = (candidate) => {
     const shape = footprint(type, candidate, SPOT_GAP);
@@ -112,13 +114,14 @@ export function pickElement(level, point, margin = 9) {
   const inCar = (pose) => isInside(point, parkedOutline(pose, 3));
   const onCone = ([x, y]) => Math.hypot(point[0] - x, point[1] - y) < CONE_RADIUS + margin;
   const last = (type, check) => {
-    const index = level[type].findLastIndex(check);
+    const index = (level[type] ?? []).findLastIndex(check);
     return index < 0 ? null : { type, index };
   };
   return (
     last('conos', onCone) ??
     (inCar(level.inicio) ? { type: 'inicio' } : null) ??
     last('coches', inCar) ??
+    last('plazas', (goal) => isInside(point, goalOutline(goal))) ??
     (isInside(point, goalOutline(level.meta)) ? { type: 'meta' } : null) ??
     last('paredes', (wall) => isInside(point, wall))
   );

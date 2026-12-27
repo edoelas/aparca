@@ -48,6 +48,7 @@ la dirección en cuanto el nivel ha cargado.
 1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).
 2. Guarda el archivo en `src/levels/`.
 3. Impórtalo en `src/game/levels.js` y ponlo en la lista de su ciudad, en el orden en que se debe jugar.
+   Los que tienen varias plazas van en `VALET_LEVELS`, el grupo de aparcacoches.
 4. Añade su nombre a `levelNames`, en la misma posición, en los tres idiomas de `src/i18n/`.
 5. Ejecuta `npm run solve`: busca cómo superar el nivel sin choques, guarda la solución y propone los
    tiempos de las medallas.
@@ -69,9 +70,13 @@ Cada push a `main` ejecuta los tests y, si pasan, publica `index.html`, `src/` y
 
 ## Editor de niveles
 
-En **Niveles → Crear nivel**. Los tres botones de arriba añaden un coche, un cono o una pared; al tocar un elemento se
+En **Niveles → Crear nivel**. Los botones de arriba añaden un coche, una plaza, un cono o una pared; al tocar un elemento se
 selecciona, y se arrastra para moverlo. Los tiradores amarillos lo giran o cambian su tamaño.
 Los coches aparcados pueden ser también furgonetas o camiones (`"tipo": "furgoneta"` o `"camion"` en el JSON).
+
+Con más de una plaza (`"plazas"` en el JSON, opcional: una lista con los mismos datos que `"meta"`) hay que
+aparcar un coche en cada una, en cualquier orden. Todos salen del mismo sitio y se quedan donde se dejan.
+`npm run solve` los aparca en el orden de la lista, empezando por `"meta"`.
 
 En los ajustes se elige la ciudad del fondo (`"ciudad"` en el JSON, opcional).
 

@@ -1,5 +1,5 @@
 /* Vista de dibujo del creador: herramientas, lienzo y campos de ajustes. */
-import { centerOf, dimensionsOf, getElement } from '../editor/elements.js';
+import { centerOf, dimensionsOf, getElement, isGoalType } from '../editor/elements.js';
 import { findProblem } from '../editor/level-check.js';
 import { CITIES } from '../game/cities.js';
 import { bounds, corners, toRadians } from '../game/geometry.js';
@@ -12,7 +12,7 @@ import { themeColors } from './theme.js';
 
 const ROTATION = 15;
 const GRID_LINES = 40;
-const HINTS = { inicio: 'hintStart', meta: 'hintGoal', coches: 'hintCar', conos: 'hintCone', paredes: 'hintWall' };
+const HINTS = { inicio: 'hintStart', meta: 'hintGoal', plazas: 'hintGoals', coches: 'hintCar', conos: 'hintCone', paredes: 'hintWall' };
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
 /** Cuadrícula tenue, para alinear los elementos a ojo. */
@@ -119,9 +119,9 @@ export function initDraftCanvas(editor) {
       drawHandle(ctx, handle, center, editor.unit);
     }
 
-    const { selection, level, canRemove } = editor;
-    $('oneWay').hidden = selection?.type !== 'meta';
-    $('oneWay').setAttribute('aria-pressed', Boolean(level.meta.unSentido));
+    const { selection, canRemove } = editor;
+    $('oneWay').hidden = !isGoalType(selection?.type);
+    $('oneWay').setAttribute('aria-pressed', Boolean(editor.goal.unSentido));
     $('vehicle').hidden = !editor.vehicle;
     for (const button of $('vehicle').children) {
       button.setAttribute('aria-pressed', button.dataset.vehicle === editor.vehicle);

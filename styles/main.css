@@ -385,6 +385,9 @@ button[aria-pressed='true'] {
 [data-add='coches'] .icon {
   color: #2f7bff;
 }
+[data-add='plazas'] .icon {
+  color: #00a651;
+}
 [data-add='conos'] .icon {
   color: #ff7a1a;
 }
@@ -559,6 +562,14 @@ button:disabled {
   align-items: center;
   height: 140px; /* deja ver el monumento */
   padding: 14px;
+}
+/* Los grupos que no son ciudades no tienen dibujo que enseñar */
+.plain .banner {
+  height: auto;
+  padding-top: 20px;
+}
+#lists .plain .label {
+  max-width: none;
 }
 #lists .label {
   max-width: min(52%, 360px);

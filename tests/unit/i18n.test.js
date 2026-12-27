@@ -19,6 +19,7 @@ for (const [code, texts] of Object.entries({ ca, en, es })) {
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(es).sort());
     assert.equal(texts.levelNames.length, LEVELS.length);
     assert.deepEqual(Object.keys(texts.cities), CITIES);
+    assert.equal(texts.valet.length, 2);
     for (const medal of MEDALS) assert.equal(texts.medals[medal].length, 2);
   });
 }

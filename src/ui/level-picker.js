@@ -1,9 +1,10 @@
 /* Lista de niveles: los propios, si hay, y los del juego. */
-import { LEVELS_BY_CITY } from '../game/levels.js';
+import { CITIES } from '../game/cities.js';
+import { LEVEL_GROUPS } from '../game/levels.js';
 import { nextGoal } from '../game/score.js';
 import { createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
-import { t } from './i18n.js';
+import { groupText, t } from './i18n.js';
 import { hasMotion } from './motion.js';
 import { MEDAL_COLORS } from './palette.js';
 import { drawGame } from './renderer.js';
@@ -119,26 +120,28 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     cards.forEach((card, i) => drawCard(card, entries[i].level));
   }
 
-  /** Caja con los niveles de una ciudad, sobre su fondo. */
-  function createCity(city, levels, cards) {
-    const [name, about] = t('cities')[city];
+  /** Caja con los niveles de un grupo. Los de una ciudad van sobre su fondo. */
+  function createGroup(id, levels, cards) {
+    const [name, about] = groupText(id);
     const label = createElement('h3', 'label', name, createElement('span', '', about));
     const backdrop = createElement('canvas', 'backdrop');
     const banner = createElement('div', 'banner', label);
-    const box = createElement('section', 'city', backdrop, banner, createElement('div', 'grid', ...cards));
-    drawWhenSeen(box, () => {
+    const grid = createElement('div', 'grid', ...cards);
+    const isCity = CITIES.includes(id);
+    const box = createElement('section', isCity ? 'city' : 'city plain', ...(isCity ? [backdrop] : []), banner, grid);
+    if (isCity) drawWhenSeen(box, () => {
       // Va tan suave que no hace falta más resolución
       backdrop.width = box.clientWidth;
       backdrop.height = box.clientHeight;
-      drawCity(backdrop, city);
+      drawCity(backdrop, id);
     });
     cards.forEach((card, i) => drawCard(card, levels[i]));
     return box;
   }
 
-  /** Botón que lleva a una ciudad. En pantallas estrechas solo caben sus tres primeras letras. */
-  function createCityLink(city, box) {
-    const [name] = t('cities')[city];
+  /** Botón que lleva a un grupo. En pantallas estrechas solo caben sus tres primeras letras. */
+  function createGroupLink(id, box) {
+    const [name] = groupText(id);
     const button = createElement(
       'button', '', createElement('span', 'short', name.slice(0, 3)), createElement('span', 'full', name),
     );
@@ -154,7 +157,7 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
     showOwn(id);
     forgetDrawings($('cities'));
     let next = 0;
-    const boxes = LEVELS_BY_CITY.map(({ city, levels }) => {
+    const boxes = LEVEL_GROUPS.map(({ id: group, levels }) => {
       const cards = levels.map((level) => {
         const i = next++;
         const title = `${i + 1}. ${t('levelNames')[i]}`;
@@ -163,10 +166,10 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
         card.onclick = () => onSelect(i);
         return card;
       });
-      return createCity(city, levels, cards);
+      return createGroup(group, levels, cards);
     });
     $('cities').replaceChildren(...boxes);
-    $('cityNav').replaceChildren(...LEVELS_BY_CITY.map(({ city }, i) => createCityLink(city, boxes[i])));
+    $('cityNav').replaceChildren(...LEVEL_GROUPS.map(({ id: group }, i) => createGroupLink(group, boxes[i])));
     $('lists').scrollTop = 0;
     $('lists').querySelector('.current')?.scrollIntoView({ block: 'center' });
   };

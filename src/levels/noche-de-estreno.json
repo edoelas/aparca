@@ -1,0 +1,40 @@
+{
+  "nombre": "Noche de estreno",
+  "ciudad": "barcelona",
+  "limites": [
+    [0,0],
+    [560,0],
+    [560,660],
+    [0,660]
+  ],
+  "paredes": [],
+  "coches": [
+    {"x":60,"y":66,"dir":180,"tipo":"furgoneta"},
+    {"x":180,"y":66,"dir":0,"tipo":"furgoneta"},
+    {"x":300,"y":66,"dir":180,"tipo":"furgoneta"},
+    {"x":450,"y":34,"dir":90,"tipo":"camion"},
+    {"x":34,"y":190,"dir":180,"tipo":"furgoneta"},
+    {"x":34,"y":450,"dir":180,"tipo":"furgoneta"},
+    {"x":526,"y":170,"dir":0,"tipo":"furgoneta"},
+    {"x":526,"y":440,"dir":0,"tipo":"camion"},
+    {"x":270,"y":320,"dir":90,"tipo":"camion"}
+  ],
+  "conos": [
+    [20,640],
+    [540,640]
+  ],
+  "tiempos": {"oro":77,"plata":116,"bronce":178},
+  "inicio": {"x":280,"y":590,"dir":0},
+  "meta": {"x":120,"y":60,"dir":180,"ancho":60,"largo":104,"unSentido":true},
+  "lineas": [
+    [90,10,90,118],
+    [150,10,150,118],
+    [210,10,210,118],
+    [270,10,270,118]
+  ],
+  "plazas": [
+    {"x":240,"y":60,"dir":0,"ancho":60,"largo":104},
+    {"x":34,"y":320,"dir":0,"ancho":54,"largo":136},
+    {"x":526,"y":290,"dir":0,"ancho":54,"largo":118}
+  ]
+}
