@@ -121,7 +121,7 @@ test('se elige otro nivel de la lista', async ({ page }) => {
   await expect(page.locator('#cities .lvl')).toHaveCount(LEVELS.length);
   await page.locator('#cities .lvl').nth(2).click();
   await expect(page.locator('#levels')).toBeHidden();
-  await expect(page.locator('#levelTitle')).toHaveText('3. Un pequeño desvío');
+  await expect(page.locator('#levelTitle')).toHaveText('3. Primera batería');
 });
 
 test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento', async ({ page }) => {
@@ -212,7 +212,7 @@ test('el enlace de un nivel del juego lo abre sin copiarlo en los propios', asyn
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').nth(2).click();
   await shareAndOpen(page);
-  await expect(page.locator('#levelTitle')).toHaveText('3. Un pequeño desvío');
+  await expect(page.locator('#levelTitle')).toHaveText('3. Primera batería');
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
   await expect(page.locator('#ownGrid .lvl')).toHaveCount(0);
@@ -335,7 +335,7 @@ test('al recargar la página se sigue en el nivel del enlace, con su reto', asyn
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').nth(2).click();
   await page.reload();
-  await expect(title).toHaveText('3. Un pequeño desvío');
+  await expect(title).toHaveText('3. Primera batería');
   await expect(page.locator('#rival')).toBeHidden();
 });
 
