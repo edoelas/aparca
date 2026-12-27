@@ -12,7 +12,7 @@
   ],
   "coches": [],
   "conos": [],
-  "tiempos": {"oro":12,"plata":20,"bronce":36},
+  "tiempos": {"oro":10,"plata":17,"bronce":30},
   "inicio": {"x":130,"y":450,"dir":0},
   "meta": {"x":130,"y":82,"dir":0,"ancho":68,"largo":124},
   "lineas": []

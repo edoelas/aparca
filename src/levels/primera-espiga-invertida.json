@@ -16,7 +16,7 @@
     {"x":268,"y":494,"dir":315}
   ],
   "conos": [],
-  "tiempos": {"oro":20,"plata":32,"bronce":60},
+  "tiempos": {"oro":17,"plata":27,"bronce":51},
   "inicio": {"x":130,"y":585,"dir":0},
   "meta": {"x":268,"y":318,"dir":315,"ancho":62,"largo":104},
   "lineas": [

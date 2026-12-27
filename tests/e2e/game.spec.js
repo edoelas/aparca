@@ -272,8 +272,8 @@ test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar
   await page.keyboard.down('ArrowUp');
   // Con el reloj de la partida, que en un equipo cargado va más lento que el real
   await expect
-    .poll(async () => parseFloat(await page.locator('#hud').textContent()), { timeout: 15_000 })
-    .toBeGreaterThan(2);
+    .poll(async () => parseFloat(await page.locator('#hud').textContent()), { timeout: 15_000, intervals: [30] })
+    .toBeGreaterThan(1.5);
   await page.keyboard.up('ArrowUp');
   await expect(page.locator('#win')).toBeVisible();
   const ghosts = () => page.evaluate(() => Object.keys(localStorage).filter((key) => key.startsWith('fantasma')));
@@ -317,7 +317,7 @@ test('en un nivel con dos plazas se aparcan dos coches', async ({ page }) => {
   await drive(4); // hasta el fondo
   await expect(turn).toHaveText('Coche 2 de 2');
   await expect(page.locator('#win')).toBeHidden();
-  await drive(1.7);
+  await drive(1.5);
   await expect(page.locator('#win')).toBeVisible();
   await page.keyboard.press('r');
   await expect(turn).toHaveText('Coche 1 de 2');
@@ -723,7 +723,7 @@ test('tras ganar, R repite y espacio sigue, aunque otro botón tenga el foco', a
 
 test('muestra la medalla que se puede conseguir y el tiempo que queda', async ({ page }) => {
   await page.goto('');
-  await expect(page.locator('#medal')).toHaveText('Oro · 12.0 s');
+  await expect(page.locator('#medal')).toHaveText('Oro · 10.0 s');
   await page.keyboard.down('ArrowUp');
-  await expect(page.locator('#medal')).toHaveText(/^Oro · 1[01]\.\d s$/);
+  await expect(page.locator('#medal')).toHaveText(/^Oro · [89]\.\d s$/);
 });

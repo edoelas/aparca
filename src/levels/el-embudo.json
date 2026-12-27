@@ -18,7 +18,7 @@
   "conos": [
     [180,330]
   ],
-  "tiempos": {"oro":23,"plata":35,"bronce":53},
+  "tiempos": {"oro":19,"plata":28,"bronce":43},
   "inicio": {"x":110,"y":550,"dir":90},
   "meta": {"x":180,"y":60,"dir":180,"ancho":60,"largo":108,"unSentido":true},
   "lineas": []

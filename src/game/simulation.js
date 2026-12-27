@@ -10,8 +10,8 @@ export const PENALTY = { cone: 3, crash: 5 };
 export const FLASH_TIME = 0.4;
 
 const STEER_RATE = 2.2; // rad/s
-const MAX_FORWARD = 90;
-const MAX_REVERSE = 60;
+const MAX_FORWARD = 135;
+const MAX_REVERSE = 90;
 const ACCELERATION = 80;
 const BRAKING = 220;
 const BOUNCE = 0.25; // parte de la velocidad que se conserva, hacia atrás, al chocar

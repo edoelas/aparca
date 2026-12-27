@@ -44,9 +44,13 @@ test('avanza en línea recta y marcha atrás retrocede', () => {
 test('respeta la velocidad máxima y frena al soltar', () => {
   const game = createGame(makeLevel());
   drive(game, FORWARD, 2);
-  assert.equal(game.car.speed, 90);
+  assert.equal(game.car.speed, 135);
   drive(game, STILL, 1);
   assert.equal(game.car.speed, 0);
+
+  const reverse = createGame(makeLevel({ inicio: { x: 300, y: 200, dir: 0 } }));
+  drive(reverse, { steer: 0, speed: -1 }, 1.5);
+  assert.equal(reverse.car.speed, -90);
 });
 
 test('el volante a la derecha gira a la derecha, y al revés marcha atrás', () => {
@@ -88,7 +92,7 @@ test('un cono cae una vez, penaliza y no frena', () => {
   assert.equal(drive(game, FORWARD, 2).cones, 1);
   assert.deepEqual([...game.fallenCones], [0]);
   assert.equal(game.penalty, PENALTY.cone);
-  assert.equal(game.car.speed, 90);
+  assert.equal(game.car.speed, 135);
 });
 
 test('gana al quedarse quieto en la plaza, y la espera no cuenta', () => {
