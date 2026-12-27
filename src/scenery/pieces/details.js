@@ -1,5 +1,5 @@
 /* Lo que hay en jardines y plazas. */
-import { fillBox, fillCircle, pickFrom } from '../shapes.js';
+import { circleOutline, fillBox, fillCircle, pickFrom } from '../shapes.js';
 
 const TURN = Math.PI * 2;
 
@@ -41,6 +41,23 @@ export const DETAILS = {
       ctx.fillStyle = gap;
       for (let slat = 8; slat < w; slat += 9) ctx.fillRect(x - w / 2 + slat, y - h / 2, 2, h);
       fillBox(ctx, x, y, w, 3, gap); // viga
+    },
+  },
+  /** Fuente del Torico: el pilón y, sobre una columna, el toro */
+  torico: {
+    height: 7,
+    extras: ({ x, y, radius }) => [{ outline: circleOutline({ x, y, radius: radius * 0.24 }), height: 34 }],
+    draw(ctx, { x, y, radius }, colors) {
+      const [water, shine] = colors.water;
+      fillCircle(ctx, x, y, radius, colors.white);
+      fillCircle(ctx, x, y, radius * 0.84, water);
+      fillCircle(ctx, x, y, radius * 0.5, shine);
+      fillCircle(ctx, x, y, radius * 0.24, colors.brick[1]);
+      ctx.fillStyle = colors.wood[1];
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius * 0.18, radius * 0.1, 0, 0, 7);
+      ctx.ellipse(x + radius * 0.2, y, radius * 0.07, radius * 0.07, 0, 0, 7);
+      ctx.fill();
     },
   },
   /** Lámina de agua rectangular con borde claro */

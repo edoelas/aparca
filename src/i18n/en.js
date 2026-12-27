@@ -99,7 +99,9 @@ export default {
   cities: {
     castellon: ['Castellón', 'Tutorial: learn to park'],
     valencia: ['Valencia', 'Among orchards and orange trees'],
-    barcelona: ['Barcelona', 'New: vans and trucks'],
+    barcelona: ['Barcelona', 'New: vans'],
+    teruel: ['Teruel', 'New: trucks'],
+    madrid: ['Madrid', 'New: park several cars in a row'],
   },
   fps: 'FPS counter',
   shown: 'Shown',
@@ -116,5 +118,4 @@ export default {
   hintGoals: 'Another spot: one more car to park.',
   warnStartGoal: 'A spot covers the start: the next car won\'t fit.',
   errGoals: '"plazas" must be a list of up to 11 spots, with the same data as "meta"',
-  valet: ['Car valet', 'Park every car, in any order you like'],
 };

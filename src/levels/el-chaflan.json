@@ -14,8 +14,8 @@
   "coches": [
     {"x":451,"y":65,"dir":45},
     {"x":535,"y":149,"dir":45},
-    {"x":158,"y":112,"dir":315,"tipo":"camion"},
-    {"x":98,"y":172,"dir":315,"tipo":"camion"},
+    {"x":158,"y":112,"dir":315,"tipo":"furgoneta"},
+    {"x":98,"y":172,"dir":315,"tipo":"furgoneta"},
     {"x":119,"y":481,"dir":225,"tipo":"furgoneta"},
     {"x":570,"y":400,"dir":0},
     {"x":420,"y":570,"dir":90}

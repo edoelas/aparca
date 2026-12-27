@@ -133,7 +133,7 @@ test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento
     });
   await page.goto('');
   await page.locator('#edit').click();
-  for (const city of await page.locator('.city:not(.plain)').all()) {
+  for (const city of await page.locator('.city').all()) {
     await city.locator('.lvl').first().scrollIntoViewIfNeeded(); // se dibuja cuando se va a ver
     await expect.poll(() => isPainted(city)).toBe(true);
   }
@@ -164,7 +164,7 @@ test('los botones de la derecha llevan a cada ciudad', async ({ page }) => {
 test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
-  await expect(page.locator('.city .label')).toHaveText([/^Castellón/, /^Valencia/, /^Barcelona/, /^Aparcacoches/]);
+  await expect(page.locator('.city .label')).toHaveText([/^Castellón/, /^Valencia/, /^Barcelona/, /^Teruel/, /^Madrid/]);
   await page.locator('#cities .lvl').nth(1).click();
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
@@ -172,14 +172,16 @@ test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async 
   await expect(page.locator('#toast')).toHaveText('Valencia · Entre huertas y naranjos');
   await page.locator('#edit').click();
   await page.locator('.city').nth(2).locator('.lvl').first().click();
-  await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y camiones');
+  await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas');
 });
 
 test('se elige la ciudad de un nivel propio', async ({ page }) => {
   await openCreator(page);
   await page.locator('#settings summary').click();
-  await page.getByRole('button', { name: 'Barcelona' }).click();
-  await expect(page.getByRole('button', { name: 'Barcelona' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Ciudad', { exact: true }).selectOption('Barcelona');
+  // Los ajustes caben en un móvil
+  await page.setViewportSize({ width: 390, height: 800 });
+  expect(await page.locator('#settings').evaluate((panel) => panel.scrollWidth - panel.clientWidth)).toBeLessThanOrEqual(0);
   expect((await readDraft(page)).ciudad).toBe('barcelona');
 });
 

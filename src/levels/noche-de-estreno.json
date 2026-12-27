@@ -1,6 +1,5 @@
 {
   "nombre": "Noche de estreno",
-  "ciudad": "barcelona",
   "limites": [
     [0,0],
     [560,0],

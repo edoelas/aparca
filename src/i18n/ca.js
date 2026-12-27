@@ -99,7 +99,9 @@ export default {
   cities: {
     castellon: ['Castelló', 'Tutorial: aprén a aparcar'],
     valencia: ['València', 'Entre hortes i tarongers'],
-    barcelona: ['Barcelona', 'Novetat: furgonetes i camions'],
+    barcelona: ['Barcelona', 'Novetat: furgonetes'],
+    teruel: ['Terol', 'Novetat: camions'],
+    madrid: ['Madrid', 'Novetat: aparca diversos cotxes seguits'],
   },
   fps: 'Comptador d\'FPS',
   shown: 'Visible',
@@ -116,5 +118,4 @@ export default {
   hintGoals: 'Una altra plaça: hi haurà un cotxe més per aparcar.',
   warnStartGoal: 'Una plaça tapa la sortida: el cotxe següent no hi cabrà.',
   errGoals: '"plazas" ha de ser una llista d\'11 places com a màxim, amb les dades de "meta"',
-  valet: ['Aparcacotxes', "Aparca tots els cotxes, en l'ordre que vulgues"],
 };

@@ -46,18 +46,18 @@ la dirección en cuanto el nivel ha cargado. Si se recarga la página, se sigue 
 ## Añadir un nivel al juego
 
 1. Créalo en el editor, ponle un nombre que no se repita y descárgalo desde la vista JSON (`< >`).
-2. Ejecuta, con el grupo (`castellon`, `valencia`, `barcelona` o `valet`) y su nombre en inglés y en catalán:
+2. Ejecuta, con su ciudad (`castellon`, `valencia`, `barcelona`, `teruel` o `madrid`) y su nombre en inglés y en catalán:
 
    ```sh
    npm run add-level -- ~/Downloads/Mi-nivel.json valencia "My level" "El meu nivell"
    ```
 
 Comprueba que el nivel es válido y que se puede superar, calcula los tiempos de las medallas y lo pone al final
-de su grupo. Si algo falla, lo explica y no cambia nada.
+de su ciudad. Si algo falla, lo explica y no cambia nada.
 
 Después, si hace falta:
 
-- **Cambiar el orden o el grupo**: mueve su línea en `src/levels/index.json`.
+- **Cambiar el orden o la ciudad**: mueve su línea en `src/levels/index.json`.
 - **Cambiar los tiempos**: `"tiempos"`, en su archivo de `src/levels/`.
 - **Cambiar el recorrido**: edita su archivo y ejecuta `npm run solve`, que busca otra vez cómo superarlo.
 - **Quitarlo**: borra su archivo, su línea de `src/levels/index.json` y la de `src/i18n/level-names.json`.
@@ -65,7 +65,8 @@ Después, si hace falta:
 ## Añadir una ciudad
 
 Los niveles incluidos se agrupan por ciudades, y cada una tiene su propio fondo. Castellón es el tutorial: sus
-niveles enseñan las maniobras básicas y solo llevan paredes y coches.
+niveles enseñan las maniobras básicas y solo llevan paredes y coches. Después, Barcelona
+estrena las furgonetas; Teruel, los camiones, y Madrid, los niveles con varios coches que aparcar.
 
 1. Añade su nombre a `src/game/cities.js` y sus niveles a `src/levels/index.json`, en el mismo orden.
 2. Crea su aspecto en `src/scenery/cities/` y regístralo en el `index.js` de esa carpeta, que explica qué

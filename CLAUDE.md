@@ -9,7 +9,7 @@ en `README.md`.
 - `npm run test:unit`: tests de lógica, unos segundos (conducen todos los niveles)
 - `npm run test:e2e`: tests en el Chrome instalado, unos 10 segundos
 - `npm test`: todos
-- `npm run add-level -- <archivo> <grupo> "<inglés>" "<catalán>"`: añade al juego un nivel descargado del editor
+- `npm run add-level -- <archivo> <ciudad> "<inglés>" "<catalán>"`: añade al juego un nivel descargado del editor
 - `npm run solve`: busca cómo superar los niveles nuevos o cambiados y guarda la solución para los tests
 
 ## Forma de trabajar

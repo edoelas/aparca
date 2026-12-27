@@ -3,6 +3,7 @@
 import { addGarden } from './gardens.js';
 
 const HOUSE = { long: 280, short: 180 };
+const ROW_DEPTH = 104; // fondo de una hilera de casas
 const TREE_GAP = 62;
 
 /** Casa con jardín y camino hasta la calle. Devuelve false si no cabe. */
@@ -41,4 +42,37 @@ export function addOrangeGrove(room, kit) {
       });
     }
   }
+}
+
+/** Dos hileras de casas de espaldas, con un patio arbolado en medio. Devuelve false si no caben. */
+export function addTerraces(room, kit, tree) {
+  if (room.h < ROW_DEPTH * 2 + 40) return false;
+  kit.ground({ kind: 'lawn', ...room });
+  for (const side of [-1, 1]) {
+    const y = room.y + (side * (room.h - ROW_DEPTH)) / 2;
+    kit.place({ kind: 'terrace', x: room.x, y, w: room.w, h: ROW_DEPTH, color: kit.random() });
+  }
+  const gap = room.h - ROW_DEPTH * 2;
+  const count = Math.floor((room.w - 60) / TREE_GAP);
+  for (let i = 0; i <= count; i++) {
+    kit.plant({
+      kind: tree, x: room.x + (i - count / 2) * TREE_GAP, y: room.y, radius: Math.min(22, gap / 2 - 4), color: kit.random(),
+    });
+  }
+  return true;
+}
+
+/** Árboles de acera por los cuatro lados de la parcela, a "inset" del borde y sin llegar a los cruces. */
+export function addStreetTrees({ x, y, w, h }, kit, inset) {
+  const line = (length, at) => {
+    const count = Math.floor((length - 290) / TREE_GAP);
+    for (let i = 0; i <= count; i++) {
+      for (const side of [-1, 1]) {
+        const [px, py] = at((i - count / 2) * TREE_GAP, side);
+        kit.plant({ kind: 'tree', x: px, y: py, radius: 13, color: kit.random() });
+      }
+    }
+  };
+  line(w, (along, side) => [x + along, y + side * (h / 2 - inset)]);
+  line(h, (along, side) => [x + side * (w / 2 - inset), y + along]);
 }

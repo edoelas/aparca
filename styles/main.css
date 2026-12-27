@@ -563,14 +563,6 @@ button:disabled {
   height: 140px; /* deja ver el monumento */
   padding: 14px;
 }
-/* Los grupos que no son ciudades no tienen dibujo que enseñar */
-.plain .banner {
-  height: auto;
-  padding-top: 20px;
-}
-#lists .plain .label {
-  max-width: none;
-}
 #lists .label {
   max-width: min(52%, 360px);
   margin: 0;
@@ -794,9 +786,18 @@ button:disabled {
   text-align: center;
   background: none;
 }
-#fCity button {
-  flex: 1;
-  min-height: 34px;
+#fCity {
+  min-width: 0;
+  height: 34px;
+  padding: 0 8px;
+  font: inherit;
+  color: var(--fg);
+  background: var(--track);
+  border: 0;
+  border-radius: 8px;
+}
+#fCity option {
+  background: var(--card);
 }
 #creator .stepper button {
   background: none;

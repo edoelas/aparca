@@ -1,7 +1,7 @@
 /* Punto de entrada: une la partida, los paneles y el bucle de dibujo. */
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
 import { decodeLevel, isLevelCode, splitChallenge } from './game/level-link.js';
-import { LEVELS, cityOf, groupOf } from './game/levels.js';
+import { LEVELS, cityOf } from './game/levels.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
 import { Scenery, drawCity } from './scenery/scenery.js';
@@ -14,7 +14,7 @@ import { $ } from './ui/dom.js';
 import { Effects } from './ui/effects.js';
 import { countFrame, initFps } from './ui/fps.js';
 import { currentGhost, finishGhost, initGhost, recordGhost, startGhost } from './ui/ghost.js';
-import { groupText, initLanguage, levelName, t } from './ui/i18n.js';
+import { initLanguage, levelName, t } from './ui/i18n.js';
 import { closePicker, initPicker, isPickerOpen } from './ui/level-picker.js';
 import { hasMotion, initMotion } from './ui/motion.js';
 import { closeOptions, initOptions, isOptionsOpen, openOptions } from './ui/options.js';
@@ -71,8 +71,8 @@ function rememberLevel() {
 }
 
 function playBuiltin(index) {
-  const group = groupOf(LEVELS[index]);
-  if (game && group !== groupOf(game.level)) showToast(groupText(group).join(' · '));
+  const city = cityOf(LEVELS[index]);
+  if (game && city !== cityOf(game.level)) showToast(t('cities')[city].join(' · '));
   levelIndex = index;
   isCustom = false;
   challenge = null;

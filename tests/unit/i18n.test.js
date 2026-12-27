@@ -20,7 +20,6 @@ for (const [code, texts] of Object.entries({ ca, en, es })) {
   test(`"${code}" tiene todos los textos`, () => {
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(es).sort());
     assert.deepEqual(Object.keys(texts.cities), CITIES);
-    assert.equal(texts.valet.length, 2);
     for (const medal of MEDALS) assert.equal(texts.medals[medal].length, 2);
   });
 }

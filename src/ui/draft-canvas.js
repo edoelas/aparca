@@ -140,10 +140,8 @@ export function initDraftCanvas(editor) {
     $('fW').value = w;
     $('fH').value = h;
     for (const control of [$('fW'), $('fH'), ...sizeButtons]) control.disabled = !editor.resizable;
-    for (const button of $('fCity').children) {
-      button.textContent = t('cities')[button.dataset.city][0];
-      button.setAttribute('aria-pressed', button.dataset.city === editor.city);
-    }
+    $('fCity').replaceChildren(...CITIES.map((city) => new Option(t('cities')[city][0], city)));
+    $('fCity').value = editor.city;
     $('settingsInfo').textContent = `${w} × ${h}`;
     $('fGold').value = tiempos.oro;
     $('fSilver').value = tiempos.plata;
@@ -192,15 +190,7 @@ export function initDraftCanvas(editor) {
   }
   $('oneWay').onclick = act(() => editor.toggleOneWay());
 
-  for (const city of CITIES) {
-    const button = document.createElement('button');
-    button.dataset.city = city;
-    button.onclick = () => {
-      editor.setCity(city);
-      fillFields();
-    };
-    $('fCity').append(button);
-  }
+  $('fCity').onchange = () => editor.setCity($('fCity').value);
   $('fName').oninput = () => editor.rename($('fName').value);
   /** Al cambiar cualquiera de los campos, aplica todos y muestra los valores ya corregidos. */
   function bindFields(ids, apply) {

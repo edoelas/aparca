@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { CITIES } from '../../src/game/cities.js';
 import { isInside, polygonsTouch, rect } from '../../src/game/geometry.js';
 import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
-import { LEVELS, LEVEL_GROUPS, cityOf, groupOf } from '../../src/game/levels.js';
+import { LEVELS, LEVELS_BY_CITY, cityOf } from '../../src/game/levels.js';
 import { goalsOf } from '../../src/game/goals.js';
 import { createGame, isParked, obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
 import { parkedOutline, placeCar } from '../../src/game/car.js';
@@ -59,7 +59,7 @@ test('la ciudad es opcional y una desconocida se ignora', () => {
   assert.ok(!('ciudad' in normalizeLevel({ ...minimal, ciudad: 'atlantis' })));
   assert.equal(normalizeLevel({ ...minimal, ciudad: 'barcelona' }).ciudad, 'barcelona');
   assert.equal(cityOf(normalizeLevel(minimal)), 'valencia');
-  assert.equal(cityOf(LEVEL_GROUPS[2].levels[0]), 'barcelona');
+  assert.equal(cityOf(LEVELS_BY_CITY[2].levels[0]), 'barcelona');
 });
 
 test('un JSON mal escrito da errJson con el detalle', () => {
@@ -91,14 +91,14 @@ test('los vehículos aparcados caben en su nivel, sin pisarse', () => {
   }
 });
 
-test('todas las ciudades tienen niveles, y van antes que los demás grupos', () => {
-  assert.deepEqual(LEVEL_GROUPS.slice(0, CITIES.length).map(({ id }) => id), CITIES);
-  assert.ok(LEVEL_GROUPS.every(({ levels }) => levels.length));
+test('todas las ciudades tienen niveles, en su orden', () => {
+  assert.deepEqual(LEVELS_BY_CITY.map(({ city }) => city), CITIES);
+  assert.ok(LEVELS_BY_CITY.every(({ levels }) => levels.length));
 });
 
 test('el tutorial va al principio y solo tiene paredes y coches', () => {
-  const [{ id, levels }] = LEVEL_GROUPS;
-  assert.equal(id, 'castellon');
+  const [{ city, levels }] = LEVELS_BY_CITY;
+  assert.equal(city, 'castellon');
   for (const { conos, coches, meta, nombre } of levels) {
     assert.ok(!meta.unSentido, nombre); // aparcar con dirección llega más adelante
     assert.equal(conos.length, 0, nombre);
@@ -106,12 +106,14 @@ test('el tutorial va al principio y solo tiene paredes y coches', () => {
   }
 });
 
-test('después de las ciudades van los de aparcacoches, con varias plazas', () => {
-  const { id, levels } = LEVEL_GROUPS.at(-1);
-  assert.equal(id, 'valet');
-  assert.ok(levels.every((level) => level.plazas && groupOf(level) === 'valet'));
-  assert.equal(groupOf(LEVELS[0]), 'castellon');
-  assert.equal(groupOf(normalizeLevel(minimal)), 'valencia');
+test('cada ciudad estrena su novedad: furgonetas, camiones y varias plazas', () => {
+  const firstWith = (check) => LEVELS_BY_CITY.find(({ levels }) => levels.some(check));
+  const has = (type) => ({ coches }) => coches.some(({ tipo }) => tipo === type);
+  for (const [city, check] of [['barcelona', has('furgoneta')], ['teruel', has('camion')], ['madrid', ({ plazas }) => plazas]]) {
+    const found = firstWith(check);
+    assert.equal(found.city, city);
+    assert.ok(check(found.levels[0]), city); // ya en su primer nivel
+  }
 });
 
 test('startIsBlocked detecta una salida sobre un obstáculo', () => {

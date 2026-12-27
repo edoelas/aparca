@@ -26,8 +26,7 @@ Pasos: valores comunes, después botones y ventanas, y al final el editor.
 | Zaragoza | Viento que desplaza los conos | El Pilar, el Ebro | Media |
 | San Sebastián | Barreras que se abren y se cierran | La Concha, paseo marítimo | Media |
 | Palma | Conducir una furgoneta o un coche con remolque | Catedral, puerto | Media o alta |
-| Madrid | Tráfico: coches con ruta fija | Gran Vía, Retiro, Puerta de Alcalá | Alta |
 | Bilbao | Lluvia: el coche desliza | Guggenheim, la ría | Alta |
 
-Orden sugerido: Sevilla, San Sebastián y Madrid. Los obstáculos que se mueven obligan a ampliar
+Orden sugerido: Sevilla y San Sebastián. Otra novedad, aún sin ciudad: tráfico, con coches de ruta fija. Los obstáculos que se mueven obligan a ampliar
 `npm run solve`, que solo entiende obstáculos quietos.

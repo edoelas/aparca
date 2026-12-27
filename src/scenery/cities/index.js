@@ -11,6 +11,8 @@
    "landmarks" y "fillLot" reciben la parcela y un "kit" para colocar piezas (véase layout.js). */
 import { barcelona } from './barcelona.js';
 import { castellon } from './castellon.js';
+import { madrid } from './madrid.js';
+import { teruel } from './teruel.js';
 import { valencia } from './valencia.js';
 
-export const CITY_LOOKS = { castellon, valencia, barcelona };
+export const CITY_LOOKS = { castellon, valencia, barcelona, teruel, madrid };

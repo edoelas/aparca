@@ -13,10 +13,10 @@
     [[380,380],[535,380],[535,535],[380,535]]
   ],
   "coches": [
-    {"x":320,"y":180,"dir":0,"tipo":"camion"},
-    {"x":178,"y":320,"dir":90,"tipo":"camion"},
+    {"x":320,"y":180,"dir":0,"tipo":"furgoneta"},
+    {"x":178,"y":320,"dir":90,"tipo":"furgoneta"},
     {"x":588,"y":320,"dir":0,"tipo":"furgoneta"},
-    {"x":320,"y":28,"dir":90,"tipo":"camion"}
+    {"x":320,"y":28,"dir":90,"tipo":"furgoneta"}
   ],
   "conos": [
     [20,20],

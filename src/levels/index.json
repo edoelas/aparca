@@ -29,12 +29,11 @@
     "la-herradura"
   ],
   "barcelona": [
-    "entre-camiones",
+    "flota-de-reparto",
     "en-linea",
     "la-ese",
     "centro-comercial",
     "espiga-doble",
-    "muelle",
     "caracol",
     "encajonado",
     "laberinto",
@@ -42,15 +41,18 @@
     "maniobras",
     "media-vuelta",
     "caja-de-cerillas",
-    "flota-de-reparto",
     "furgonetas-en-espiga",
-    "carga-y-descarga",
     "el-chaflan",
-    "supermanzana",
+    "supermanzana"
+  ],
+  "teruel": [
+    "entre-camiones",
+    "muelle",
+    "carga-y-descarga",
     "callejon-de-servicio",
     "hora-punta"
   ],
-  "valet": [
+  "madrid": [
     "dos-de-una-vez",
     "fondo-de-saco",
     "cordon-completo",

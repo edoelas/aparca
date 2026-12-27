@@ -1,12 +1,12 @@
 /* Barcelona: manzanas del Eixample con chaflanes y patio, calles anchas con plátanos, la Sagrada Família
    y la plaza ondulada del Park Güell. */
 import { addCornerPlants } from '../gardens.js';
+import { addStreetTrees } from '../lots.js';
 import { BASE_COLORS } from './base-colors.js';
 
 const STREET = 104;
 const TREE_INSET = STREET / 2 + 15; // árboles en la acera, junto a la calzada
 const BLOCK_INSET = TREE_INSET + 14;
-const TREE_GAP = 62;
 
 const colors = {
   dark: {
@@ -37,28 +37,13 @@ const colors = {
 
 const inner = ({ x, y, w, h }) => ({ x, y, w: w - BLOCK_INSET * 2, h: h - BLOCK_INSET * 2 });
 
-/** Hileras de plátanos por los cuatro lados, sin llegar a los cruces. */
-function addStreetTrees({ x, y, w, h }, kit) {
-  const line = (length, at) => {
-    const count = Math.floor((length - 290) / TREE_GAP);
-    for (let i = 0; i <= count; i++) {
-      for (const side of [-1, 1]) {
-        const [px, py] = at((i - count / 2) * TREE_GAP, side);
-        kit.plant({ kind: 'tree', x: px, y: py, radius: 13, color: kit.random() });
-      }
-    }
-  };
-  line(w, (along, side) => [x + along, y + side * (h / 2 - TREE_INSET)]);
-  line(h, (along, side) => [x + side * (w / 2 - TREE_INSET), y + along]);
-}
-
 function addBlock(lot, kit) {
-  addStreetTrees(lot, kit);
+  addStreetTrees(lot, kit, TREE_INSET);
   kit.place({ kind: 'block', ...inner(lot), color: kit.random() });
 }
 
 function addSquare(lot, kit) {
-  addStreetTrees(lot, kit);
+  addStreetTrees(lot, kit, TREE_INSET);
   const room = inner(lot);
   kit.ground({ kind: 'lawn', ...room, border: 'hedge' });
   kit.place({ kind: kit.pick(['pond', 'bed']), x: lot.x, y: lot.y, radius: 40, color: kit.random() });
@@ -70,7 +55,7 @@ function addSagradaFamilia(lot, kit) {
   const room = inner(lot);
   const scale = Math.min(1, room.w / 300, room.h / 230);
   if (scale < 0.6) return false;
-  addStreetTrees(lot, kit);
+  addStreetTrees(lot, kit, TREE_INSET);
   kit.ground({ kind: 'lawn', ...room });
   const [w, h] = [270 * scale, 190 * scale];
   kit.place({ kind: 'basilica', x: lot.x, y: lot.y, w, h, color: 0 });
@@ -93,7 +78,7 @@ function addParkGuell(lot, kit) {
   const room = inner(lot);
   const radius = Math.min(room.w, room.h, 270) / 2;
   if (radius < 75) return false;
-  addStreetTrees(lot, kit);
+  addStreetTrees(lot, kit, TREE_INSET);
   kit.ground({ kind: 'lawn', ...room });
   kit.place({ kind: 'mosaicPlaza', x: lot.x, y: lot.y, radius, color: 0 });
   for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {

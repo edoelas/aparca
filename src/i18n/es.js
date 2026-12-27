@@ -99,7 +99,9 @@ export default {
   cities: {
     castellon: ['Castellón', 'Tutorial: aprende a aparcar'],
     valencia: ['Valencia', 'Entre huertas y naranjos'],
-    barcelona: ['Barcelona', 'Novedad: furgonetas y camiones'],
+    barcelona: ['Barcelona', 'Novedad: furgonetas'],
+    teruel: ['Teruel', 'Novedad: camiones'],
+    madrid: ['Madrid', 'Novedad: aparca varios coches seguidos'],
   },
   fps: 'Contador de FPS',
   shown: 'Visible',
@@ -116,5 +118,4 @@ export default {
   hintGoals: 'Otra plaza: habrá un coche más que aparcar.',
   warnStartGoal: 'Una plaza tapa la salida: el siguiente coche no cabrá.',
   errGoals: '"plazas" debe ser una lista de 11 plazas como mucho, con los datos de "meta"',
-  valet: ['Aparcacoches', 'Aparca todos los coches, en el orden que quieras'],
 };

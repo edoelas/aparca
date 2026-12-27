@@ -23,8 +23,9 @@ function drawGableRoof(ctx, { x, y, w, h }, [light, dark], lines, spacing = TILE
   else fillBox(ctx, x, y, 3, h, lines);
 }
 
-const blockCut = ({ w, h }) => Math.min(58, Math.min(w, h) * 0.22);
-const patioOf = ({ x, y, w, h }) => ({ x, y, w: w * COURTYARD, h: h * COURTYARD });
+/** Lo que se corta en las esquinas de una manzana; con "isSquare", nada. */
+const blockCut = ({ w, h, isSquare }) => isSquare ? 0 : Math.min(58, Math.min(w, h) * 0.22);
+const patioOf = ({ x, y, w, h, isSquare }) => ({ x, y, w: w * COURTYARD, h: h * COURTYARD, isSquare });
 const patioOutline = (block) => boxOutline(patioOf(block), blockCut(patioOf(block)));
 
 const chimneyOf = ({ x, y, w, h }) => ({ x: x - w * 0.27, y: y - h * 0.27, w: CHIMNEY, h: CHIMNEY });
@@ -41,6 +42,18 @@ function crossOutline({ x, y, w, h }) {
     [from, nave], [-w / 2, nave],
   ];
   return points.map(([dx, dy]) => [x + dx, y + dy]);
+}
+
+const atticOf = ({ x, y, w, h }) => ({ x, y, w: w * 0.3, h: h * 0.72 });
+
+/** Medio anillo abierto hacia la izquierda. */
+function halfRing({ x, y, radius }) {
+  const arc = (distance) =>
+    Array.from({ length: 15 }, (_, i) => {
+      const angle = (i / 14 - 0.5) * Math.PI;
+      return [x + Math.cos(angle) * distance, y + Math.sin(angle) * distance];
+    });
+  return [...arc(radius), ...arc(radius * 0.72).reverse()];
 }
 
 /** Ocho lados, con uno mirando a cada punto cardinal. */
@@ -134,7 +147,7 @@ export const BUILDINGS = {
       fillCircle(ctx, x - h * 0.06, y - h * 0.07, h * 0.16, light);
     },
   },
-  /** Manzana del Eixample: esquinas en chaflán, casas entre medianeras y patio interior */
+  /** Manzana: esquinas en chaflán, como en el Eixample, o rectas, casas entre medianeras y patio interior */
   block: {
     height: 34,
     outline: (piece) => boxOutline(piece, blockCut(piece)),
@@ -273,6 +286,71 @@ export const BUILDINGS = {
       const roof = octagon({ ...piece, radius: piece.radius * 0.9 });
       roof.forEach((point, i) => fillPolygon(ctx, [[x, y], point, roof[(i + 1) % 8]], i % 2 ? light : dark));
       fillCircle(ctx, x, y, piece.radius * 0.16, colors.glaze);
+    },
+  },
+  /** Nave de una iglesia, con tejado a dos aguas */
+  nave: {
+    height: 30,
+    draw: (ctx, piece, colors) => drawGableRoof(ctx, piece, colors.roofs[0], colors.tiles),
+  },
+  /** Torre mudéjar: ladrillo, cenefas de cerámica y almenas en las esquinas */
+  mudejar: {
+    height: 64,
+    draw(ctx, { x, y, w }, colors) {
+      const [light, dark] = colors.brick;
+      const [green, white] = colors.glaze;
+      fillBox(ctx, x, y, w, w, dark);
+      fillBox(ctx, x, y, w * 0.9, w * 0.9, light);
+      // Cenefa de rombos por los cuatro lados
+      const size = w * 0.075;
+      for (let i = 0; i < 7; i++) {
+        const along = (i / 6 - 0.5) * w * 0.68;
+        for (const [dx, dy] of [[along, -w * 0.34], [along, w * 0.34], [-w * 0.34, along], [w * 0.34, along]]) {
+          const [cx, cy] = [x + dx, y + dy];
+          fillPolygon(ctx, [[cx, cy - size], [cx + size, cy], [cx, cy + size], [cx - size, cy]], i % 2 ? white : green);
+        }
+      }
+      for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) fillBox(ctx, x + dx * w * 0.42, y + dy * w * 0.42, w * 0.16, w * 0.16, light);
+      fillBox(ctx, x, y, w * 0.44, w * 0.44, dark);
+      fillBox(ctx, x, y, w * 0.36, w * 0.36, green);
+      fillBox(ctx, x, y, w * 0.14, w * 0.14, white);
+    },
+  },
+  /** Puerta de Alcalá: el ático central, cinco vanos y las esculturas de la cornisa */
+  arch: {
+    height: 34,
+    extras: (piece) => [{ outline: boxOutline(atticOf(piece)), height: 44 }],
+    draw(ctx, piece, colors) {
+      const { x, y, w, h } = piece;
+      const [light, dark] = colors.stone;
+      fillBox(ctx, x, y, w, h, dark);
+      fillBox(ctx, x, y, w - 6, h - 6, light);
+      for (const at of [-0.4, -0.22, 0, 0.22, 0.4]) {
+        // Desde arriba, cada vano se adivina por la clave que sobresale en las dos fachadas
+        const width = w * (at ? 0.09 : 0.12);
+        for (const side of [-1, 1]) fillBox(ctx, x + at * w, y + side * (h / 2 - 4), width, 8, dark);
+      }
+      const attic = atticOf(piece);
+      fillBox(ctx, attic.x, attic.y, attic.w, attic.h, dark);
+      fillBox(ctx, attic.x, attic.y, attic.w - 6, attic.h - 6, colors.white);
+      for (const at of [-0.44, -0.31, 0.31, 0.44]) fillCircle(ctx, x + at * w, y, h * 0.09, colors.white);
+    },
+  },
+  /** Media columnata abierta hacia la izquierda, con un monumento en el centro */
+  colonnade: {
+    height: 24,
+    outline: halfRing,
+    draw(ctx, piece, colors) {
+      const { x, y, radius } = piece;
+      const [light, dark] = colors.stone;
+      fillPolygon(ctx, halfRing(piece), light);
+      for (let i = 0; i <= 10; i++) {
+        const angle = (i / 10 - 0.5) * Math.PI * 0.94;
+        fillCircle(ctx, x + Math.cos(angle) * radius * 0.86, y + Math.sin(angle) * radius * 0.86, 2.6, dark);
+      }
+      fillBox(ctx, x + radius * 0.12, y, radius * 0.44, radius * 0.44, dark);
+      fillBox(ctx, x + radius * 0.12, y, radius * 0.32, radius * 0.32, light);
+      fillCircle(ctx, x + radius * 0.12, y, radius * 0.09, colors.wood[1]);
     },
   },
 };

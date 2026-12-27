@@ -1,12 +1,11 @@
 /* Castellón: naranjales de la Plana, casas de pueblo adosadas, el Fadrí junto a la concatedral y el
    templete del parque Ribalta entre palmeras. */
 import { addCornerPlants, addGarden } from '../gardens.js';
-import { addHouse, addOrangeGrove } from '../lots.js';
+import { addHouse, addOrangeGrove, addTerraces } from '../lots.js';
 import { BASE_COLORS } from './base-colors.js';
 
 const STREET = 36;
 const MARGIN = STREET / 2 + 14; // del borde de la parcela a lo que hay dentro
-const ROW_DEPTH = 104; // fondo de una hilera de casas
 
 const colors = {
   dark: {
@@ -36,25 +35,6 @@ const colors = {
 };
 
 const inner = ({ x, y, w, h }) => ({ x, y, w: w - MARGIN * 2, h: h - MARGIN * 2 });
-
-/** Dos hileras de casas de espaldas, con un patio de naranjos en medio. */
-function addTerraces(lot, kit) {
-  const room = inner(lot);
-  if (room.h < ROW_DEPTH * 2 + 40) return false;
-  kit.ground({ kind: 'lawn', ...room });
-  for (const side of [-1, 1]) {
-    const y = room.y + (side * (room.h - ROW_DEPTH)) / 2;
-    kit.place({ kind: 'terrace', x: room.x, y, w: room.w, h: ROW_DEPTH, color: kit.random() });
-  }
-  const gap = room.h - ROW_DEPTH * 2;
-  const count = Math.floor((room.w - 60) / 70);
-  for (let i = 0; i <= count; i++) {
-    kit.plant({
-      kind: 'orangeTree', x: room.x + (i - count / 2) * 70, y: room.y, radius: Math.min(22, gap / 2 - 4), color: kit.random(),
-    });
-  }
-  return true;
-}
 
 /** Plaza Mayor: la concatedral y, separado de ella, su campanario. */
 function addFadri(lot, kit) {
@@ -101,7 +81,7 @@ export const castellon = {
   landmarks: [addFadri, addRibalta],
   fillLot(lot, kit) {
     const value = kit.random();
-    if (value < 0.35 && addTerraces(lot, kit)) return;
+    if (value < 0.35 && addTerraces(inner(lot), kit, 'orangeTree')) return;
     if (value < 0.55 && addHouse(inner(lot), kit)) return;
     if (value < 0.85) addOrangeGrove(inner(lot), kit);
     else addSquare(lot, kit);
