@@ -80,6 +80,15 @@ header {
   align-items: center;
   gap: 6px;
 }
+#rival {
+  flex-basis: 100%;
+}
+#challenge {
+  flex-basis: 100%;
+}
+.challenge {
+  margin: -6px 0 12px;
+}
 #fps {
   flex-basis: 100%; /* siempre en su propia línea */
   font-size: 0.85em;
@@ -652,7 +661,7 @@ button:disabled {
   position: fixed;
   top: 60px;
   left: 50%;
-  z-index: 8;
+  z-index: 11; /* también encima del resultado */
   transform: translateX(-50%);
   padding: 8px 16px;
   border-radius: 20px;

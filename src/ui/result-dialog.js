@@ -21,11 +21,20 @@ const goal = (medal, seconds, won) => `
   <i style="background:${MEDAL_COLORS[medal]}"></i>${t('medals')[medal][0]}<b>≤ ${seconds} s</b>
 </div>`;
 
+/** Si se ha superado el reto o cuánto falta. Hay que mejorar el tiempo: igualarlo no basta. */
+function challengeText(total, challenge) {
+  if (challenge === null) return '';
+  const left = Math.max(0.1, total - challenge + 0.1);
+  const text = total < challenge ? t('challengeWon') : t('challengeLost').replace('{n}', left.toFixed(1));
+  return `<p class="challenge">${text}</p>`;
+}
+
 /** Todo lo que se inserta son números ya validados o textos propios, nunca texto del nivel. */
-export function showResult(score, times, nextLabel) {
+export function showResult(score, times, nextLabel, challenge = null) {
   $('msg').innerHTML = `${medalImage(score.medal)}
 <h2>${score.medal ? t('medals')[score.medal][1] : t('noMedal')}</h2>
 <div id="total">${score.total.toFixed(1)} s</div>
+${challengeText(score.total, challenge)}
 <table>
   <tr><td>${t('driving')}</td><td>${score.driving.toFixed(1)} s</td></tr>
   <tr><td>${t('cones')} × ${score.cones}</td><td>+${score.conePenalty} s</td></tr>
@@ -39,7 +48,8 @@ export function showResult(score, times, nextLabel) {
 export const isResultOpen = () => !$('win').hidden;
 export const hideResult = () => ($('win').hidden = true);
 
-export function initResult({ onAgain, onNext }) {
+export function initResult({ onAgain, onNext, onChallenge }) {
+  $('challenge').onclick = onChallenge;
   $('again').onclick = onAgain;
   $('next').onclick = onNext;
 }

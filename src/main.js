@@ -1,6 +1,6 @@
 /* Punto de entrada: une la partida, los paneles y el bucle de dibujo. */
 import { LevelError, formatLevel, parseLevel } from './game/level.js';
-import { decodeLevel, isLevelCode } from './game/level-link.js';
+import { decodeLevel, isLevelCode, splitChallenge } from './game/level-link.js';
 import { LEVELS, cityOf } from './game/levels.js';
 import { medalInReach, scoreGame } from './game/score.js';
 import { createGame, startIsBlocked, stepGame } from './game/simulation.js';
@@ -21,7 +21,7 @@ import { MEDAL_COLORS, NO_MEDAL_COLOR } from './ui/palette.js';
 import { clearHash, startApp } from './ui/platform.js';
 import { drawGame } from './ui/renderer.js';
 import { hideResult, initResult, isResultOpen, showResult } from './ui/result-dialog.js';
-import { initShare, prepareShare } from './ui/share.js';
+import { copyLink, initShare, prepareShare } from './ui/share.js';
 import { library, storage } from './ui/storage.js';
 import { showToast } from './ui/toast.js';
 import { initTheme, themeColors, themeName } from './ui/theme.js';
@@ -38,6 +38,8 @@ let score = null; // se rellena al aparcar, hasta que se muestra el resultado
 let levelIndex = 0;
 let isCustom = false;
 let customId = null; // su id en "Mis niveles"
+let challenge = null; // segundos que hay que mejorar, si el nivel viene de un reto
+let lastTotal = null; // resultado del último intento terminado
 let isDraft = false; // nivel propio que se está probando desde el editor
 
 /* ---------- Partida ---------- */
@@ -63,6 +65,7 @@ function playBuiltin(index) {
   if (game && city !== cityOf(game.level)) showToast(t('cities')[city].join(' · '));
   levelIndex = index;
   isCustom = false;
+  challenge = null;
   setDraftMode(false);
   play(LEVELS[index]);
   closePanels();
@@ -70,6 +73,7 @@ function playBuiltin(index) {
 
 function playCustom(level, id, fromEditor = false) {
   isCustom = true;
+  challenge = null;
   customId = id;
   setDraftMode(fromEditor);
   play(level);
@@ -80,16 +84,21 @@ const restart = () => play(game.level);
 
 function finish() {
   score = scoreGame(game);
+  lastTotal = score.total;
   if (isCustom) library.recordTime(customId, score.total);
   else storage.recordTime(game.level.nombre, score.total);
   centerControls();
   effects.celebrate(game.level.meta, [MEDAL_COLORS[score.medal] ?? NO_MEDAL_COLOR, '#fff', '#00ff7b']);
 }
 
+/** Mejor tiempo en el nivel abierto, o null. */
+const getBest = () =>
+  isCustom ? (library.get(customId)?.best ?? null) : storage.getBest(game.level.nombre);
+
 function showScore() {
   const isLast = levelIndex === LEVELS.length - 1;
   const nextBuiltin = isLast ? 'toStart' : 'next';
-  showResult(score, game.level.tiempos, t(isCustom ? $('edit').dataset.t : nextBuiltin));
+  showResult(score, game.level.tiempos, t(isCustom ? $('edit').dataset.t : nextBuiltin), challenge);
   score = null;
 }
 
@@ -148,7 +157,7 @@ const playNext = () =>
 
 /** Carga el nivel que venga en la dirección de la página, si lo hay. */
 async function playFromHash() {
-  const code = location.hash.slice(1);
+  const { code, challenge: rivalTime } = splitChallenge(location.hash.slice(1));
   if (!isLevelCode(code)) return;
   try {
     const level = parseLevel(await decodeLevel(code));
@@ -157,6 +166,10 @@ async function playFromHash() {
     const builtin = LEVELS.findIndex((other) => formatLevel(other) === formatLevel(level));
     if (builtin >= 0) playBuiltin(builtin);
     else playCustom(level, library.add(level));
+    if (rivalTime) {
+      challenge = rivalTime;
+      showToast(`${t('challengeTime')}: ${rivalTime.toFixed(1)} s`);
+    }
     clearHash();
   } catch (error) {
     showCreator(error instanceof LevelError ? error : new LevelError('errLinkRead'));
@@ -178,6 +191,9 @@ function renderHud() {
   $('levelTitle').textContent = isCustom ? game.level.nombre || t('custom') : builtinTitle;
   const penalty = game.penalty ? ` +${game.penalty} s` : '';
   $('hud').textContent = `${game.time.toFixed(1)} s${penalty}`;
+
+  $('rival').hidden = challenge === null;
+  if (challenge !== null) $('rival').textContent = `${t('challengeTime')}: ${challenge.toFixed(1)} s`;
 
   const { medal, left } = medalInReach(game);
   const [disc, text] = $('medal').children;
@@ -221,11 +237,12 @@ function init() {
   initFps();
   initLanguage();
   initOptions();
-  initShare();
+  initShare({ getBest });
   initControls({ isActive: () => !isPanelOpen(), onRestart: restart });
   initResult({
     onAgain: restart,
     onNext: playNext,
+    onChallenge: () => copyLink(lastTotal),
   });
   $('edit').onclick = goBack;
   $('openOptions').onclick = () => {

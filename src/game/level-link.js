@@ -7,6 +7,15 @@ const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 
 export const isLevelCode = (code) => code.startsWith(PREFIX);
 
+/** Añade al código de un nivel un tiempo que superar, en décimas: n1-….r124. */
+export const addChallenge = (code, seconds) => `${code}.r${Math.round(seconds * 10)}`;
+
+/** Separa el código del nivel y el tiempo del reto, en segundos, o null si no lo hay. */
+export function splitChallenge(text) {
+  const [, code, tenths] = text.match(/^(.*?)(?:\.r(\d{1,5}))?$/s);
+  return { code, challenge: tenths ? Number(tenths) / 10 : null };
+}
+
 async function pipe(bytes, transform) {
   const stream = new Blob([bytes]).stream().pipeThrough(transform);
   return new Uint8Array(await new Response(stream).arrayBuffer());

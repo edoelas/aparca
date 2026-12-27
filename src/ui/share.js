@@ -1,7 +1,7 @@
-/* Compartir la partida abierta. El enlace se prepara al empezar el nivel, porque los navegadores solo
+/* Compartir la partida abierta, con el tiempo que hay que superar si ya se ha aparcado. El enlace se prepara al empezar el nivel, porque los navegadores solo
    dejan copiar en el mismo toque y comprimir el nivel lleva un instante. */
 import { formatLevel } from '../game/level.js';
-import { encodeLevel } from '../game/level-link.js';
+import { addChallenge, encodeLevel } from '../game/level-link.js';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
 import { showToast } from './toast.js';
@@ -21,16 +21,20 @@ export async function prepareShare(level) {
   if (level === current) link = ready;
 }
 
-async function copy() {
+/** @param seconds tiempo con el que se reta a quien abra el enlace, o null */
+export async function copyLink(seconds = null) {
   if (!link) return;
+  const hasTime = seconds !== null;
+  const text = hasTime ? addChallenge(link, seconds) : link;
   try {
-    await navigator.clipboard.writeText(link);
-    showToast(t('shared'));
+    await navigator.clipboard.writeText(text);
+    showToast(hasTime ? t('sharedTime').replace('{n}', seconds.toFixed(1)) : t('shared'));
   } catch {
-    prompt(t('copyLink'), link); // sin permiso para copiar: al menos se puede hacer a mano
+    prompt(t('copyLink'), text); // sin permiso para copiar: al menos se puede hacer a mano
   }
 }
 
-export function initShare() {
-  $('share').onclick = copy;
+/** @param getBest devuelve el mejor tiempo en el nivel abierto, o null */
+export function initShare({ getBest }) {
+  $('share').onclick = () => copyLink(getBest());
 }

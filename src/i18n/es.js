@@ -146,4 +146,9 @@ export default {
   shown: 'Visible',
   concealed: 'Oculto',
   goToCity: 'Ir a una ciudad',
+  sharedTime: 'Enlace copiado con tu tiempo: {n} s',
+  challenge: 'Retar con este tiempo',
+  challengeTime: 'Reto',
+  challengeWon: '¡Reto superado!',
+  challengeLost: 'Recorta {n} s más para superar el reto',
 };

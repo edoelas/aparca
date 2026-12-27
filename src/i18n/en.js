@@ -146,4 +146,9 @@ export default {
   shown: 'Shown',
   concealed: 'Hidden',
   goToCity: 'Go to a city',
+  sharedTime: 'Link copied with your time: {n} s',
+  challenge: 'Challenge with this time',
+  challengeTime: 'Challenge',
+  challengeWon: 'Challenge beaten!',
+  challengeLost: 'Shave off {n} s more to beat the challenge',
 };

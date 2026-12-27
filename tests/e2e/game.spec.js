@@ -215,6 +215,36 @@ test('un nivel propio se comparte, y su código desaparece de la dirección', as
   await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
 });
 
+test('un reto muestra el tiempo que hay que superar y dice si se consigue', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto(`#${await encodeLevel(formatLevel(solved))}.r52`);
+  await expect(page.locator('#rival')).toHaveText('Reto: 5.2 s');
+  await expect(page.locator('#win .challenge')).toHaveText('¡Reto superado!');
+  await page.locator('#challenge').click();
+  await expect(page.locator('#toast')).toHaveText('Enlace copiado con tu tiempo: 0.0 s');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/#n1-\w+\.r0$/);
+
+  // Al cambiar de nivel, el reto se olvida
+  await page.locator('#next').click();
+  await page.locator('#cities .lvl').first().click();
+  await expect(page.locator('#rival')).toBeHidden();
+});
+
+test('al compartir un nivel con récord, el enlace reta con ese tiempo', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('');
+  await page.evaluate(() => localStorage.setItem('mejor:Primera plaza', '8.3'));
+  await expect(async () => {
+    await page.locator('#share').click();
+    await expect(page.locator('#toast')).toHaveText('Enlace copiado con tu tiempo: 8.3 s', { timeout: 200 });
+  }).toPass();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goto('about:blank');
+  await page.goto(new URL(link).hash);
+  await expect(page.locator('#rival')).toHaveText('Reto: 8.3 s');
+  await expect(page.locator('#levelTitle')).toHaveText('1. Primera plaza');
+});
+
 test('un enlace dañado abre el creador con el error', async ({ page }) => {
   await page.goto('#n1-abc');
   await expect(page.locator('#err')).toHaveText('No se pudo leer el nivel del enlace');
