@@ -65,8 +65,9 @@ Después, si hace falta:
 ## Añadir una ciudad
 
 Los niveles incluidos se agrupan por ciudades, y cada una tiene su propio fondo. Castellón es el tutorial: sus
-niveles enseñan las maniobras básicas y solo llevan paredes y coches. Después, Barcelona
-estrena las furgonetas; Teruel, los camiones, y Madrid, los niveles con varios coches que aparcar.
+niveles enseñan las maniobras básicas y solo llevan paredes y coches. Después, Valencia estrena los conos; Barcelona,
+las plazas con dirección y las furgonetas; Teruel, los camiones, y Madrid, los niveles con varios coches que
+aparcar. Un test comprueba que ninguna novedad aparezca antes de su ciudad.
 
 1. Añade su nombre a `src/game/cities.js` y sus niveles a `src/levels/index.json`, en el mismo orden.
 2. Crea su aspecto en `src/scenery/cities/` y regístralo en el `index.js` de esa carpeta, que explica qué

@@ -106,10 +106,17 @@ test('el tutorial va al principio y solo tiene paredes y coches', () => {
   }
 });
 
-test('cada ciudad estrena su novedad: furgonetas, camiones y varias plazas', () => {
+test('cada ciudad estrena su novedad: conos, dirección y furgonetas, camiones y varias plazas', () => {
   const firstWith = (check) => LEVELS_BY_CITY.find(({ levels }) => levels.some(check));
   const has = (type) => ({ coches }) => coches.some(({ tipo }) => tipo === type);
-  for (const [city, check] of [['barcelona', has('furgoneta')], ['teruel', has('camion')], ['madrid', ({ plazas }) => plazas]]) {
+  const news = [
+    ['valencia', ({ conos }) => conos.length],
+    ['barcelona', ({ meta }) => meta.unSentido],
+    ['barcelona', has('furgoneta')],
+    ['teruel', has('camion')],
+    ['madrid', ({ plazas }) => plazas],
+  ];
+  for (const [city, check] of news) {
     const found = firstWith(check);
     assert.equal(found.city, city);
     assert.ok(check(found.levels[0]), city); // ya en su primer nivel
