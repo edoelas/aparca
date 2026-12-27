@@ -93,12 +93,12 @@ test('recuerda el idioma y el tema', async ({ page }) => {
 test('el título del nivel va encima del tiempo, en el idioma elegido', async ({ page }) => {
   await page.goto('');
   const title = page.locator('#levelTitle');
-  await expect(title).toHaveText('1. Primera plaza');
+  await expect(title).toHaveText('1. Todo recto');
   const [name, time] = [await title.boundingBox(), await page.locator('#hud').boundingBox()];
   expect(time.y).toBeGreaterThanOrEqual(name.y + name.height);
   await page.locator('#openOptions').click();
   await page.getByRole('button', { name: 'English' }).click();
-  await expect(title).toHaveText('1. First spot');
+  await expect(title).toHaveText('1. Straight ahead');
 });
 
 test('se elige otro nivel de la lista', async ({ page }) => {
@@ -107,7 +107,7 @@ test('se elige otro nivel de la lista', async ({ page }) => {
   await expect(page.locator('#cities .lvl')).toHaveCount(LEVELS.length);
   await page.locator('#cities .lvl').nth(2).click();
   await expect(page.locator('#levels')).toBeHidden();
-  await expect(page.locator('#levelTitle')).toHaveText('3. El callejón');
+  await expect(page.locator('#levelTitle')).toHaveText('3. Primera batería');
 });
 
 test('los niveles de cada ciudad van sobre su fondo, sin barra de desplazamiento', async ({ page }) => {
@@ -138,23 +138,26 @@ test('los botones de la derecha llevan a cada ciudad', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
   const nav = page.getByRole('navigation', { name: 'Ir a una ciudad' });
-  const barcelona = page.locator('.city').nth(1);
+  const barcelona = page.locator('.city').nth(2);
   await expect(barcelona.locator('.lvl').first()).not.toBeInViewport();
   await nav.getByRole('button', { name: 'Barcelona' }).click();
   await expect(barcelona.locator('.lvl').first()).toBeInViewport();
   await expect(page.locator('.city').first().locator('.lvl').first()).not.toBeInViewport();
-  await nav.getByRole('button', { name: 'Valencia' }).click();
+  await nav.getByRole('button', { name: 'Castellón' }).click();
   await expect(page.locator('.city').first().locator('.lvl').first()).toBeInViewport();
 });
 
 test('los niveles van por ciudades, y al entrar en una nueva se anuncia', async ({ page }) => {
   await page.goto('');
   await page.locator('#edit').click();
-  await expect(page.locator('.city .label')).toHaveText([/^Valencia/, /^Barcelona/, /^Aparcacoches/]);
-  await page.locator('#cities .lvl').nth(19).click();
+  await expect(page.locator('.city .label')).toHaveText([/^Castellón/, /^Valencia/, /^Barcelona/, /^Aparcacoches/]);
+  await page.locator('#cities .lvl').nth(4).click();
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
-  await page.locator('#cities .lvl').nth(20).click();
+  await page.locator('#cities .lvl').nth(24).click();
+  await expect(page.locator('#toast')).toHaveText('Valencia · Entre huertas y naranjos');
+  await page.locator('#edit').click();
+  await page.locator('#cities .lvl').nth(25).click();
   await expect(page.locator('#toast')).toHaveText('Barcelona · Novedad: furgonetas y camiones');
 });
 
@@ -173,7 +176,7 @@ test('un enlace carga su nivel, muestra el resultado y lleva a la lista', async 
   await page.locator('#next').click();
   await expect(page.locator('#win')).toBeHidden();
   await page.locator('#cities .lvl').first().click();
-  await expect(page.locator('#levelTitle')).toHaveText('1. Primera plaza');
+  await expect(page.locator('#levelTitle')).toHaveText('1. Todo recto');
 });
 
 /** Copia el enlace de la partida abierta y lo abre como si fuera otra visita. */
@@ -193,7 +196,7 @@ test('el enlace de un nivel del juego lo abre sin copiarlo en los propios', asyn
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').nth(2).click();
   await shareAndOpen(page);
-  await expect(page.locator('#levelTitle')).toHaveText('3. El callejón');
+  await expect(page.locator('#levelTitle')).toHaveText('3. Primera batería');
   await expect(page.locator('#toast')).toBeHidden();
   await page.locator('#edit').click();
   await expect(page.locator('#ownGrid .lvl')).toHaveCount(0);
@@ -207,7 +210,7 @@ test('un nivel propio se comparte, y su código desaparece de la dirección', as
   await expect.poll(() => new URL(page.url()).hash).toBe('');
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').first().click();
-  await expect(page.locator('#levelTitle')).toHaveText('1. Primera plaza');
+  await expect(page.locator('#levelTitle')).toHaveText('1. Todo recto');
   // El mismo enlace vuelve a funcionar en la página ya abierta
   await page.evaluate((code) => (location.hash = code), hash);
   await expect(page.locator('#levelTitle')).toHaveText('Resuelto');
@@ -233,7 +236,7 @@ test('un reto muestra el tiempo que hay que superar y dice si se consigue', asyn
 test('al compartir un nivel con récord, el enlace reta con ese tiempo', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('');
-  await page.evaluate(() => localStorage.setItem('mejor:Primera plaza', '8.3'));
+  await page.evaluate(() => localStorage.setItem('mejor:Todo recto', '8.3'));
   await expect(async () => {
     await page.locator('#share').click();
     await expect(page.locator('#toast')).toHaveText('Enlace copiado con tu tiempo: 8.3 s', { timeout: 200 });
@@ -242,7 +245,7 @@ test('al compartir un nivel con récord, el enlace reta con ese tiempo', async (
   await page.goto('about:blank');
   await page.goto(new URL(link).hash);
   await expect(page.locator('#rival')).toHaveText('Reto: 8.3 s');
-  await expect(page.locator('#levelTitle')).toHaveText('1. Primera plaza');
+  await expect(page.locator('#levelTitle')).toHaveText('1. Todo recto');
 });
 
 test('al repetir un nivel sale el fantasma del mejor intento, y se puede ocultar', async ({ page }) => {
@@ -316,7 +319,7 @@ test('al recargar la página se sigue en el nivel del enlace, con su reto', asyn
   await page.locator('#edit').click();
   await page.locator('#cities .lvl').nth(2).click();
   await page.reload();
-  await expect(title).toHaveText('3. El callejón');
+  await expect(title).toHaveText('3. Primera batería');
   await expect(page.locator('#rival')).toBeHidden();
 });
 
@@ -661,7 +664,7 @@ test('tras ganar, R repite y espacio sigue, aunque otro botón tenga el foco', a
 
 test('muestra la medalla que se puede conseguir y el tiempo que queda', async ({ page }) => {
   await page.goto('');
-  await expect(page.locator('#medal')).toHaveText('Oro · 9.0 s');
+  await expect(page.locator('#medal')).toHaveText('Oro · 12.0 s');
   await page.keyboard.down('ArrowUp');
-  await expect(page.locator('#medal')).toHaveText(/^Oro · [78]\.\d s$/);
+  await expect(page.locator('#medal')).toHaveText(/^Oro · 1[01]\.\d s$/);
 });

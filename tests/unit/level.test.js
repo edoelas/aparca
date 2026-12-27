@@ -58,7 +58,7 @@ test('la ciudad es opcional y una desconocida se ignora', () => {
   assert.ok(!('ciudad' in normalizeLevel({ ...minimal, ciudad: 'atlantis' })));
   assert.equal(normalizeLevel({ ...minimal, ciudad: 'barcelona' }).ciudad, 'barcelona');
   assert.equal(cityOf(normalizeLevel(minimal)), 'valencia');
-  assert.equal(cityOf(LEVELS_BY_CITY[1].levels[0]), 'barcelona');
+  assert.equal(cityOf(LEVELS_BY_CITY[2].levels[0]), 'barcelona');
 });
 
 test('un JSON mal escrito da errJson con el detalle', () => {
@@ -90,15 +90,24 @@ test('los vehículos aparcados caben en su nivel, sin pisarse', () => {
   }
 });
 
-test('cada ciudad tiene 20 niveles', () => {
-  for (const { city, levels } of LEVELS_BY_CITY) assert.equal(levels.length, 20, city);
+test('cada ciudad tiene 20 niveles, y Castellón, los 5 del tutorial', () => {
+  for (const { city, levels } of LEVELS_BY_CITY) assert.equal(levels.length, city === 'castellon' ? 5 : 20, city);
+});
+
+test('el tutorial va al principio y solo tiene paredes y coches', () => {
+  const [{ city, levels }] = LEVELS_BY_CITY;
+  assert.equal(city, 'castellon');
+  for (const { conos, coches, nombre } of levels) {
+    assert.equal(conos.length, 0, nombre);
+    assert.ok(coches.every(({ tipo }) => !tipo), nombre);
+  }
 });
 
 test('después de las ciudades van los de aparcacoches, con varias plazas', () => {
   const { id, levels } = LEVEL_GROUPS.at(-1);
   assert.equal(id, 'valet');
   assert.ok(levels.every((level) => level.plazas && groupOf(level) === 'valet'));
-  assert.equal(groupOf(LEVELS[0]), 'valencia');
+  assert.equal(groupOf(LEVELS[0]), 'castellon');
   assert.equal(groupOf(normalizeLevel(minimal)), 'valencia');
 });
 

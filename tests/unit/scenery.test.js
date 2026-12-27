@@ -99,7 +99,7 @@ test('ninguna calle cruza el nivel y solo un camino llega hasta él', () => {
 });
 
 test('al enseñar una ciudad sin circuito, arriba se ve su monumento', () => {
-  const landmarks = { valencia: 'hemisferic', barcelona: 'basilica' };
+  const landmarks = { castellon: 'basilica', valencia: 'hemisferic', barcelona: 'basilica' };
   for (const [name, city] of Object.entries(CITY_LOOKS)) {
     const area = { x: -600, y: 0, w: 1000, h: 2000 };
     const { pieces } = layoutScenery(showcaseLimits(city), area, city.showcaseSeed, city);
@@ -109,7 +109,11 @@ test('al enseñar una ciudad sin circuito, arriba se ve su monumento', () => {
 });
 
 test('cada nivel tiene al lado un monumento de su ciudad', () => {
-  const landmarks = { valencia: ['hemisferic', 'church'], barcelona: ['basilica', 'mosaicPlaza'] };
+  const landmarks = {
+    castellon: ['fadri', 'bandstand'],
+    valencia: ['hemisferic', 'church'],
+    barcelona: ['basilica', 'mosaicPlaza'],
+  };
   for (const { name, city, pieces } of layouts) {
     assert.ok(pieces.some(({ kind }) => landmarks[city].includes(kind)), name);
   }

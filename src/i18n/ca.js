@@ -32,6 +32,11 @@ export default {
   errLinkBroken: 'L’enllaç del nivell està incomplet o malmès',
   errLinkRead: 'No s’ha pogut llegir el nivell de l’enllaç',
   levelNames: [
+    'Tot recte',
+    'Una xicoteta desviació',
+    'Primera bateria',
+    'Primera espiga inversa',
+    'Primer paral·lel',
     'Primera plaça',
     'En espiga',
     'El carreró',
@@ -144,6 +149,7 @@ export default {
   city: 'Ciutat',
   decorated: 'Ciutat',
   cities: {
+    castellon: ['Castelló', 'Tutorial: aprén a aparcar'],
     valencia: ['València', 'Entre hortes i tarongers'],
     barcelona: ['Barcelona', 'Novetat: furgonetes i camions'],
   },

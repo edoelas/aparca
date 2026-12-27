@@ -1,10 +1,9 @@
 /* Valencia: huerta con acequias y barracas, naranjos, casas de teja, L'Hemisfèric y una cúpula azul. */
 import { addGarden, addStones } from '../gardens.js';
+import { addHouse, addOrangeGrove } from '../lots.js';
 import { BASE_COLORS } from './base-colors.js';
 
 const MARGIN = 26; // del borde de la parcela a lo que hay dentro
-const HOUSE = { long: 280, short: 180 };
-const TREE_GAP = 62;
 
 const colors = {
   dark: {
@@ -33,26 +32,6 @@ const colors = {
 
 const inner = ({ x, y, w, h }) => ({ x, y, w: w - MARGIN * 2, h: h - MARGIN * 2 });
 
-function addHouse(lot, kit) {
-  const { random } = kit;
-  const isWide = random() < 0.5;
-  const [w, h] = isWide ? [HOUSE.long, HOUSE.short] : [HOUSE.short, HOUSE.long];
-  const room = inner(lot);
-  if (w + 28 > room.w || h + 28 > room.h) return false;
-  const house = {
-    kind: 'house',
-    x: lot.x + (random() - 0.5) * (room.w - w - 28),
-    y: lot.y + (random() - 0.5) * (room.h - h - 28),
-    w,
-    h,
-    color: random(),
-  };
-  addGarden(room, kit);
-  kit.place(house);
-  kit.connect(house);
-  return true;
-}
-
 /** Campo de verduras y, a veces, una barraca al lado. */
 function addField(lot, kit) {
   const { random } = kit;
@@ -66,24 +45,6 @@ function addField(lot, kit) {
   const barraca = { kind: 'barraca', x: lot.x + room.w / 2 - 62, y: lot.y + (random() - 0.5) * (room.h - 200), w: 104, h: 180, color: 0 };
   kit.place(barraca);
   kit.connect(barraca);
-}
-
-function addOrangeGrove(lot, kit) {
-  const room = inner(lot);
-  kit.ground({ kind: 'field', ...room, y: lot.y - 7, h: room.h - 14, color: 0, isBare: true });
-  const fit = (size) => Math.floor((size - 60) / TREE_GAP);
-  const [columns, rows] = [fit(room.w), fit(room.h - 14)];
-  for (let i = 0; i <= columns; i++) {
-    for (let j = 0; j <= rows; j++) {
-      kit.plant({
-        kind: 'orangeTree',
-        x: lot.x + (i - columns / 2) * TREE_GAP,
-        y: lot.y - 7 + (j - rows / 2) * TREE_GAP,
-        radius: 22 + kit.random() * 3,
-        color: kit.random(),
-      });
-    }
-  }
 }
 
 function addPark(lot, kit) {
@@ -135,9 +96,9 @@ export const valencia = {
   landmarks: [addHemisferic, addChurch],
   fillLot(lot, kit) {
     const value = kit.random();
-    if (value < 0.3 && addHouse(lot, kit)) return;
+    if (value < 0.3 && addHouse(inner(lot), kit)) return;
     if (value < 0.55) addField(lot, kit);
-    else if (value < 0.8) addOrangeGrove(lot, kit);
+    else if (value < 0.8) addOrangeGrove(inner(lot), kit);
     else addPark(lot, kit);
   },
   scatter: {

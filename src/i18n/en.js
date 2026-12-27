@@ -32,6 +32,11 @@ export default {
   errLinkBroken: 'The level link is incomplete or damaged',
   errLinkRead: 'The level in the link could not be read',
   levelNames: [
+    'Straight ahead',
+    'A small detour',
+    'First bay parking',
+    'First reverse angle',
+    'First parallel',
     'First spot',
     'Angled bays',
     'The alley',
@@ -144,6 +149,7 @@ export default {
   city: 'City',
   decorated: 'City',
   cities: {
+    castellon: ['Castellón', 'Tutorial: learn to park'],
     valencia: ['Valencia', 'Among orchards and orange trees'],
     barcelona: ['Barcelona', 'New: vans and trucks'],
   },

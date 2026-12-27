@@ -32,6 +32,11 @@ export default {
   errLinkBroken: 'El enlace del nivel está incompleto o dañado',
   errLinkRead: 'No se pudo leer el nivel del enlace',
   levelNames: [
+    'Todo recto',
+    'Un pequeño desvío',
+    'Primera batería',
+    'Primera espiga invertida',
+    'Primer paralelo',
     'Primera plaza',
     'En espiga',
     'El callejón',
@@ -144,6 +149,7 @@ export default {
   city: 'Ciudad',
   decorated: 'Ciudad',
   cities: {
+    castellon: ['Castellón', 'Tutorial: aprende a aparcar'],
     valencia: ['Valencia', 'Entre huertas y naranjos'],
     barcelona: ['Barcelona', 'Novedad: furgonetas y camiones'],
   },

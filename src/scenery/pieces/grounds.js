@@ -1,5 +1,5 @@
 /* Suelos de una parcela. No tienen altura y se dibujan antes que las calles. */
-import { pickFrom } from '../shapes.js';
+import { fillBox, pickFrom } from '../shapes.js';
 
 const BORDER = 13;
 const FURROW = 17;
@@ -54,6 +54,10 @@ export const GROUNDS = {
       ctx.fillStyle = colors.water[0];
       ctx.fillRect(left, top + h + 5, w, 9);
     },
+  },
+  /** Paseo de tierra */
+  walk: {
+    draw: (ctx, { x, y, w, h }, colors) => fillBox(ctx, x, y, w, h, colors.path),
   },
   /** Acera de baldosas */
   paving: {

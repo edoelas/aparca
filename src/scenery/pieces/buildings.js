@@ -43,6 +43,14 @@ function crossOutline({ x, y, w, h }) {
   return points.map(([dx, dy]) => [x + dx, y + dy]);
 }
 
+/** Ocho lados, con uno mirando a cada punto cardinal. */
+function octagon({ x, y, radius }) {
+  return Array.from({ length: 8 }, (_, i) => {
+    const angle = ((i + 0.5) / 8) * Math.PI * 2;
+    return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius];
+  });
+}
+
 /** Forma de ojo, por puntos. */
 function eyeOutline({ x, y, w, h }) {
   const side = (sign) =>
@@ -210,6 +218,61 @@ export const BUILDINGS = {
       fillCircle(ctx, x - radius * 0.15, y - radius * 0.18, radius * 0.72, light);
       fillCircle(ctx, x, y, radius * 0.42, dark);
       fillCircle(ctx, x, y, radius * 0.24, pickFrom(colors.mosaic, color));
+    },
+  },
+  /** Casas de pueblo adosadas: unas con tejado y otras con azotea */
+  terrace: {
+    height: 28,
+    draw(ctx, { x, y, w, h, color }, colors) {
+      const count = Math.max(2, Math.round(w / 72));
+      const width = w / count;
+      for (let i = 0; i < count; i++) {
+        const value = variation(color, i);
+        const cx = x - w / 2 + width * (i + 0.5);
+        if (value < 0.55) {
+          // La cumbrera va a lo largo de la hilera, como en las casas de al lado
+          const [light, dark] = pickFrom(colors.roofs, value / 0.55);
+          fillBox(ctx, cx, y, width, h, light);
+          fillBox(ctx, cx, y + h / 4, width, h / 2, dark);
+          ctx.fillStyle = colors.tiles;
+          for (let at = TILE; at < width; at += TILE) ctx.fillRect(cx - width / 2 + at, y - h / 2, 1.5, h);
+          fillBox(ctx, cx, y, width, 3, colors.tiles);
+        } else {
+          fillBox(ctx, cx, y, width, h, pickFrom(colors.terraces, (value - 0.55) / 0.45));
+          fillBox(ctx, cx + width * 0.18, y - h * 0.2, 20, 16, colors.chimney); // salida a la azotea
+        }
+        ctx.strokeStyle = colors.walls;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx - width / 2, y - h / 2, width, h);
+      }
+    },
+  },
+  /** El Fadrí: campanario de ocho lados con un templete de cerámica arriba */
+  fadri: {
+    height: 62,
+    outline: octagon,
+    draw(ctx, piece, colors) {
+      const [light, dark] = colors.stone;
+      const { x, y, radius } = piece;
+      fillPolygon(ctx, octagon(piece), dark);
+      fillPolygon(ctx, octagon({ ...piece, radius: radius * 0.84 }), light);
+      fillPolygon(ctx, octagon({ ...piece, radius: radius * 0.5 }), dark);
+      fillPolygon(ctx, octagon({ ...piece, radius: radius * 0.4 }), colors.glaze);
+      fillCircle(ctx, x, y, radius * 0.12, colors.white);
+    },
+  },
+  /** Templete de música, con el tejado en gajos */
+  bandstand: {
+    height: 20,
+    outline: octagon,
+    draw(ctx, piece, colors) {
+      const { x, y } = piece;
+      const [light, dark] = colors.roofs[0];
+      const edge = octagon(piece);
+      fillPolygon(ctx, edge, colors.white);
+      const roof = octagon({ ...piece, radius: piece.radius * 0.9 });
+      roof.forEach((point, i) => fillPolygon(ctx, [[x, y], point, roof[(i + 1) % 8]], i % 2 ? light : dark));
+      fillCircle(ctx, x, y, piece.radius * 0.16, colors.glaze);
     },
   },
 };

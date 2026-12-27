@@ -56,12 +56,14 @@ la dirección en cuanto el nivel ha cargado. Si se recarga la página, se sigue 
 
 ## Añadir una ciudad
 
-Los niveles incluidos se agrupan por ciudades, y cada una tiene su propio fondo.
+Los niveles incluidos se agrupan por ciudades, y cada una tiene su propio fondo. Castellón es el tutorial: sus
+cinco niveles enseñan una maniobra cada uno y solo llevan paredes y coches.
 
 1. Añade su nombre a `src/game/cities.js` y sus niveles a `src/game/levels.js`.
 2. Crea su aspecto en `src/scenery/cities/` y regístralo en el `index.js` de esa carpeta, que explica qué
    se puede configurar: calles, colores, monumentos y qué hay en cada parcela. El reparto es común.
-3. Si necesita dibujos nuevos, van en `src/scenery/pieces/`, para que los puedan usar las demás.
+3. Si necesita dibujos nuevos, van en `src/scenery/pieces/`, para que los puedan usar las demás. Las formas
+   de llenar una parcela que sirven a varias ciudades están en `src/scenery/lots.js`.
 4. Pon su nombre y su novedad en `cities`, en los tres idiomas de `src/i18n/`.
 
 ## Despliegue

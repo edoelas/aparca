@@ -2,6 +2,11 @@
    Cada uno es un archivo de src/levels, con el mismo formato que descarga el editor. */
 import { CITIES, DEFAULT_CITY } from './cities.js';
 import { normalizeLevel } from './level.js';
+import todoRecto from '../levels/todo-recto.json' with { type: 'json' };
+import pequenoDesvio from '../levels/pequeno-desvio.json' with { type: 'json' };
+import primeraBateria from '../levels/primera-bateria.json' with { type: 'json' };
+import primeraEspigaInvertida from '../levels/primera-espiga-invertida.json' with { type: 'json' };
+import primerParalelo from '../levels/primer-paralelo.json' with { type: 'json' };
 import primeraPlaza from '../levels/primera-plaza.json' with { type: 'json' };
 import enEspiga from '../levels/en-espiga.json' with { type: 'json' };
 import callejon from '../levels/callejon.json' with { type: 'json' };
@@ -49,6 +54,8 @@ import patioDeVecinos from '../levels/patio-de-vecinos.json' with { type: 'json'
 import nocheDeEstreno from '../levels/noche-de-estreno.json' with { type: 'json' };
 
 const BY_CITY = {
+  // Tutorial: una maniobra nueva en cada nivel, solo con paredes y coches
+  castellon: [todoRecto, pequenoDesvio, primeraBateria, primeraEspigaInvertida, primerParalelo],
   valencia: [
     primeraPlaza,
     enEspiga,
