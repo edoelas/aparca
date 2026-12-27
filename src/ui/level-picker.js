@@ -1,6 +1,6 @@
 /* Lista de niveles: los propios, si hay, y los del juego. */
 import { LEVELS_BY_CITY } from '../game/levels.js';
-import { REQUIRED, nextMedal } from '../game/progress.js';
+import { nextMedal } from '../game/progress.js';
 import { nextGoal } from '../game/score.js';
 import { createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
@@ -8,7 +8,9 @@ import { levelName, ownName, t } from './i18n.js';
 import { hasMotion } from './motion.js';
 import { MEDAL_COLORS } from './palette.js';
 import { drawGame } from './renderer.js';
-import { explainLock, getMedal, isOpen, renderPoints } from './progress.js';
+import {
+  describeCityPoints, describeLock, explainLock, getMedal, isOpen, renderPoints,
+} from './progress.js';
 import { library } from './storage.js';
 import { themeColors } from './theme.js';
 
@@ -28,7 +30,7 @@ const createIcon = (icon) => {
 };
 
 /** Candado con los puntos que hacen falta. */
-const createLock = (points) => createElement('span', 'mark', createIcon('lock'), `${points} ★`);
+const createLock = (index) => createElement('span', 'mark', createIcon('lock'), describeLock(index));
 
 /** Dibujo, nombre y próxima medalla (null si no queda ninguna). El nombre puede venir de un enlace: va siempre como texto. */
 function describe(level, name, goal) {
@@ -131,9 +133,9 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
   }
 
   /** Caja con los niveles de una ciudad, sobre su fondo. */
-  function createCity(city, levels, cards, lock) {
+  function createCity(city, levels, cards, points) {
     const [name, about] = t('cities')[city];
-    const label = createElement('h3', 'label', name, createElement('span', '', about), ...(lock ? [lock] : []));
+    const label = createElement('h3', 'label', name, createElement('span', '', about), points);
     const backdrop = createElement('canvas', 'backdrop');
     const banner = createElement('div', 'banner', label);
     const grid = createElement('div', 'grid', ...cards);
@@ -177,12 +179,15 @@ export function initPicker({ drawCity, onSelect, onSelectOwn, onEdit, onDelete, 
         if (!isOpen(i)) {
           card.classList.add('locked');
           card.setAttribute('aria-disabled', 'true');
-          card.lastChild.replaceWith(createLock(REQUIRED[i]));
+          card.lastChild.replaceWith(createLock(i));
         }
         return card;
       });
       const isLocked = cards.every((card) => card.classList.contains('locked'));
-      return createCity(city, levels, cards, isLocked && createLock(REQUIRED[next - levels.length]));
+      const points = isLocked
+        ? createLock(next - levels.length)
+        : createElement('span', 'mark', describeCityPoints(city, levels));
+      return createCity(city, levels, cards, points);
     });
     $('cities').replaceChildren(...boxes);
     $('cityNav').replaceChildren(...LEVELS_BY_CITY.map(({ city }, i) => createCityLink(city, boxes[i])));

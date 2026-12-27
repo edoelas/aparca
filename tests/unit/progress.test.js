@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LEVELS, LEVELS_BY_CITY } from '../../src/game/levels.js';
 import {
-  REQUIRED, decodeProgress, encodeProgress, isUnlocked, mergeMedals, nextMedal, pointsOf, totalPoints,
+  REQUIRED, decodeProgress, encodeProgress, isUnlocked, lockOf, mergeMedals, nextMedal, pointsOf, totalPoints,
 } from '../../src/game/progress.js';
 import codeOrder from '../../src/game/progress-order.json' with { type: 'json' };
 
@@ -15,16 +15,34 @@ test('bronce da 1 punto, plata 2 y oro 3', () => {
   assert.equal(totalPoints({ [names[0]]: 'oro', [names[1]]: 'bronce', 'Otro nivel': 'oro' }), 4);
 });
 
-test('cada nivel pide 1,7 puntos por nivel anterior, y cada ciudad el 65 % de los posibles', () => {
-  assert.deepEqual(REQUIRED.slice(0, 6), [0, 1, 3, 5, 6, 8]);
+test('cada ciudad pide el 65 % de los puntos anteriores, y cada nivel, 1,7 por cada uno anterior de su ciudad', () => {
   for (const { city, levels } of LEVELS_BY_CITY) {
     const previous = LEVELS.indexOf(levels[0]);
-    assert.equal(REQUIRED[previous], Math.floor((previous * 3 * 65) / 100), city);
+    const required = REQUIRED.slice(previous, previous + levels.length);
+    assert.ok(required.every(({ total }) => total === Math.floor((previous * 3 * 65) / 100)), city);
+    assert.deepEqual(required.slice(0, 5).map(({ inCity }) => inCity), [0, 1, 3, 5, 6], city);
   }
 });
 
 test('con oro en todos los anteriores, siempre se puede seguir', () => {
   names.forEach((name, i) => assert.ok(isUnlocked(i, allWith('oro', i)), name));
+});
+
+test('aunque se llegue con todo en oro, una ciudad se abre poco a poco', () => {
+  for (const { city, levels } of LEVELS_BY_CITY) {
+    const first = LEVELS.indexOf(levels[0]);
+    const openWith = (medals) => levels.filter((_, i) => isUnlocked(first + i, medals)).length;
+    assert.equal(openWith(allWith('oro', first)), 1, city);
+    assert.equal(openWith({ ...allWith('oro', first), [names[first]]: 'bronce' }), 2, city);
+    assert.equal(openWith(allWith('oro', first + 1)), 3, city);
+  }
+});
+
+test('explica si faltan puntos en total o en la ciudad', () => {
+  const valencia = LEVELS.indexOf(LEVELS_BY_CITY[1].levels[0]);
+  assert.deepEqual(lockOf(valencia + 1, allWith('bronce', 6)), { needed: 11, points: 6, city: null });
+  assert.deepEqual(lockOf(valencia + 1, allWith('oro', 6)), { needed: 1, points: 0, city: 'valencia' });
+  assert.equal(lockOf(valencia, allWith('oro', 6)), null);
 });
 
 test('un nivel con medalla no se vuelve a bloquear', () => {

@@ -1,7 +1,7 @@
 /* Puntos del jugador: salen de sus medallas, abren niveles y se pueden copiar en un enlace. */
 import { LEVELS, LEVELS_BY_CITY } from '../game/levels.js';
 import {
-  MAX_POINTS, REQUIRED, decodeProgress, encodeProgress, isUnlocked, mergeMedals, totalPoints,
+  MAX_POINTS, decodeProgress, encodeProgress, isUnlocked, lockOf, mergeMedals, pointsInCity, pointsOf, totalPoints,
 } from '../game/progress.js';
 import { medalFor } from '../game/score.js';
 import { $ } from './dom.js';
@@ -30,6 +30,17 @@ export const getPoints = () => totalPoints(medals);
 export const getMedal = ({ nombre }) => medals[nombre] ?? null;
 export const isOpen = (index) => isUnlocked(index, medals);
 
+/** Lo que pide un nivel bloqueado, como "5 ★ en Valencia", o null si está abierto. */
+export function describeLock(index) {
+  const lock = lockOf(index, medals);
+  if (!lock) return null;
+  return lock.city ? fill('pointsInCity', { n: lock.needed, city: t('cities')[lock.city][0] }) : `${lock.needed} ★`;
+}
+
+/** Puntos conseguidos en una ciudad, de los posibles. */
+export const describeCityPoints = (city, levels) =>
+  fill('pointsOf', { n: pointsInCity(medals, city), total: levels.length * pointsOf('oro') });
+
 /** Añade medallas y devuelve los puntos ganados y los niveles que se acaban de abrir. */
 function addMedals(more) {
   const points = getPoints();
@@ -49,12 +60,12 @@ export function describeReward({ gained, opened }, nextIndex) {
   if (newCity) lines.push(fill('unlocked', { what: t('cities')[newCity.city][0] }));
   else if (opened.length === 1) lines.push(fill('unlocked', { what: titleOf(opened[0]) }));
   else if (opened.length) lines.push(fill('unlockedMany', { n: opened.length }));
-  else if (!isOpen(nextIndex)) lines.push(fill('opensWith', { what: titleOf(nextIndex), n: REQUIRED[nextIndex] }));
+  else if (!isOpen(nextIndex)) lines.push(fill('opensWith', { what: titleOf(nextIndex), needed: describeLock(nextIndex) }));
   return lines;
 }
 
 export const explainLock = (index) =>
-  showToast(fill('needPoints', { n: REQUIRED[index], total: getPoints() }));
+  showToast(fill('needPoints', { needed: describeLock(index), points: lockOf(index, medals).points }));
 
 /** Recupera el progreso de un enlace, sin perder el que ya hubiera. */
 export function restoreProgress(code) {

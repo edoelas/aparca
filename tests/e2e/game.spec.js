@@ -405,7 +405,7 @@ test.describe('al empezar de cero', () => {
     const cards = page.locator('#cities .lvl');
     await expect(cards.nth(2)).not.toHaveClass(/locked/);
     await cards.nth(3).click({ force: true });
-    await expect(page.locator('#toast')).toHaveText('Necesitas 5 ★ y tienes 3 ★');
+    await expect(page.locator('#toast')).toHaveText('Necesitas 5 ★ en Castellón y tienes 3');
     await expect(page.locator('#levels')).toBeVisible();
   });
 
@@ -414,7 +414,7 @@ test.describe('al empezar de cero', () => {
     const first = { ...solved, nombre: LEVELS[0].nombre, conos: [[160, 240]], tiempos: { oro: 1, plata: 1, bronce: 1 } };
     await page.route('**/levels/todo-recto.json', (route) => route.fulfill({ json: JSON.parse(formatLevel(first)) }));
     await page.goto('');
-    await expect(page.locator('#win .reward')).toHaveText(['«2. Primera plaza» se abre con 1 ★']);
+    await expect(page.locator('#win .reward')).toHaveText(['«2. Primera plaza» se abre con 1 ★ en Castellón']);
     await expect(page.locator('#next')).toContainText('Niveles');
     await page.keyboard.press('Space');
     await expect(page.locator('#levels')).toBeVisible();
@@ -432,6 +432,13 @@ test.describe('al empezar de cero', () => {
     await page.locator('#edit').click();
     await page.locator('.city').nth(1).locator('.lvl').first().click();
     await expect(page.locator('#levelTitle')).toContainText('El callejón');
+    // Con puntos de sobra, el resto de la ciudad se abre según se avanza en ella
+    await page.locator('#edit').click();
+    const valencia = page.locator('.city').nth(1);
+    await expect(valencia.locator('.label .mark')).toHaveText('0 de 51 ★');
+    await expect(valencia.locator('.lvl').nth(1)).toHaveClass(/locked/);
+    await expect(valencia.locator('.lvl').nth(1).locator('.mark')).toHaveText('1 ★ en Valencia');
+    await expect(page.locator('.city').nth(2).locator('.label .mark')).toHaveText('44 ★');
     await page.evaluate(() => (location.hash = 'p1-zz'));
     await expect(page.locator('#toast')).toHaveText('El código de progreso está dañado');
     await expect(page.locator('#points')).toHaveText('★ 18');

@@ -48,8 +48,9 @@ la dirección en cuanto el nivel ha cargado. Si se recarga la página, se sigue 
 Cada nivel del juego da 1 punto con bronce, 2 con plata y 3 con oro. Los puntos no se gastan: al llegar a cierta
 cantidad se abren más niveles. Las dos reglas están al principio de `src/game/progress.js`:
 
-- **Un nivel** pide 1,7 puntos por cada nivel anterior.
-- **Una ciudad** pide el 65 % de los puntos posibles en los niveles anteriores.
+- **Una ciudad** pide el 65 % de los puntos posibles en las anteriores.
+- **Un nivel** pide, además, 1,7 puntos por cada nivel anterior de su ciudad, conseguidos en ella: así se van
+  abriendo poco a poco, aunque se llegue con puntos de sobra.
 
 Al tocar los puntos se copia un enlace (`#p1-…`) con la medalla de cada nivel, para recuperar el progreso en otro
 navegador. Usa el orden de `src/game/progress-order.json`, al que solo se puede añadir por el final. Un nivel
