@@ -17,7 +17,7 @@
   "paredes": [],
   "coches": [],
   "conos": [],
-  "tiempos": {"oro":21,"plata":31,"bronce":48},
+  "tiempos": {"oro":16,"plata":23,"bronce":34},
   "inicio": {"x":60,"y":515,"dir":90},
   "meta": {"x":375,"y":45,"dir":90,"ancho":58,"largo":104},
   "lineas": []

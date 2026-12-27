@@ -155,7 +155,7 @@
     [86,559],
     [111,559]
   ],
-  "tiempos": {"oro":25,"plata":38,"bronce":58},
+  "tiempos": {"oro":17,"plata":25,"bronce":37},
   "inicio": {"x":73,"y":493,"dir":0},
   "meta": {"x":281,"y":246,"dir":53,"ancho":66,"largo":112},
   "lineas": []

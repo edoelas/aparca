@@ -16,7 +16,7 @@
     [20,500],
     [340,500]
   ],
-  "tiempos": {"oro":18,"plata":27,"bronce":42},
+  "tiempos": {"oro":11,"plata":16,"bronce":24},
   "inicio": {"x":180,"y":440,"dir":0},
   "meta": {"x":120,"y":66,"dir":0,"ancho":60,"largo":100},
   "lineas": [

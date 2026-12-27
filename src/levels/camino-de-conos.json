@@ -125,7 +125,7 @@
     [489,110],
     [489,135]
   ],
-  "tiempos": {"oro":22,"plata":33,"bronce":51},
+  "tiempos": {"oro":15,"plata":22,"bronce":32},
   "inicio": {"x":85,"y":530,"dir":90},
   "meta": {"x":415,"y":110,"dir":90,"ancho":66,"largo":112},
   "lineas": []

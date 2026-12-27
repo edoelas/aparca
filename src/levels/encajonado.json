@@ -16,7 +16,7 @@
   "conos": [
     [130,18]
   ],
-  "tiempos": {"oro":17,"plata":26,"bronce":40},
+  "tiempos": {"oro":6,"plata":9,"bronce":13},
   "inicio": {"x":226,"y":200,"dir":0},
   "meta": {"x":34,"y":110,"dir":0,"ancho":54,"largo":116},
   "lineas": []
