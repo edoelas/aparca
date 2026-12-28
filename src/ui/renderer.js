@@ -134,19 +134,19 @@ function drawFallenCone(ctx, cone) {
   ctx.restore();
 }
 
-/** Flecha de una plaza con sentido: hacia dónde va el morro. Con "outline", se distingue encima de un coche. */
-function drawArrow(ctx, outline = null) {
+const MARK_EDGE = '#0a7a48'; // borde del número y la flecha, para que se lean sobre cualquier fondo
+
+/** Flecha de una plaza con sentido: hacia dónde va el morro. */
+function drawArrow(ctx) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(2, -12);
   ctx.lineTo(16, 0);
   ctx.lineTo(2, 12);
-  if (outline) {
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 9;
-    ctx.stroke();
-  }
+  ctx.strokeStyle = MARK_EDGE;
+  ctx.lineWidth = 8;
+  ctx.stroke();
   ctx.strokeStyle = GOAL_COLOR;
   ctx.lineWidth = 5;
   ctx.stroke();
@@ -183,22 +183,19 @@ function drawLines(ctx, lines) {
 }
 
 const NUMBER_SIZE = 34;
-const MARK_EDGE = '#10231a'; // para distinguir el número y la flecha encima de un coche
 
 /** Número de turno con el estilo de la flecha, siempre derecho aunque gire la cámara. */
-function drawNumber(ctx, x, y, number, upright, outline) {
+function drawNumber(ctx, x, y, number, upright) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(upright);
   ctx.font = `700 ${NUMBER_SIZE}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  if (outline) {
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 5;
-    ctx.strokeStyle = outline;
-    ctx.strokeText(number, 0, 2);
-  }
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = MARK_EDGE;
+  ctx.strokeText(number, 0, 2);
   ctx.fillStyle = GOAL_COLOR;
   ctx.fillText(number, 0, 2);
   ctx.restore();
@@ -210,7 +207,6 @@ function drawTurns(ctx, { goals, taken, parked }, visible, view) {
   for (const i of visible) {
     const goal = goals[i];
     const isCovered = [...parked.keys()].some((other) => goalsOverlap(goals[other], goal));
-    const outline = isCovered ? MARK_EDGE : null;
     const angle = toRadians(goal.dir);
     // Dos cifras necesitan más sitio cuando la flecha queda a su lado
     const wide = i >= 9 ? 3 * Math.abs(Math.cos(angle - upright)) : 0;
@@ -221,10 +217,10 @@ function drawTurns(ctx, { goals, taken, parked }, visible, view) {
       ctx.save();
       ctx.translate(goal.x, goal.y);
       ctx.rotate(angle);
-      drawArrow(ctx, outline);
+      drawArrow(ctx);
       ctx.restore();
     }
-    drawNumber(ctx, goal.x - Math.cos(angle) * back, goal.y - Math.sin(angle) * back, i + 1, upright, outline);
+    drawNumber(ctx, goal.x - Math.cos(angle) * back, goal.y - Math.sin(angle) * back, i + 1, upright);
     ctx.restore();
   }
 }
