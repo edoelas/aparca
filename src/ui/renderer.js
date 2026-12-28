@@ -2,7 +2,7 @@
 import { cameraReach, cameraView } from '../game/camera.js';
 import { carCenter, carOutline, parkedOutline } from '../game/car.js';
 import { bounds, convexHull, toRadians } from '../game/geometry.js';
-import { goalOutline, goalsOverlap } from '../game/goals.js';
+import { goalsOverlap, visibleAt } from '../game/goals.js';
 import { CONE_RADIUS, parkedGoal } from '../game/simulation.js';
 import { LIGHT, fillRoundRect, tracePolygon } from './drawing.js';
 import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
@@ -183,91 +183,49 @@ function drawLines(ctx, lines) {
 }
 
 const NUMBER_SIZE = 34;
-const NUMBER_EDGE = '#10231a';
-const SAME_SPOT = 24; // plazas con los centros más cerca que esto comparten sitio para los números
+const MARK_EDGE = '#10231a'; // para distinguir el número y la flecha encima de un coche
 
-/** Plazas en orden: la del turno resaltada y las siguientes debajo, tenues. Donde se pisan solo se ve la primera. */
-function drawOrderedGoals(ctx, { goals, taken }, floor, current) {
-  for (let i = goals.length - 1; i >= taken.size; i--) {
-    ctx.fillStyle = floor;
-    fillPolygon(ctx, goalOutline(goals[i]));
-    if (i === taken.size) {
-      drawGoal(ctx, { ...goals[i], unSentido: false }, goals[i] === current);
-    } else {
-      ctx.save();
-      ctx.globalAlpha = 0.45;
-      drawGoal(ctx, { ...goals[i], unSentido: false }, false);
-      ctx.restore();
-    }
-  }
-}
-
-/** Número de turno, siempre derecho aunque gire la cámara. */
-function drawNumber(ctx, [x, y], number, isCurrent, scale, upright) {
+/** Número de turno con el estilo de la flecha, siempre derecho aunque gire la cámara. */
+function drawNumber(ctx, x, y, number, upright, outline) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(upright);
-  ctx.scale(scale, scale);
-  ctx.font = `800 ${NUMBER_SIZE}px system-ui, sans-serif`;
+  ctx.font = `700 ${NUMBER_SIZE}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 6;
-  ctx.strokeStyle = NUMBER_EDGE;
-  ctx.strokeText(number, 0, 2);
-  ctx.fillStyle = isCurrent ? GOAL_COLOR : '#fff';
+  if (outline) {
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = outline;
+    ctx.strokeText(number, 0, 2);
+  }
+  ctx.fillStyle = GOAL_COLOR;
   ctx.fillText(number, 0, 2);
   ctx.restore();
 }
 
-/**
- * Número y flecha de cada turno, encima de los coches aparcados. Una plaza sola lleva la flecha en su sitio de
- * siempre y el número detrás; las que comparten lugar se reparten el largo, cada número con su flecha al lado.
- */
-function drawTurns(ctx, { goals, taken, parked }, view) {
+/** Número de cada plaza, encima de los coches aparcados. Si tiene sentido, detrás de la flecha, en su parte ancha. */
+function drawTurns(ctx, { goals, taken, parked }, visible, view) {
   const upright = -Math.atan2(view[1], view[0]);
-  const spots = [];
-  goals.forEach((goal, i) => {
-    if (i < taken.size) return;
-    const spot = spots.find(([first]) => Math.hypot(first.goal.x - goal.x, first.goal.y - goal.y) < SAME_SPOT);
-    const turn = { index: i, goal };
-    if (spot) spot.push(turn);
-    else spots.push([turn]);
-  });
-  for (const spot of spots) {
-    const { x, y, dir, largo } = spot[0].goal;
-    const isCovered = [...parked.keys()].some((i) => goalsOverlap(goals[i], spot[0].goal));
-    const angle = toRadians(dir);
-    // De arriba abajo o de izquierda a derecha, mire hacia donde mire la plaza
-    const flip = Math.sin(angle) < -0.01 || (Math.abs(Math.sin(angle)) < 0.01 && Math.cos(angle) < 0) ? -1 : 1;
-    const [ux, uy] = [Math.cos(angle) * flip, Math.sin(angle) * flip]; // a lo largo
-    const at = (along, across) => [x + ux * along + uy * across, y + uy * along - ux * across];
-    const step = Math.min(46, (largo - 12) / spot.length);
-    const scale = Math.min(1, step / 36);
-    spot.forEach(({ index, goal }, i) => {
-      const isCurrent = index === taken.size;
-      const isAlone = spot.length === 1;
-      const along = (i - (spot.length - 1) / 2) * step;
-      const facing = toRadians(goal.dir);
-      let number = at(along, 0);
-      if (goal.unSentido) {
-        // El centro de la flecha no está en su origen, sino algo más adelante
-        const [cx, cy] = isAlone ? [x, y] : at(along, -16);
-        const size = isAlone ? 1 : scale * 0.75; // al lado del número, para que quepan los dos
-        const back = isAlone ? 0 : 9 * size;
-        ctx.save();
-        ctx.globalAlpha = isCurrent ? 1 : 0.75;
-        ctx.translate(cx - Math.cos(facing) * back, cy - Math.sin(facing) * back);
-        ctx.rotate(facing);
-        ctx.scale(size, size);
-        drawArrow(ctx, isCovered ? NUMBER_EDGE : null);
-        ctx.restore();
-        number = isAlone ? [x - Math.cos(facing) * 22, y - Math.sin(facing) * 22] : at(along, 12);
-      }
-      // Dos cifras ocupan el doble
-      const fit = !isAlone && goal.unSentido && index >= 9 ? 0.65 : 1;
-      drawNumber(ctx, number, index + 1, isCurrent, isAlone ? 1 : scale * fit, upright);
-    });
+  for (const i of visible) {
+    const goal = goals[i];
+    const isCovered = [...parked.keys()].some((other) => goalsOverlap(goals[other], goal));
+    const outline = isCovered ? MARK_EDGE : null;
+    const angle = toRadians(goal.dir);
+    // Dos cifras necesitan más sitio cuando la flecha queda a su lado
+    const wide = i >= 9 ? 8 * Math.abs(Math.cos(angle - upright)) : 0;
+    const back = goal.unSentido ? 23 + wide : 0;
+    ctx.save();
+    ctx.globalAlpha = i === taken.size || isCovered ? 1 : 0.8;
+    if (goal.unSentido) {
+      ctx.save();
+      ctx.translate(goal.x, goal.y);
+      ctx.rotate(angle);
+      drawArrow(ctx, outline);
+      ctx.restore();
+    }
+    drawNumber(ctx, goal.x - Math.cos(angle) * back, goal.y - Math.sin(angle) * back, i + 1, upright, outline);
+    ctx.restore();
   }
 }
 
@@ -374,6 +332,7 @@ function fitView(canvas, level, frame, camera) {
  * @param ghost posición del fantasma, si se ve
  * @param frame elemento en cuyo hueco se encaja el nivel, si el lienzo es más grande
  * @param camera punto y ángulo a los que mira la cámara que gira; sin ella, el nivel se ve fijo y entero
+ * @param turn si las plazas van en orden, la que se muestra aunque haya otra antes en su sitio
  * @param drawBackground recibe el contexto, la transformación y, si la cámara gira, la zona del nivel que
  *   puede llegar a verse; sin él, el fondo queda liso
  */
@@ -382,7 +341,7 @@ export function drawGame(
   game,
   colors,
   {
-    car = game.car, effects = null, ghost = null, camera = null, drawBackground = null, frame = canvas,
+    car = game.car, effects = null, ghost = null, camera = null, turn, drawBackground = null, frame = canvas,
   } = {},
 ) {
   const ctx = canvas.getContext('2d');
@@ -404,8 +363,14 @@ export function drawGame(
   ctx.clip();
   const current = parkedGoal(game);
   const isOrdered = Boolean(level.enOrden) && !game.won;
+  const visible = isOrdered ? visibleAt(goals, taken.size, turn) : [];
   if (isOrdered) {
-    drawOrderedGoals(ctx, game, colors.floor, current);
+    for (const i of visible) {
+      // El sentido se dibuja después, junto al número
+      ctx.globalAlpha = i === taken.size ? 1 : 0.45;
+      drawGoal(ctx, { ...goals[i], unSentido: false }, goals[i] === current);
+      ctx.globalAlpha = 1;
+    }
   } else {
     goals.forEach((goal, i) => {
       // Al terminar, la última plaza sigue iluminada
@@ -433,7 +398,7 @@ export function drawGame(
     drawVehicle(ctx, { ...gone, angle: toRadians(gone.dir) }, PLAYER_COLOR);
     ctx.globalAlpha = 1;
   }
-  if (isOrdered) drawTurns(ctx, game, view);
+  if (isOrdered) drawTurns(ctx, game, visible, view);
   if (ghost) {
     ctx.globalAlpha = GHOST_OPACITY;
     drawVehicle(ctx, ghost, PLAYER_COLOR);

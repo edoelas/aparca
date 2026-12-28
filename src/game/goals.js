@@ -24,3 +24,15 @@ export function occupiedAt(goals, turn) {
   }
   return occupied;
 }
+
+/**
+ * Plazas que se muestran en un turno, si se ocupan en orden: de las que están en el mismo sitio, solo la siguiente.
+ * @param first posición en la lista de una plaza que se muestra en cualquier caso
+ */
+export function visibleAt(goals, turn, first = turn) {
+  const visible = [first];
+  for (let i = turn; i < goals.length; i++) {
+    if (i !== first && !visible.some((other) => goalsOverlap(goals[other], goals[i]))) visible.push(i);
+  }
+  return visible;
+}

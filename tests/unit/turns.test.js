@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { findProblem } from '../../src/editor/level-check.js';
 import { LevelEditor } from '../../src/editor/level-editor.js';
 import { layoutKey } from '../../src/game/ghost.js';
-import { goalsOverlap, occupiedAt } from '../../src/game/goals.js';
+import { goalsOverlap, occupiedAt, visibleAt } from '../../src/game/goals.js';
 import { formatLevel, parseLevel } from '../../src/game/level.js';
 import { placeCar } from '../../src/game/car.js';
 import { createGame, isParked, startIsBlocked, stepGame } from '../../src/game/simulation.js';
@@ -60,6 +60,12 @@ test('qué plazas siguen ocupadas en cada turno', () => {
   const goals = [spot(100, 150), spot(300, 150), spot(110, 150, 90), spot(160, 400)];
   assert.deepEqual([0, 1, 2, 3].map((turn) => occupiedAt(goals, turn)), [[], [0], [1], [1, 2]]);
   assert.ok(!goalsOverlap(spot(100, 150), spot(160, 150)), 'pegadas no se pisan');
+});
+
+test('de las plazas que comparten sitio solo se muestra la siguiente', () => {
+  const goals = [spot(100, 150), spot(300, 150), spot(100, 150, 180), spot(100, 150), spot(300, 150)];
+  assert.deepEqual([0, 1, 2, 3, 4].map((turn) => visibleAt(goals, turn)), [[0, 1], [1, 2], [2, 4], [3, 4], [4]]);
+  assert.deepEqual(visibleAt(goals, 0, 3), [3, 1]); // en el editor, la elegida
 });
 
 test('"enOrden" es opcional, se conserva y no aparece sin varias plazas', () => {

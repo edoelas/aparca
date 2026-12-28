@@ -97,7 +97,9 @@ export function initDraftCanvas(editor) {
 
   function render() {
     if (!canvas.offsetParent) return; // el dibujo no está a la vista
-    view = drawGame(canvas, createGame(editor.level), themeColors());
+    view = drawGame(canvas, createGame(editor.level), themeColors(), {
+      turn: editor.turn ? editor.turn - 1 : undefined, // la elegida, aunque comparta sitio con otras
+    });
     editor.unit = devicePixels() / view[0];
     const ctx = canvas.getContext('2d');
     ctx.setTransform(...view);
