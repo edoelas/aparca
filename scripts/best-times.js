@@ -11,7 +11,7 @@ import { isMainThread, parentPort } from 'node:worker_threads';
 import { parseArgs } from 'node:util';
 import { formatLevel } from '../src/game/level.js';
 import { SHARE_URL, addReplay, encodeLevel } from '../src/game/level-link.js';
-import { LEVELS } from '../src/game/levels.js';
+import { HIDDEN_LEVELS, LEVELS } from '../src/game/levels.js';
 import { recordStep } from '../src/game/replay.js';
 import { medalTimes } from './medals.js';
 import { playRoute, race, routeTime } from './racer.js';
@@ -21,7 +21,8 @@ import { runInWorkers } from './worker-pool.js';
 
 const FOLDER = new URL('../src/levels/', import.meta.url);
 
-const levelNamed = (name) => LEVELS.find(({ nombre }) => nombre === name);
+const ALL = [...LEVELS, ...HIDDEN_LEVELS];
+const levelNamed = (name) => ALL.find(({ nombre }) => nombre === name);
 const describe = ({ oro, plata, bronce }) => `${oro} / ${plata} / ${bronce}`;
 
 function report({ nombre, tiempos }, time) {
@@ -45,7 +46,7 @@ async function search(names, seconds, routes) {
     else if (known === Infinity) delete routes[nombre];
     console.log(`[${++done}/${tasks.length}] ${report(level, Math.min(known, found?.time ?? Infinity))}`);
   });
-  await saveRoutes(routes, LEVELS.map(({ nombre }) => nombre));
+  await saveRoutes(routes, ALL.map(({ nombre }) => nombre));
 }
 
 /** Cambia solo la línea de los tiempos en el archivo de cada nivel. */

@@ -79,6 +79,8 @@ Después, si hace falta:
 - **Recalcular las medallas**: con `--medals`, a partir de la ruta guardada. La regla está en `scripts/medals.js`: el oro pide acercarse a la
   mejor ruta; la plata sale en pocos intentos, y el bronce, conduciendo con calma. Sustituye los tiempos puestos a mano.
 - **Ver la mejor ruta**: con `--link` da el enlace a su repetición.
+- **Ocultarlo**: pon `"oculto": true` en su archivo. No sale en la lista ni cuenta para los puntos, pero se puede
+  jugar con su enlace. Para mostrarlo, quita esa línea.
 - **Quitarlo**: borra su archivo, su línea de `src/levels/index.json` y la de `src/i18n/level-names.json`. Deja la
   de `src/game/progress-order.json`, que mantiene en su sitio las demás.
 

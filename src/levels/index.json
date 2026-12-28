@@ -24,7 +24,8 @@
     "doble-fila",
     "eslalon-marcha-atras",
     "dos-manzanas",
-    "espiral-de-conos"
+    "espiral-de-conos",
+    "el-peaje"
   ],
   "barcelona": [
     "flota-de-reparto",
@@ -60,6 +61,8 @@
     "fondo-de-saco",
     "cordon-completo",
     "patio-de-vecinos",
-    "noche-de-estreno"
+    "noche-de-estreno",
+    "inversion",
+    "plan-maestro"
   ]
 }

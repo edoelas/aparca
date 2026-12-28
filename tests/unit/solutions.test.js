@@ -3,13 +3,13 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { LEVELS } from '../../src/game/levels.js';
+import { HIDDEN_LEVELS, LEVELS } from '../../src/game/levels.js';
 import { followSolution } from './driver.js';
 
 const file = new URL('../fixtures/solutions.json', import.meta.url);
 const solutions = JSON.parse(await readFile(file, 'utf8'));
 
-for (const level of LEVELS) {
+for (const level of [...LEVELS, ...HIDDEN_LEVELS]) {
   test(`"${level.nombre}" tiene solución`, () => {
     const solution = solutions[level.nombre];
     assert.ok(solution, 'falta la solución: ejecuta "npm run solve"');

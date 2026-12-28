@@ -5,7 +5,7 @@ import { access, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { findProblem } from '../src/editor/level-check.js';
 import { formatLevel, parseLevel } from '../src/game/level.js';
-import { LEVELS, LEVELS_BY_CITY } from '../src/game/levels.js';
+import { HIDDEN_LEVELS, LEVELS, LEVELS_BY_CITY } from '../src/game/levels.js';
 import es from '../src/i18n/es.js';
 import { readSolutions, saveSolutions, solve } from './solver.js';
 import { medalTimes } from './medals.js';
@@ -38,7 +38,7 @@ try {
 const { nombre } = level;
 const file = toFilename(nombre);
 if (!file) stop('El nivel no tiene nombre: pónselo en los ajustes del editor');
-if (LEVELS.some((other) => other.nombre === nombre)) stop(`Ya hay un nivel que se llama "${nombre}"`);
+if ([...LEVELS, ...HIDDEN_LEVELS].some((other) => other.nombre === nombre)) stop(`Ya hay un nivel que se llama "${nombre}"`);
 const target = new URL(`../src/levels/${file}.json`, import.meta.url);
 if (file === 'index' || (await access(target).then(() => true, () => false))) stop(`Ya existe src/levels/${file}.json: cambia el nombre`);
 const problem = findProblem(level);
@@ -62,7 +62,10 @@ await writeFile(CODES, `${JSON.stringify(codes, null, 2)}\n`);
 await writeFile(target, `${formatLevel(level)}\n`);
 await writeFile(ORDER, `${JSON.stringify(order, null, 2)}\n`);
 await writeFile(NAMES, `{\n${names.map(([key, value]) => `  ${JSON.stringify(key)}: ${JSON.stringify(value)}`).join(',\n')}\n}\n`);
-const allNames = LEVELS_BY_CITY.flatMap(({ city: id, levels }) => [...levels.map((other) => other.nombre), ...(id === city ? [nombre] : [])]);
+const allNames = [
+  ...LEVELS_BY_CITY.flatMap(({ city: id, levels }) => [...levels.map((other) => other.nombre), ...(id === city ? [nombre] : [])]),
+  ...HIDDEN_LEVELS.map((other) => other.nombre),
+];
 await saveSolutions({ ...(await readSolutions()), [nombre]: solution }, allNames);
 await saveRoutes({ ...(await readRoutes()), [nombre]: fastest.route }, allNames);
 const { oro, plata, bronce } = level.tiempos;

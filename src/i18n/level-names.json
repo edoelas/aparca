@@ -51,5 +51,8 @@
   "Camino de conos": {"en":"Cone path","ca":"Camí de cons"},
   "Espiral de conos": {"en":"Cone spiral","ca":"Espiral de cons"},
   "Primeras maniobras": {"en":"First manoeuvres","ca":"Primeres maniobres"},
-  "Detrás del camión": {"en":"Behind the truck","ca":"Darrere del camió"}
+  "Detrás del camión": {"en":"Behind the truck","ca":"Darrere del camió"},
+  "El peaje": {"en":"The toll","ca":"El peatge"},
+  "Inversión": {"en":"Investment","ca":"Inversió"},
+  "Plan maestro": {"en":"Master plan","ca":"Pla mestre"}
 }

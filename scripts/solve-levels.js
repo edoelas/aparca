@@ -2,10 +2,12 @@
    Uso: npm run solve            busca las que faltan o ya no sirven
         npm run solve -- --all   las busca todas de nuevo */
 import { isMainThread, parentPort } from 'node:worker_threads';
-import { LEVELS } from '../src/game/levels.js';
+import { HIDDEN_LEVELS, LEVELS } from '../src/game/levels.js';
 import { followSolution } from '../tests/unit/driver.js';
 import { isPerfect, readSolutions, saveSolutions, solve } from './solver.js';
 import { runInWorkers } from './worker-pool.js';
+
+const ALL = [...LEVELS, ...HIDDEN_LEVELS];
 
 async function main() {
   const solutions = await readSolutions();
@@ -13,11 +15,11 @@ async function main() {
     !process.argv.includes('--all') &&
     solutions[level.nombre] &&
     isPerfect(followSolution(level, solutions[level.nombre]));
-  const pending = LEVELS.filter((level) => !isSolved(level));
+  const pending = ALL.filter((level) => !isSolved(level));
   await runInWorkers(import.meta.url, pending, ({ nombre, solution }) => {
     solutions[nombre] = solution;
   });
-  for (const level of LEVELS) {
+  for (const level of ALL) {
     const solution = solutions[level.nombre];
     if (solution) {
       console.log(`✔ ${level.nombre}`);
@@ -26,7 +28,7 @@ async function main() {
       console.log(`✖ ${level.nombre}: no se ha encontrado solución`);
     }
   }
-  await saveSolutions(solutions, LEVELS.map(({ nombre }) => nombre));
+  await saveSolutions(solutions, ALL.map(({ nombre }) => nombre));
 }
 
 if (isMainThread) {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { CITIES } from '../../src/game/cities.js';
-import { LEVELS } from '../../src/game/levels.js';
+import { HIDDEN_LEVELS, LEVELS } from '../../src/game/levels.js';
 import { MEDALS } from '../../src/game/score.js';
 import ca from '../../src/i18n/ca.js';
 import en from '../../src/i18n/en.js';
@@ -12,7 +12,7 @@ import levelNames from '../../src/i18n/level-names.json' with { type: 'json' };
 const root = new URL('../../', import.meta.url);
 
 test('cada nivel tiene su nombre en inglés y en catalán', () => {
-  assert.deepEqual(Object.keys(levelNames).sort(), LEVELS.map((level) => level.nombre).sort());
+  assert.deepEqual(Object.keys(levelNames).sort(), [...LEVELS, ...HIDDEN_LEVELS].map((level) => level.nombre).sort());
   for (const [name, { en: english, ca: catalan }] of Object.entries(levelNames)) assert.ok(english && catalan, name);
 });
 

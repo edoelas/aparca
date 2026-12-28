@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
-import { readdir } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { CITIES } from '../../src/game/cities.js';
 import { isInside, polygonsTouch, rect } from '../../src/game/geometry.js';
 import { LevelError, formatLevel, normalizeLevel, parseLevel } from '../../src/game/level.js';
-import { LEVELS, LEVELS_BY_CITY, cityOf } from '../../src/game/levels.js';
+import { HIDDEN_LEVELS, LEVELS, LEVELS_BY_CITY, cityOf } from '../../src/game/levels.js';
 import { goalsOf } from '../../src/game/goals.js';
+import { MAX_POINTS } from '../../src/game/progress.js';
 import { createGame, isParked, obstaclesHit, startIsBlocked } from '../../src/game/simulation.js';
 import { parkedOutline, placeCar } from '../../src/game/car.js';
 import { makeLevel } from './helpers.js';
@@ -130,6 +131,17 @@ test('startIsBlocked detecta una salida sobre un obstáculo', () => {
 
 test('todos los archivos de niveles están en el juego', async () => {
   const files = await readdir(new URL('../../src/levels/', import.meta.url));
-  assert.equal(files.length - 1, LEVELS.length); // sin contar index.json
-  assert.equal(new Set(LEVELS.map((level) => level.nombre)).size, LEVELS.length); // guardan el récord
+  const all = [...LEVELS, ...HIDDEN_LEVELS];
+  assert.equal(files.length - 1, all.length); // sin contar index.json
+  assert.equal(new Set(all.map((level) => level.nombre)).size, all.length); // guardan el récord
+});
+
+test('un nivel oculto no sale en el juego ni cuenta para los puntos', async () => {
+  const folder = new URL('../../src/levels/', import.meta.url);
+  const files = (await readdir(folder)).filter((file) => file !== 'index.json');
+  const texts = await Promise.all(files.map((file) => readFile(new URL(file, folder), 'utf8')));
+  const hidden = texts.map((text) => JSON.parse(text)).filter(({ oculto }) => oculto).map(({ nombre }) => nombre);
+  assert.deepEqual(HIDDEN_LEVELS.map(({ nombre }) => nombre).sort(), hidden.sort());
+  assert.ok(!LEVELS.some(({ nombre }) => hidden.includes(nombre)));
+  assert.equal(MAX_POINTS, LEVELS.length * 3);
 });
