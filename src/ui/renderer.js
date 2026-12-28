@@ -213,7 +213,7 @@ function drawTurns(ctx, { goals, taken, parked }, visible, view) {
     const outline = isCovered ? MARK_EDGE : null;
     const angle = toRadians(goal.dir);
     // Dos cifras necesitan más sitio cuando la flecha queda a su lado
-    const wide = i >= 9 ? 8 * Math.abs(Math.cos(angle - upright)) : 0;
+    const wide = i >= 9 ? 3 * Math.abs(Math.cos(angle - upright)) : 0;
     const back = goal.unSentido ? 23 + wide : 0;
     ctx.save();
     ctx.globalAlpha = i === taken.size || isCovered ? 1 : 0.8;
