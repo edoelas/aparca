@@ -2,7 +2,7 @@
 import { cameraReach, cameraView } from '../game/camera.js';
 import { carCenter, carOutline, parkedOutline } from '../game/car.js';
 import { bounds, convexHull, toRadians } from '../game/geometry.js';
-import { goalsOverlap, visibleAt } from '../game/goals.js';
+import { visibleAt } from '../game/goals.js';
 import { CONE_RADIUS, parkedGoal } from '../game/simulation.js';
 import { LIGHT, fillRoundRect, tracePolygon } from './drawing.js';
 import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
@@ -152,17 +152,18 @@ function drawArrow(ctx) {
   ctx.stroke();
 }
 
-function drawGoal(ctx, meta, parked) {
+/** Plaza en el suelo. Las que aún no tocan ("waiting") son solo una línea oscura: sin relleno, no compiten con la siguiente. */
+function drawGoal(ctx, meta, { parked = false, waiting = false } = {}) {
   const { x, y, dir, largo, ancho, unSentido } = meta;
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(toRadians(dir));
-  const fill = `rgba(0,255,120,${parked ? 0.6 : 0.25})`;
+  const fill = waiting ? 'transparent' : `rgba(0,255,120,${parked ? 0.6 : 0.25})`;
   // La línea acaba justo en el límite de la plaza: si el coche no la sobrepasa, está dentro
   const [w, h] = [largo - GOAL_LINE, ancho - GOAL_LINE];
   fillRoundRect(ctx, -w / 2, -h / 2, w, h, 8, fill);
   ctx.setLineDash([9, 6]);
-  ctx.strokeStyle = GOAL_COLOR;
+  ctx.strokeStyle = waiting ? MARK_EDGE : GOAL_COLOR;
   ctx.lineWidth = GOAL_LINE;
   ctx.stroke();
   ctx.setLineDash([]);
@@ -202,17 +203,14 @@ function drawNumber(ctx, x, y, number, upright) {
 }
 
 /** Número de cada plaza, encima de los coches aparcados. Si tiene sentido, detrás de la flecha, en su parte ancha. */
-function drawTurns(ctx, { goals, taken, parked }, visible, view) {
+function drawTurns(ctx, { goals }, visible, view) {
   const upright = -Math.atan2(view[1], view[0]);
   for (const i of visible) {
     const goal = goals[i];
-    const isCovered = [...parked.keys()].some((other) => goalsOverlap(goals[other], goal));
     const angle = toRadians(goal.dir);
     // Dos cifras necesitan más sitio cuando la flecha queda a su lado
     const wide = i >= 9 ? 3 * Math.abs(Math.cos(angle - upright)) : 0;
     const back = goal.unSentido ? 23 + wide : 0;
-    ctx.save();
-    ctx.globalAlpha = i === taken.size || isCovered ? 1 : 0.8;
     if (goal.unSentido) {
       ctx.save();
       ctx.translate(goal.x, goal.y);
@@ -221,7 +219,6 @@ function drawTurns(ctx, { goals, taken, parked }, visible, view) {
       ctx.restore();
     }
     drawNumber(ctx, goal.x - Math.cos(angle) * back, goal.y - Math.sin(angle) * back, i + 1, upright);
-    ctx.restore();
   }
 }
 
@@ -363,14 +360,12 @@ export function drawGame(
   if (isOrdered) {
     for (const i of visible) {
       // El sentido se dibuja después, junto al número
-      ctx.globalAlpha = i === taken.size ? 1 : 0.45;
-      drawGoal(ctx, { ...goals[i], unSentido: false }, goals[i] === current);
-      ctx.globalAlpha = 1;
+      drawGoal(ctx, { ...goals[i], unSentido: false }, { parked: goals[i] === current, waiting: i !== taken.size });
     }
   } else {
     goals.forEach((goal, i) => {
       // Al terminar, la última plaza sigue iluminada
-      if (!taken.has(i) || (game.won && goal === effects?.parked?.goal)) drawGoal(ctx, goal, taken.has(i) || goal === current);
+      if (!taken.has(i) || (game.won && goal === effects?.parked?.goal)) drawGoal(ctx, goal, { parked: taken.has(i) || goal === current });
     });
   }
   drawLines(ctx, level.lineas);
