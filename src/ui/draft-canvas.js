@@ -3,6 +3,7 @@ import { centerOf, dimensionsOf, getElement, isGoalType } from '../editor/elemen
 import { findProblem } from '../editor/level-check.js';
 import { CITIES } from '../game/cities.js';
 import { bounds, corners, toRadians } from '../game/geometry.js';
+import { goalsOf } from '../game/goals.js';
 import { CONE_RADIUS, createGame } from '../game/simulation.js';
 import { $ } from './dom.js';
 import { t } from './i18n.js';
@@ -122,6 +123,15 @@ export function initDraftCanvas(editor) {
     const { selection, canRemove } = editor;
     $('oneWay').hidden = !isGoalType(selection?.type);
     $('oneWay').setAttribute('aria-pressed', Boolean(editor.goal.unSentido));
+    $('inOrder').hidden = !isGoalType(selection?.type) || !editor.canOrder;
+    $('inOrder').setAttribute('aria-pressed', Boolean(editor.level.enOrden));
+    $('turnOrder').hidden = !editor.turn;
+    if (editor.turn) {
+      const total = goalsOf(editor.level).length;
+      $('turnNumber').textContent = `${editor.turn} / ${total}`;
+      $('turnOrder').firstElementChild.disabled = editor.turn === 1;
+      $('turnOrder').lastElementChild.disabled = editor.turn === total;
+    }
     $('vehicle').hidden = !editor.vehicle;
     for (const button of $('vehicle').children) {
       button.setAttribute('aria-pressed', button.dataset.vehicle === editor.vehicle);
@@ -189,6 +199,10 @@ export function initDraftCanvas(editor) {
     button.onclick = act(() => editor.setVehicle(button.dataset.vehicle));
   }
   $('oneWay').onclick = act(() => editor.toggleOneWay());
+  $('inOrder').onclick = act(() => editor.toggleOrder());
+  for (const button of $('turnOrder').querySelectorAll('button')) {
+    button.onclick = act(() => editor.moveTurn(Number(button.dataset.turn)));
+  }
 
   $('fCity').onchange = () => editor.setCity($('fCity').value);
   $('fName').oninput = () => editor.rename($('fName').value);

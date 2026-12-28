@@ -279,8 +279,9 @@ function readInput(dt) {
 }
 
 function update(dt) {
-  const { crashed, cones, parked, won } = stepGame(game, readInput(dt), dt);
+  const { crashed, cones, parked, gone, won } = stepGame(game, readInput(dt), dt);
   if (!isWatching()) recordGhost(game);
+  effects.leave(gone);
   if (crashed) navigator.vibrate?.(80);
   if (cones) navigator.vibrate?.(40);
   if (won) finish(parked);

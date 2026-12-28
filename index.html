@@ -137,6 +137,12 @@
             <button data-vehicle="camion" data-aria="sizeTruck"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#truck" /></svg></button>
           </div>
           <button id="oneWay"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#oneway" /></svg><span data-t="oneWay"></span></button>
+          <button id="inOrder"><span aria-hidden="true">1·2·3</span> <span data-t="inOrder"></span></button>
+          <div id="turnOrder" class="stepper" role="group" data-aria="turnOrder">
+            <button data-turn="-1" data-aria="turnEarlier">−</button>
+            <output id="turnNumber"></output>
+            <button data-turn="1" data-aria="turnLater">+</button>
+          </div>
           <button id="duplicate" data-aria="duplicate"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#duplicate" /></svg></button>
           <button id="remove" data-aria="erase"><svg class="icon" aria-hidden="true"><use href="styles/icons.svg#trash" /></svg></button>
         </div>

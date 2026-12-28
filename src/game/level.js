@@ -53,6 +53,7 @@ export function normalizeLevel(data) {
     lineas: data.lineas ?? [],
     // Solo se escribe si hay más de una plaza: así los demás niveles no cambian
     ...(data.plazas !== undefined && { plazas: data.plazas }),
+    ...(data.enOrden === true && { enOrden: true }),
   };
   const { oro, plata, bronce } = level.tiempos;
   need([oro, plata, bronce].every(isNumber) && oro <= plata && plata <= bronce, 'errTimes');
@@ -66,7 +67,10 @@ export function normalizeLevel(data) {
     need(isListOf(level.plazas, isGoal) && level.plazas.length < MAX_GOALS, 'errGoals');
     level.plazas = level.plazas.map(withoutType);
   }
-  if (!level.plazas?.length) delete level.plazas;
+  if (!level.plazas?.length) {
+    delete level.plazas;
+    delete level.enOrden; // con una sola plaza no hay orden
+  }
   return level;
 }
 

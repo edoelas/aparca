@@ -10,6 +10,8 @@ const CONFETTI = 70;
 const CONFETTI_FRICTION = 2.2;
 const HIT_PUSH = 45; // velocidad que da el golpe, además de la del coche
 
+const LEAVE_TIME = 0.6; // segundos que tarda en desvanecerse un coche que se marcha
+
 export class Effects {
   /** Conos caídos, por su posición en el nivel: { x, y, vx, vy, angle, spin }. */
   cones = new Map();
@@ -19,6 +21,8 @@ export class Effects {
   celebration = null;
   /** Última plaza ocupada y segundos desde entonces: { goal, time }, o null. */
   parked = null;
+  /** Coches que dejan su plaza al siguiente: { x, y, dir, fade }; "fade" va de 1 a 0. */
+  leaving = [];
   #random;
   #isStill;
 
@@ -33,6 +37,12 @@ export class Effects {
     this.confetti = [];
     this.celebration = null;
     this.parked = null;
+    this.leaving = [];
+  }
+
+  /** Se marchan estos coches aparcados. */
+  leave(cars) {
+    if (!this.#isStill()) this.leaving.push(...cars.map((car) => ({ ...car, fade: 1 })));
   }
 
   /** Se ha aparcado un coche y aún quedan más. */
@@ -69,6 +79,7 @@ export class Effects {
     if (this.celebration !== null) this.celebration += dt;
     if (this.parked) this.parked.time += dt;
     this.confetti = this.confetti.filter((piece) => fly(piece, dt));
+    this.leaving = this.leaving.filter((car) => (car.fade -= dt / LEAVE_TIME) > 0);
     for (const index of game.fallenCones) {
       if (!this.cones.has(index)) this.cones.set(index, this.#knock(game, index));
     }

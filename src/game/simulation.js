@@ -1,6 +1,6 @@
 /* Reglas del juego. No sabe nada de la pantalla: recibe los mandos y avanza el estado. */
 import { CAR, carCenter, carOutline, parkedOutline, placeCar, sizeOf } from './car.js';
-import { goalOutline, goalsOf } from './goals.js';
+import { goalOutline, goalsOf, occupiedAt } from './goals.js';
 import { edgesCross, isInside, polygonsTouch, toDegrees, toLocal, toRadians } from './geometry.js';
 
 export const CONE_RADIUS = 8;
@@ -32,6 +32,7 @@ export const createGame = (level) => ({
   scene: level, // el nivel, con los coches que se van aparcando
   goals: goalsOf(level),
   taken: new Set(), // plazas ya ocupadas, por su posición en "goals"
+  parked: new Map(), // cómo quedó el coche de cada una
   waited: 0, // segundos de confirmación de los coches anteriores
   car: placeCar(level.inicio),
   fallenCones: new Set(),
@@ -86,9 +87,13 @@ function fitsIn(meta, car) {
   return fits && (meta.unSentido ? facing : Math.abs(facing)) >= PARKED_ANGLE;
 }
 
-/** Plaza libre en la que está el coche, o undefined. */
-export const parkedGoal = ({ goals, taken, car }) =>
-  goals.find((goal, i) => !taken.has(i) && fitsIn(goal, car));
+/** ¿Se puede ocupar ya esa plaza? Si van en orden, solo la del turno. */
+export const isAvailable = ({ level, taken }, index) =>
+  level?.enOrden ? index === taken.size : !taken.has(index);
+
+/** Plaza disponible en la que está el coche, o undefined. */
+export const parkedGoal = (game) =>
+  game.goals.find((goal, i) => isAvailable(game, i) && fitsIn(goal, game.car));
 
 export const isParked = (game) => parkedGoal(game) !== undefined;
 
@@ -177,31 +182,43 @@ function knockCones({ level, car, fallenCones }) {
   return fallenCones.size - before;
 }
 
-/** Deja el coche en su plaza: se acaba la partida o sale el siguiente, con este como obstáculo. */
+/**
+ * Deja el coche en su plaza: se acaba la partida o sale el siguiente, con este como obstáculo.
+ * Devuelve los coches que se marchan porque la plaza del turno siguiente está donde ellos.
+ */
 function leaveCar(game, goal) {
-  const { scene, goals, taken, level } = game;
+  const { goals, taken, parked, level } = game;
+  const index = goals.indexOf(goal);
   game.car.speed = 0;
-  taken.add(goals.indexOf(goal));
+  taken.add(index);
   if (taken.size === goals.length) {
     game.won = true;
-    return;
+    return [];
   }
   const { x, y, angle } = carCenter(game.car);
-  game.scene = { ...scene, coches: [...scene.coches, { x, y, dir: toDegrees(angle) }] };
+  parked.set(index, { x, y, dir: toDegrees(angle) });
+  const staying = level.enOrden ? occupiedAt(goals, taken.size) : [...parked.keys()];
+  const gone = [...parked.keys()].filter((i) => !staying.includes(i)).map((i) => {
+    const pose = parked.get(i);
+    parked.delete(i);
+    return pose;
+  });
+  game.scene = { ...level, coches: [...level.coches, ...parked.values()] };
   game.car = placeCar(level.inicio);
   game.contacts.clear();
   game.waited += game.parkedTime;
   game.parkedTime = 0;
+  return gone;
 }
 
 /**
  * Avanza la partida "dt" segundos.
  * @param input mandos, de -1 a 1: { steer, speed }
- * @returns lo ocurrido en este paso: { crashed, cones, parked, won }; "parked" es la plaza que se acaba
- *   de ocupar, o null
+ * @returns lo ocurrido en este paso: { crashed, cones, parked, gone, won }; "parked" es la plaza que se acaba
+ *   de ocupar, o null, y "gone", los coches aparcados que se marchan
  */
 export function stepGame(game, input, dt) {
-  if (game.won) return { crashed: false, cones: 0, parked: null, won: false };
+  if (game.won) return { crashed: false, cones: 0, parked: null, gone: [], won: false };
   if (input.speed) game.started = true;
   if (game.started) game.time += dt;
 
@@ -215,6 +232,6 @@ export function stepGame(game, input, dt) {
   const goal = still ? parkedGoal(game) : undefined;
   game.parkedTime = goal ? game.parkedTime + dt : 0;
   const parked = game.parkedTime > CONFIRM_TIME ? goal : null;
-  if (parked) leaveCar(game, parked);
-  return { crashed, cones, parked, won: game.won };
+  const gone = parked ? leaveCar(game, parked) : [];
+  return { crashed, cones, parked, gone, won: game.won };
 }

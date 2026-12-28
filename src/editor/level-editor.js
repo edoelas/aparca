@@ -5,7 +5,7 @@ import { bounds, clamp, isRect, rect } from '../game/geometry.js';
 import { MAX_GOALS, goalsOf } from '../game/goals.js';
 import { normalizeLevel } from '../game/level.js';
 import {
-  NEW_ELEMENTS, centerOf, getElement, isGoalType, keepInside, moveBy, pickElement, placeInFreeSpot, setElement,
+  NEW_ELEMENTS, centerOf, getElement, goalAt, goalsAt, isGoalType, keepInside, moveBy, pickElement, placeInFreeSpot, setElement,
 } from './elements.js';
 import { applyHandle, handlesFor, pickHandle } from './handles.js';
 import { History } from './history.js';
@@ -102,14 +102,23 @@ export class LevelEditor {
 
   press(point) {
     const handle = pickHandle(this.handles, point, this.unit);
-    const picked = handle
-      ? this.selection
-      : pickElement(this.level, point, Math.max(9, 14 * this.unit));
+    let picked = handle ? this.selection : pickElement(this.level, point, Math.max(9, 14 * this.unit));
+    // Con varias plazas en el mismo sitio, se arrastra la que ya está elegida y un toque pasa a la siguiente
+    let next = null;
+    if (!handle && isGoalType(picked?.type) && isGoalType(this.selection?.type)) {
+      const stack = goalsAt(this.level, point);
+      const current = stack.findIndex(({ type, index }) => type === this.selection.type && index === this.selection.index);
+      if (current >= 0) {
+        picked = this.selection;
+        next = stack[(current + 1) % stack.length];
+      }
+    }
     this.selection = picked;
     this.#drag = picked && {
       from: point,
       handle,
       original: getElement(this.level, picked),
+      next,
       moved: false,
     };
   }
@@ -129,6 +138,8 @@ export class LevelEditor {
 
   release() {
     if (!this.#drag) return;
+    const { moved, next } = this.#drag;
+    if (!moved && next) this.selection = next;
     this.#drag = null;
     this.#commit();
   }
@@ -152,7 +163,10 @@ export class LevelEditor {
     if (!this.canRemove) return;
     const { type, index } = this.selection;
     this.level[type].splice(index, 1);
-    if (type === 'plazas' && !this.level.plazas.length) delete this.level.plazas;
+    if (type === 'plazas' && !this.level.plazas.length) {
+      delete this.level.plazas;
+      delete this.level.enOrden;
+    }
     this.deselect();
     this.#commit();
   }
@@ -194,6 +208,36 @@ export class LevelEditor {
 
   toggleOneWay() {
     this.goal.unSentido = !this.goal.unSentido;
+    this.#commit();
+  }
+
+  /** ¿Hay más de una plaza, y por tanto algo que ordenar? */
+  get canOrder() {
+    return Boolean(this.level.plazas);
+  }
+
+  toggleOrder() {
+    if (!this.canOrder) return;
+    if (this.level.enOrden) delete this.level.enOrden;
+    else this.level.enOrden = true;
+    this.#commit();
+  }
+
+  /** Turno de la plaza seleccionada, desde 1, o null. */
+  get turn() {
+    if (!this.level.enOrden || !isGoalType(this.selection?.type)) return null;
+    return (this.selection.index ?? -1) + 2;
+  }
+
+  /** Adelanta (-1) o retrasa (1) el turno de la plaza seleccionada. */
+  moveTurn(by) {
+    const { turn } = this;
+    const goals = goalsOf(this.level);
+    const target = turn - 1 + by;
+    if (!turn || !goals[target]) return;
+    goals.splice(target, 0, ...goals.splice(turn - 1, 1));
+    [this.level.meta, ...this.level.plazas] = goals;
+    this.selection = goalAt(target);
     this.#commit();
   }
 

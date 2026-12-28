@@ -486,13 +486,19 @@ button[aria-pressed='true'],
   font-weight: 400;
   font-size: 12px;
   color: var(--dim);
-  flex: 1;
+  flex: 1 1 85px;
 }
 .context {
   display: flex;
+  flex-wrap: wrap; /* en móvil, los botones de una plaza no caben al lado de la ayuda */
   gap: 8px;
   align-items: center;
   min-height: 34px;
+}
+#turnNumber {
+  min-width: 44px;
+  text-align: center;
+  white-space: nowrap;
 }
 .actions {
   display: flex;

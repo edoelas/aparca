@@ -109,6 +109,13 @@ export function placeInFreeSpot(level, type, element, [nearX, nearY]) {
   return at(nearX, nearY);
 }
 
+/** Elementos "plaza" bajo un punto, por orden de la lista. */
+export const goalsAt = (level, point) =>
+  goalsOf(level).flatMap((goal, i) => (isInside(point, goalOutline(goal)) ? [goalAt(i)] : []));
+
+/** La plaza que ocupa ese lugar en la lista, contando "meta" como la primera. */
+export const goalAt = (i) => (i ? { type: 'plazas', index: i - 1 } : { type: 'meta' });
+
 /** Elemento bajo un punto, de arriba abajo. "margin" facilita acertar en los conos. */
 export function pickElement(level, point, margin = 9) {
   const inCar = (pose) => isInside(point, parkedOutline(pose, 3));

@@ -27,8 +27,8 @@ export function ghostAt(points, time) {
 }
 
 /** Distingue un nivel de otro por lo que influye al conducir. Así se descarta el fantasma si cambia. */
-export function layoutKey({ limites, paredes, coches, conos, inicio, meta, plazas }) {
-  const text = JSON.stringify([limites, paredes, coches, conos, inicio, meta, ...(plazas ?? [])]);
+export function layoutKey({ limites, paredes, coches, conos, inicio, meta, plazas, enOrden }) {
+  const text = JSON.stringify([limites, paredes, coches, conos, inicio, meta, ...(plazas ?? []), ...(enOrden ? ['enOrden'] : [])]);
   let hash = 2166136261;
   for (const char of text) hash = Math.imul(hash ^ char.codePointAt(0), 16777619);
   return (hash >>> 0).toString(36);

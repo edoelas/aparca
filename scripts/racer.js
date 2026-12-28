@@ -424,7 +424,7 @@ export function race(level, { seconds = 40, scale = 1, known } = {}) {
   const goals = goalsOf(level);
   const timed = (route) => ({ route, time: route ? routeTime(level, route) : Infinity });
   let orders = [goals];
-  if (goals.length > 1) {
+  if (goals.length > 1 && !level.enOrden) {
     // Primero un tanteo de todos los órdenes; a fondo, solo los dos mejores
     const cache = new Map();
     orders = ordersOf(goals)

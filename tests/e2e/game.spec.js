@@ -849,6 +849,47 @@ test('una penalización no cambia el tamaño del circuito', async ({ page }) => 
   expect(await page.locator('main').boundingBox()).toEqual(before);
 });
 
+test('en el editor se ordenan las plazas, y los botones caben en móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openCreator(page);
+  await page.locator('[data-add=plazas]').click();
+  await expect(page.locator('#turnOrder')).toBeHidden();
+  await page.locator('#inOrder').click();
+  await expect(page.locator('#turnNumber')).toHaveText('2 / 2');
+  await expect(page.locator('[data-turn="1"]')).toBeDisabled();
+  await page.locator('[data-turn="-1"]').click();
+  await expect(page.locator('#turnNumber')).toHaveText('1 / 2');
+  for (const button of await page.locator('.context button:visible').all()) {
+    const { x, width } = await button.boundingBox();
+    expect(x + width).toBeLessThanOrEqual(390);
+  }
+  await page.locator('#toggleJson').click();
+  await expect(page.locator('#json')).toHaveValue(/"enOrden": true/);
+});
+
+test('por turnos se puede repetir sitio: el coche anterior se marcha y se gana', async ({ page }) => {
+  // Dos turnos en la misma plaza, delante de la salida
+  const level = {
+    ...solved,
+    inicio: { x: 160, y: 400, dir: 0 },
+    meta: { ...solved.meta, y: 220, largo: 200 },
+    plazas: [{ ...solved.meta, y: 220, largo: 200 }],
+    enOrden: true,
+  };
+  await page.goto(`#${await encodeLevel(formatLevel(level))}`);
+  await expect(page.locator('#turn')).toHaveText('Coche 1 de 2');
+  const advance = async (done) => {
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction((from) => parseFloat(document.querySelector('#hud').textContent) > from + 1.75,
+      parseFloat(await page.locator('#hud').textContent()));
+    await page.keyboard.up('ArrowUp');
+    await done();
+  };
+  await advance(() => expect(page.locator('#turn')).toHaveText('Coche 2 de 2'));
+  await advance(() => expect(page.locator('#win')).toBeVisible());
+  await expect(page.locator('#hud')).not.toContainText('+'); // no ha chocado con el primero
+});
+
 test('el contador de FPS está oculto hasta que se activa, y se recuerda', async ({ page }) => {
   await page.goto('');
   await expect(page.locator('#hud')).toHaveText('0.0 s');

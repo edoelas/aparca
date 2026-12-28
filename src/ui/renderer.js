@@ -2,6 +2,7 @@
 import { cameraReach, cameraView } from '../game/camera.js';
 import { carCenter, carOutline, parkedOutline } from '../game/car.js';
 import { bounds, convexHull, toRadians } from '../game/geometry.js';
+import { goalOutline } from '../game/goals.js';
 import { CONE_RADIUS, parkedGoal } from '../game/simulation.js';
 import { LIGHT, fillRoundRect, tracePolygon } from './drawing.js';
 import { CAR_COLORS, PLAYER_COLOR } from './palette.js';
@@ -172,6 +173,76 @@ function drawLines(ctx, lines) {
   }
 }
 
+const BADGE = 12; // radio del número de turno
+const SAME_SPOT = 24; // plazas con los centros más cerca que esto comparten sitio para los números
+
+/** Plazas en orden: la del turno resaltada y las siguientes debajo, tenues. Donde se pisan solo se ve la primera. */
+function drawOrderedGoals(ctx, { goals, taken }, floor, current) {
+  for (let i = goals.length - 1; i >= taken.size; i--) {
+    ctx.fillStyle = floor;
+    fillPolygon(ctx, goalOutline(goals[i]));
+    if (i === taken.size) {
+      drawGoal(ctx, { ...goals[i], unSentido: false }, goals[i] === current);
+    } else {
+      ctx.save();
+      ctx.globalAlpha = 0.45;
+      drawGoal(ctx, { ...goals[i], unSentido: false }, false);
+      ctx.restore();
+    }
+  }
+}
+
+/** Número de turno. Si la plaza tiene sentido, con una punta hacia donde va el morro. */
+function drawBadge(ctx, [x, y], { number, goal, isCurrent }, upright) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = isCurrent ? GOAL_COLOR : '#1b2a24';
+  ctx.strokeStyle = isCurrent ? '#08351f' : GOAL_COLOR;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  if (goal.unSentido) {
+    const angle = toRadians(goal.dir);
+    ctx.arc(0, 0, BADGE, angle + 0.75, angle - 0.75 + Math.PI * 2);
+    ctx.lineTo(Math.cos(angle) * BADGE * 1.75, Math.sin(angle) * BADGE * 1.75);
+    ctx.closePath();
+  } else {
+    ctx.arc(0, 0, BADGE, 0, 7);
+  }
+  ctx.fill();
+  ctx.stroke();
+  ctx.rotate(upright); // que se lea también con la cámara girada
+  ctx.fillStyle = isCurrent ? '#08351f' : '#fff';
+  ctx.font = `700 ${BADGE * 1.35}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(number, 0, 1);
+  ctx.restore();
+}
+
+/** Los números van encima de los coches aparcados. Los de un mismo sitio, en fila a lo largo de la plaza. */
+function drawBadges(ctx, { goals, taken }, view) {
+  const upright = -Math.atan2(view[1], view[0]);
+  const spots = [];
+  goals.forEach((goal, i) => {
+    if (i < taken.size) return;
+    const badge = { number: i + 1, goal, isCurrent: i === taken.size };
+    const spot = spots.find(([first]) => Math.hypot(first.goal.x - goal.x, first.goal.y - goal.y) < SAME_SPOT);
+    if (spot) spot.push(badge);
+    else spots.push([badge]);
+  });
+  for (const spot of spots) {
+    const { x, y, dir, largo } = spot[0].goal;
+    // De arriba abajo o de izquierda a derecha, mire hacia donde mire la plaza
+    const angle = toRadians(dir);
+    const flip = Math.sin(angle) < -0.01 || (Math.abs(Math.sin(angle)) < 0.01 && Math.cos(angle) < 0) ? -1 : 1;
+    const gap = Math.min(BADGE * 3.2, (largo - BADGE * 2) / Math.max(1, spot.length - 1));
+    spot.forEach((badge, i) => {
+      const along = (i - (spot.length - 1) / 2) * gap * flip;
+      drawBadge(ctx, [x + Math.cos(angle) * along, y + Math.sin(angle) * along], badge, upright);
+    });
+  }
+}
+
 /** Ondas verdes que salen de una plaza recién ocupada. */
 function drawWaves(ctx, { goal: meta, time }) {
   ctx.save();
@@ -304,10 +375,15 @@ export function drawGame(
   tracePolygon(ctx, level.limites);
   ctx.clip();
   const current = parkedGoal(game);
-  goals.forEach((goal, i) => {
-    // Al terminar, la última plaza sigue iluminada
-    if (!taken.has(i) || (game.won && goal === effects?.parked?.goal)) drawGoal(ctx, goal, taken.has(i) || goal === current);
-  });
+  const isOrdered = Boolean(level.enOrden) && !game.won;
+  if (isOrdered) {
+    drawOrderedGoals(ctx, game, colors.floor, current);
+  } else {
+    goals.forEach((goal, i) => {
+      // Al terminar, la última plaza sigue iluminada
+      if (!taken.has(i) || (game.won && goal === effects?.parked?.goal)) drawGoal(ctx, goal, taken.has(i) || goal === current);
+    });
+  }
   drawLines(ctx, level.lineas);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = SHADOW_OPACITY;
@@ -324,6 +400,12 @@ export function drawGame(
     const color = isMine ? PLAYER_COLOR : (other.color ?? CAR_COLORS[i % CAR_COLORS.length]);
     drawVehicle(ctx, { ...other, angle: toRadians(other.dir) }, color);
   });
+  for (const gone of effects?.leaving ?? []) {
+    ctx.globalAlpha = gone.fade;
+    drawVehicle(ctx, { ...gone, angle: toRadians(gone.dir) }, PLAYER_COLOR);
+    ctx.globalAlpha = 1;
+  }
+  if (isOrdered) drawBadges(ctx, game, view);
   if (ghost) {
     ctx.globalAlpha = GHOST_OPACITY;
     drawVehicle(ctx, ghost, PLAYER_COLOR);

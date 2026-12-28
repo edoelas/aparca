@@ -120,6 +120,10 @@ Los coches aparcados pueden ser también furgonetas o camiones (`"tipo": "furgon
 
 Con más de una plaza (`"plazas"` en el JSON, opcional: una lista con los mismos datos que `"meta"`) hay que
 aparcar un coche en cada una, en cualquier orden. Todos salen del mismo sitio y se quedan donde se dejan.
+Con **En orden** (`"enOrden": true`, opcional) hay que ocuparlas por turnos: primero `"meta"` y después las de la
+lista, cada una con su número. Una plaza puede repetir el sitio de otra anterior, con el mismo sentido o con otro: cuando
+le llega el turno, el coche que había se marcha. En el editor, tocar varias veces un mismo sitio va pasando por las
+plazas que comparten ese lugar.
 `npm run solve` los aparca en el orden de la lista, empezando por `"meta"`.
 
 En los ajustes se elige la ciudad del fondo (`"ciudad"` en el JSON, opcional).
